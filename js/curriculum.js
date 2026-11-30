@@ -100,29 +100,30 @@ window.CURRICULUM = [
           {
             id: "6.1", title: "几何图形",
             children: [
-              { id: "6.1.1", title: "立体图形与平面图形、展开图" },
-              { id: "6.1.2", title: "点、线、面、体" }
+              { id: "6.1.1", title: "立体图形与平面图形", ready: true },
+              { id: "6.1.2", title: "点、线、面、体", ready: true }
             ]
           },
-          { id: "6.1-rd", title: "几何学的起源", type: "reading" },
+          { id: "6.1-rd", title: "图说数学史 几何的起源", type: "reading" },
           {
             id: "6.2", title: "直线、射线、线段",
             children: [
-              { id: "6.2.1", title: "直线、射线、线段概念" },
-              { id: "6.2.2", title: "线段长短比较、线段和差、中点" }
+              { id: "6.2.1", title: "直线、射线、线段", ready: true },
+              { id: "6.2.2", title: "线段的比较与运算", ready: true }
             ]
           },
-          { id: "6.2-rd", title: "长度的测量", type: "reading" },
+          { id: "6.2-rd", title: "阅读与思考 长度的测量", type: "reading" },
           {
             id: "6.3", title: "角",
             children: [
-              { id: "6.3.1", title: "角的概念、度量、度分秒换算" },
-              { id: "6.3.2", title: "角的比较、角平分线" },
-              { id: "6.3.3", title: "余角、补角" }
+              { id: "6.3.1", title: "角的概念", ready: true },
+              { id: "6.3.2", title: "角的比较与运算", ready: true },
+              { id: "6.3.3", title: "余角和补角", ready: true }
             ]
           },
-          { id: "6-rv", title: "数学活动、小结、复习题6", type: "review" },
-          { id: "6-pj", title: "设计学校田径运动会比赛场地", type: "project" }
+          { id: "6.3-rd", title: "阅读与思考 角的度量", type: "reading" },
+          { id: "6-rv", title: "小结、复习题6", type: "review" },
+          { id: "6-pj", title: "综合与实践 设计学校田径运动会比赛场地", type: "project" }
         ]
       }
     ]
