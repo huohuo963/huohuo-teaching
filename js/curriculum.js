@@ -137,23 +137,22 @@ window.CURRICULUM = [
           {
             id: "7.1", title: "相交线",
             children: [
-              { id: "7.1.1", title: "对顶角、邻补角" },
-              { id: "7.1.2", title: "垂线" },
-              { id: "7.1.3", title: "同位角、内错角、同旁内角" }
+              { id: "7.1.1", title: "两条直线相交", ready: true },
+              { id: "7.1.2", title: "两条直线垂直", ready: true },
+              { id: "7.1.3", title: "两条直线被第三条直线所截", ready: true }
             ]
           },
           {
             id: "7.2", title: "平行线",
             children: [
-              { id: "7.2.1", title: "平行线概念、平行公理" },
-              { id: "7.2.2", title: "平行线判定" },
-              { id: "7.2.3", title: "平行线的性质" }
+              { id: "7.2.1", title: "平行线的概念", ready: true },
+              { id: "7.2.2", title: "平行线的判定", ready: true },
+              { id: "7.2.3", title: "平行线的性质", ready: true }
             ]
           },
-          { id: "7.3", title: "定义、命题、定理" },
-          { id: "7.4", title: "平移" },
-          { id: "7-rd", title: "为什么要证明", type: "reading" },
-          { id: "7-rv", title: "数学活动、小结、复习题7", type: "review" }
+          { id: "7.3", title: "定义、命题、定理", ready: true },
+          { id: "7.4", title: "平移", ready: true },
+          { id: "7-rv", title: "小结、复习题7", type: "summary" }
         ]
       },
       {
