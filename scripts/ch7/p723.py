@@ -69,6 +69,7 @@ SECTIONS = r"""
       </div>
       <div class="readout" id="turnReadout">∠B = 121°，∠D = 28°，∠BED = 149°<small>∠B + ∠D = ∠BED</small></div>
       <p class="note"><b>为什么要作辅助线：</b>∠B 与 ∠D 分居两侧，直接相加没有依据。过拐点 E 作 EF ∥ AB，就把 ∠BED 拆成 ∠BEF + ∠DEF，两段分别用「两直线平行，内错角相等」。</p>
+      <p class="note"><b>辅助线跟着开口走：</b>把 E 拖到 BD 上方，∠BED 的开口转向左侧，EF 自动换到左边——这时两段各与本侧的 ∠B、∠D 互补，读数是 ∠B + ∠D + ∠BED = 360°。</p>
       <p class="note"><b>把 CD 倾斜 10°：</b>AB 与 CD 不平行了，∠B + ∠D 就不等于 ∠BED。辅助线也救不了——性质的前提没了。</p>
     </div>
   </section>
@@ -493,7 +494,12 @@ SCRIPT = r"""
     var beLine = C6.svg("line", { stroke: "#a3541f", "stroke-width": 2.4 }, g3);
     var deLine = C6.svg("line", { stroke: "#a3541f", "stroke-width": 2.4 }, g3);
     var helper = C6.svg("line", { stroke: "#4f6b3a", "stroke-width": 2, "stroke-dasharray": "7 5", opacity: "0" }, g3);
-    var helperLab = C6.svg("text", { "font-size": 13, fill: "#4f6b3a", opacity: "0" }, g3);
+    /* 纸色描边垫在字下面，标签压在线上也读得清（投影模式同样适用） */
+    function txt(attrs, parent) {
+      attrs.stroke = "#fffdf8"; attrs["stroke-width"] = 3; attrs["paint-order"] = "stroke";
+      return C6.svg("text", attrs, parent);
+    }
+    var helperLab = txt({ "font-size": 13, "font-weight": 600, fill: "#4f6b3a", opacity: "0" }, g3);
     helperLab.textContent = "F";
 
     function mkA3(color) {
@@ -501,23 +507,27 @@ SCRIPT = r"""
       return {
         g: gg,
         arc: C6.svg("path", { fill: "none", stroke: color, "stroke-width": 2.2 }, gg),
-        name: C6.svg("text", { "font-size": 13, "font-weight": 600, fill: color, "text-anchor": "middle" }, gg),
-        val: C6.svg("text", { "font-size": 11.5, fill: color, "text-anchor": "middle" }, gg)
+        name: txt({ "font-size": 13, "font-weight": 600, fill: color, "text-anchor": "middle" }, gg),
+        val: txt({ "font-size": 11.5, fill: color, "text-anchor": "middle" }, gg)
       };
     }
     var aB = mkA3("#cd6a2e"), aD = mkA3("#4f6b3a"), aE = mkA3("#a33b24");
     aB.name.textContent = "∠B"; aD.name.textContent = "∠D"; aE.name.textContent = "∠E";
+    /* 辅助线分出的两块角：颜色与 ∠B、∠D 对应，随 E 实时更新 */
+    var aBEF = mkA3("#cd6a2e"), aDEF = mkA3("#4f6b3a");
+    aBEF.name.textContent = "∠BEF"; aDEF.name.textContent = "∠DEF";
+    aBEF.g.setAttribute("opacity", "0"); aDEF.g.setAttribute("opacity", "0");
 
     var handle = C6.svg("circle", { cx: ex, cy: ey, r: 9, fill: "#83401a", stroke: "#fffdf8", "stroke-width": 2, class: "handle" }, g3);
-    var labE = C6.svg("text", { "font-size": 14, fill: "#5f5443", "text-anchor": "middle" }, g3);
+    var labE = txt({ "font-size": 14, fill: "#5f5443", "text-anchor": "middle" }, g3);
     labE.textContent = "E";
-    var labA2 = C6.svg("text", { x: 44, y: By0 - 8, "font-size": 13, fill: "#96886f" }, g3);
+    var labA2 = txt({ x: 44, y: By0 - 8, "font-size": 13, fill: "#96886f" }, g3);
     labA2.textContent = "A";
-    var labB2 = C6.svg("text", { x: 214, y: By0 - 8, "font-size": 13, fill: "#96886f" }, g3);
+    var labB2 = txt({ x: 214, y: By0 - 8, "font-size": 13, fill: "#96886f" }, g3);
     labB2.textContent = "B";
-    var labC2 = C6.svg("text", { "font-size": 13, fill: "#96886f" }, g3);
+    var labC2 = txt({ "font-size": 13, fill: "#96886f" }, g3);
     labC2.textContent = "C";
-    var labD2 = C6.svg("text", { x: Dx0 + 4, y: Dy0 + 20, "font-size": 13, fill: "#96886f" }, g3);
+    var labD2 = txt({ x: Dx0 + 4, y: Dy0 + 20, "font-size": 13, fill: "#96886f" }, g3);
     labD2.textContent = "D";
 
     function dir(x1, y1, x2, y2) {
@@ -527,6 +537,11 @@ SCRIPT = r"""
     function gap(a, b) {
       var d = Math.abs(a - b) % 360;
       return d > 180 ? 360 - d : d;
+    }
+    /* 两条射线夹出的劣角的角平分线方向 */
+    function bis(a, b) {
+      var s = (b - a + 360) % 360;
+      return s <= 180 ? (a + s / 2) % 360 : (b + (360 - s) / 2) % 360;
     }
     function arcBetween(o, cx, cy, r, d1, d2, deg, rn, rv) {
       var a = d1, b = d2;
@@ -556,7 +571,6 @@ SCRIPT = r"""
       deLine.setAttribute("x1", Dx0); deLine.setAttribute("y1", Dy0);
       deLine.setAttribute("x2", ex); deLine.setAttribute("y2", ey);
       handle.setAttribute("cx", ex); handle.setAttribute("cy", ey);
-      labE.setAttribute("x", ex + 16); labE.setAttribute("y", ey + 5);
 
       var dBA = 180, dBE = dir(Bx0, By0, ex, ey);
       var dB = gap(dBA, dBE);
@@ -565,22 +579,68 @@ SCRIPT = r"""
       var dEB = dir(ex, ey, Bx0, By0), dED = dir(ex, ey, Dx0, Dy0);
       var dE = gap(dEB, dED);
 
-      arcBetween(aB, Bx0, By0, 26, dBA, dBE, dB, 40, 56);
-      arcBetween(aD, Dx0, Dy0, 26, dDC, dDE, dD, 40, 56);
-      arcBetween(aE, ex, ey, 24, dEB, dED, dE, 36, 52);
-
+      /* ∠BED 的开口朝向：看劣角的角平分线偏右还是偏左，EF 就往那边画 */
+      var efDir = Math.cos(bis(dEB, dED) * Math.PI / 180) >= 0 ? 0 : 180;
+      var dEBF = gap(dEB, efDir), dDEF = gap(efDir, dED);
+      /* E 在 BD 下方时 ∠B + ∠D = ∠BED；拖到上方则变成三者和 360° */
+      var below = (Dx0 - Bx0) * (ey - By0) - (Dy0 - By0) * (ex - Bx0) > 0;
       var helperOn = helper.getAttribute("opacity") === "1";
+
+      /* E 点字母标在辅助线的另一侧，不压住 EF 与分角弧 */
+      labE.setAttribute("x", ex + (efDir === 0 ? -20 : 20));
+      labE.setAttribute("y", ey + 2);
+
+      arcBetween(aB, Bx0, By0, 26, dBA, dBE, dB, 40, 56);
+      arcBetween(aD, Dx0, Dy0, 26, dDC, dDE, dD, 40, 66);
+      arcBetween(aE, ex, ey, 24, dEB, dED, dE, 36, 64);
+
+      /* E 贴近 B 或 D 时，分角的名字会和那边的角标挤在一起，退成只留度数 */
+      var pbN = C6.polar(Bx0, By0, 40, bis(dBA, dBE));
+      var pdN = C6.polar(Dx0, Dy0, 40, bis(dDC, dDE));
+      /* 分角的角标：宽角写成一行「∠BEF 121°」，夹角太窄（<45°）只写度数，
+         否则横排的字会横穿两条夹边；名字在下面读数里给出 */
+      var rBEF = dEBF >= 45 ? 48 : 60, rDEF = dDEF >= 45 ? 48 : 60;
+      var peB = C6.polar(ex, ey, rBEF, bis(dEB, efDir));
+      var peD = C6.polar(ex, ey, rDEF, bis(efDir, dED));
+      var tightB = Math.abs(pbN[0] - peB[0]) < 42 && Math.abs(pbN[1] - peB[1]) < 14;
+      var tightD = Math.abs(pdN[0] - peD[0]) < 42 && Math.abs(pdN[1] - peD[1]) < 14;
+      if (tightB) rBEF = 42;
+      if (tightD) rDEF = 42;
+
+      arcBetween(aBEF, ex, ey, 34, dEB, efDir, dEBF, rBEF, rBEF);
+      arcBetween(aDEF, ex, ey, 34, efDir, dED, dDEF, rDEF, rDEF);
+      aBEF.val.setAttribute("opacity", "0");
+      aDEF.val.setAttribute("opacity", "0");
+      aBEF.name.textContent = (dEBF >= 45 && !tightB ? "∠BEF " : "") + Math.round(dEBF) + "°";
+      aDEF.name.textContent = (dDEF >= 45 && !tightD ? "∠DEF " : "") + Math.round(dDEF) + "°";
+      aBEF.g.setAttribute("opacity", helperOn ? "1" : "0");
+      aDEF.g.setAttribute("opacity", helperOn ? "1" : "0");
+      aE.name.setAttribute("opacity", helperOn ? "0" : "1");
+      aE.val.setAttribute("opacity", helperOn ? "0" : "1");
+
       helper.setAttribute("x1", ex); helper.setAttribute("y1", ey);
-      helper.setAttribute("x2", 452); helper.setAttribute("y2", ey);
-      helperLab.setAttribute("x", 456); helperLab.setAttribute("y", ey + 4);
+      helper.setAttribute("x2", efDir === 0 ? 474 : 6); helper.setAttribute("y2", ey);
+      helperLab.setAttribute("x", efDir === 0 ? 466 : 14);
+      helperLab.setAttribute("y", ey - 7);
       helper.setAttribute("opacity", helperOn ? "1" : "0");
       helperLab.setAttribute("opacity", helperOn ? "1" : "0");
 
       var box = $("turnReadout");
-      var ok = d === 0;
-      box.classList.toggle("is-bad", !ok);
-      box.innerHTML = "∠B = " + Math.round(dB) + "°，∠D = " + Math.round(dD) + "°，∠BED = " + Math.round(dE) + "°" +
-        "<small>" + (ok ? "∠B + ∠D = ∠BED" : "∠B + ∠D = " + Math.round(dB + dD) + "° ≠ ∠BED：AB 与 CD 不平行") + "</small>";
+      var r0 = Math.round;
+      var sub;
+      if (d !== 0) {
+        sub = helperOn
+          ? "∠BEF = " + r0(dEBF) + "° ≠ ∠B = " + r0(dB) + "°，辅助线也救不了"
+          : "∠B + ∠D = " + r0(dB + dD) + "° ≠ ∠BED：AB 与 CD 不平行";
+      } else if (helperOn) {
+        sub = below
+          ? "∠BEF = " + r0(dEBF) + "° = ∠B，∠DEF = " + r0(dDEF) + "° = ∠D，两段相加就是 ∠BED"
+          : "∠BEF = " + r0(dEBF) + "°，∠DEF = " + r0(dDEF) + "°：各补成 180°";
+      } else {
+        sub = below ? "∠B + ∠D = ∠BED" : "E 在 BD 上方：∠B + ∠D + ∠BED = 360°";
+      }
+      box.classList.toggle("is-bad", d !== 0);
+      box.innerHTML = "∠B = " + r0(dB) + "°，∠D = " + r0(dD) + "°，∠BED = " + r0(dE) + "°" + "<small>" + sub + "</small>";
     }
 
     var dragging = false, pt = s3.createSVGPoint();
@@ -607,8 +667,8 @@ SCRIPT = r"""
     $("helperBtn").addEventListener("click", function () {
       var on = helper.getAttribute("opacity") === "1";
       helper.setAttribute("opacity", on ? "0" : "1");
-      helperLab.setAttribute("opacity", on ? "0" : "1");
       $("helperBtn").classList.toggle("is-on", !on);
+      updT();
     });
     $("cdSlide").addEventListener("input", updT);
     updT();
