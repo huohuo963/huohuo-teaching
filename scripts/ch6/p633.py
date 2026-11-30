@@ -460,48 +460,55 @@ SCRIPT = r"""
     updOne();
   }
 
-  /* 03 同角余角 */
+  /* 03 同角余角：∠1∠2、∠4∠3 都标在图上 */
   var es = $("equalStage");
   if (es) {
     var g = C6.svg("g", {}, es);
-    function frame(ox, label1, label2) {
-      var oy = 190, R = 130;
+    function setArc(el, cx, cy, r, a1, a2) {
+      var p1 = C6.polar(cx, cy, r, a1), p2 = C6.polar(cx, cy, r, a2);
+      el.setAttribute("d", "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 0 0 " + p2[0] + " " + p2[1]);
+    }
+    function makeFrame(ox, nLow, nHigh) {
+      var oy = 190, R = 120;
       C6.svg("line", { x1: ox, y1: oy, x2: ox + R, y2: oy, stroke: "#a3541f", "stroke-width": 2.6 }, g);
       C6.svg("line", { x1: ox, y1: oy, x2: ox, y2: oy - R, stroke: "#a3541f", "stroke-width": 2.6 }, g);
       C6.svg("circle", { cx: ox, cy: oy, r: 4, fill: "#83401a" }, g);
-      return { ox: ox, oy: oy, R: R, l1: label1, l2: label2 };
+      return {
+        ox: ox, oy: oy, R: R, nLow: nLow, nHigh: nHigh,
+        ray: C6.svg("line", { stroke: "#a33b24", "stroke-width": 2.6 }, g),
+        arcLow: C6.svg("path", { fill: "none", stroke: "#a33b24", "stroke-width": 2 }, g),
+        arcHigh: C6.svg("path", { fill: "none", stroke: "#4f6b3a", "stroke-width": 2 }, g),
+        numLow: C6.svg("text", { "font-size": 15, "font-weight": 600, fill: "#a33b24", "text-anchor": "middle" }, g),
+        numHigh: C6.svg("text", { "font-size": 15, "font-weight": 600, fill: "#4f6b3a", "text-anchor": "middle" }, g),
+        valLow: C6.svg("text", { "font-size": 11.5, fill: "#a33b24", "text-anchor": "middle" }, g),
+        valHigh: C6.svg("text", { "font-size": 11.5, fill: "#4f6b3a", "text-anchor": "middle" }, g)
+      };
     }
-    var f1 = frame(80, "1", "2"), f2 = frame(300, "4", "3");
-    var ray1 = C6.svg("line", { stroke: "#a33b24", "stroke-width": 2.6 }, g);
-    var ray2 = C6.svg("line", { stroke: "#a33b24", "stroke-width": 2.6 }, g);
-    var a1 = C6.svg("path", { fill: "none", stroke: "#a33b24", "stroke-width": 2 }, g);
-    var a2 = C6.svg("path", { fill: "none", stroke: "#a33b24", "stroke-width": 2 }, g);
-    var r1 = C6.svg("path", { fill: "none", stroke: "#4f6b3a", "stroke-width": 2 }, g);
-    var r2 = C6.svg("path", { fill: "none", stroke: "#4f6b3a", "stroke-width": 2 }, g);
-    var t1 = C6.svg("text", { "font-size": 13, fill: "#a33b24", "text-anchor": "middle" }, g);
-    var t2 = C6.svg("text", { "font-size": 13, fill: "#a33b24", "text-anchor": "middle" }, g);
-    var t3 = C6.svg("text", { "font-size": 13, fill: "#4f6b3a", "text-anchor": "middle" }, g);
-    var t4 = C6.svg("text", { "font-size": 13, fill: "#4f6b3a", "text-anchor": "middle" }, g);
-    C6.svg("text", { x: 60, y: 30, "font-size": 13, fill: "#5f5443" }, g).textContent = "∠2 是 ∠1 的余角";
-    C6.svg("text", { x: 280, y: 30, "font-size": 13, fill: "#5f5443" }, g).textContent = "∠3 是 ∠4 的余角";
-    function setFrame(f, th, ray, arcA, arcR, tA, tR) {
+    var f1 = makeFrame(80, "1", "2"), f2 = makeFrame(300, "4", "3");
+    C6.svg("text", { x: 80, y: 26, "font-size": 13, fill: "#5f5443", "text-anchor": "middle" }, g).textContent = "∠2 是 ∠1 的余角";
+    C6.svg("text", { x: 300, y: 26, "font-size": 13, fill: "#5f5443", "text-anchor": "middle" }, g).textContent = "∠3 是 ∠4 的余角";
+    function put(el, text, deg, r, f) {
+      var p = C6.polar(f.ox, f.oy, r, deg);
+      el.setAttribute("x", p[0]); el.setAttribute("y", p[1] + 4);
+      el.textContent = text;
+    }
+    function updFrame(f, th) {
       var p = C6.polar(f.ox, f.oy, f.R, th);
-      ray.setAttribute("x1", f.ox); ray.setAttribute("y1", f.oy);
-      ray.setAttribute("x2", p[0]); ray.setAttribute("y2", p[1]);
-      var a1p = C6.polar(f.ox, f.oy, 58, 0), a2p = C6.polar(f.ox, f.oy, 58, th);
-      arcA.setAttribute("d", "M" + a1p[0] + " " + a1p[1] + " A58 58 0 0 0 " + a2p[0] + " " + a2p[1]);
-      var b1 = C6.polar(f.ox, f.oy, 78, th), b2 = C6.polar(f.ox, f.oy, 78, 90);
-      arcR.setAttribute("d", "M" + b1[0] + " " + b1[1] + " A78 78 0 0 0 " + b2[0] + " " + b2[1]);
-      var m1 = C6.polar(f.ox, f.oy, 72, th / 2), m2 = C6.polar(f.ox, f.oy, 94, (th + 90) / 2);
-      tA.setAttribute("x", m1[0]); tA.setAttribute("y", m1[1] + 4); tA.textContent = th + "°";
-      tR.setAttribute("x", m2[0]); tR.setAttribute("y", m2[1] + 4); tR.textContent = (90 - th) + "°";
+      f.ray.setAttribute("x1", f.ox); f.ray.setAttribute("y1", f.oy);
+      f.ray.setAttribute("x2", p[0]); f.ray.setAttribute("y2", p[1]);
+      setArc(f.arcLow, f.ox, f.oy, 46, 0, th);
+      setArc(f.arcHigh, f.ox, f.oy, 68, th, 90);
+      put(f.numLow, f.nLow, th / 2, 32, f);
+      put(f.valLow, th + "°", th / 2, 56, f);
+      put(f.numHigh, f.nHigh, (th + 90) / 2, 32, f);
+      put(f.valHigh, (90 - th) + "°", (th + 90) / 2, 56, f);
     }
     function updEqual() {
       var a = Number($("one2Slider").value), b = Number($("fourSlider").value);
       $("one2Val").textContent = a + "°";
       $("fourVal").textContent = b + "°";
-      setFrame(f1, a, ray1, a1, r1, t1, t3);
-      setFrame(f2, b, ray2, a2, r2, t2, t4);
+      updFrame(f1, a);
+      updFrame(f2, b);
       var eq = a === b;
       $("equalReadout").classList.toggle("is-bad", !eq);
       $("equalReadout").innerHTML = "∠1 = " + a + "°，∠4 = " + b + "°，" + (eq ? "所以 ∠2 = ∠3 = " + (90 - a) + "°" : "所以 ∠2 = " + (90 - a) + "°，∠3 = " + (90 - b) + "°，不相等") +
@@ -523,6 +530,8 @@ SCRIPT = r"""
       C6.svg("text", { x: p[1], y: p[2], "font-size": 15, fill: "#5f5443", "text-anchor": "middle" }, cp).textContent = p[0];
     });
     C6.svg("circle", { cx: CX, cy: CY, r: 5, fill: "#83401a" }, cp);
+    C6.svg("text", { x: CX - 24, y: CY + 24, "font-size": 15, "font-weight": 600, fill: "#83401a" }, cp).textContent = "甲";
+    var tYi = C6.svg("text", { "font-size": 15, "font-weight": 600, fill: "#a33b24" }, cp); tYi.textContent = "乙";
     var needle = C6.svg("line", { stroke: "#a33b24", "stroke-width": 3 }, cp);
     var needleTip = C6.svg("circle", { r: 5, fill: "#a33b24" }, cp);
     var arcG = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2 }, cp);
@@ -543,16 +552,19 @@ SCRIPT = r"""
       needle.setAttribute("x1", CX); needle.setAttribute("y1", CY);
       needle.setAttribute("x2", p[0]); needle.setAttribute("y2", p[1]);
       needleTip.setAttribute("cx", p[0]); needleTip.setAttribute("cy", p[1]);
+      var ux = (p[0] - CX) / (R - 8), uy = (p[1] - CY) / (R - 8);
+      tYi.setAttribute("x", C6.clamp(p[0] + ux * 16 - 8, 6, 300));
+      tYi.setAttribute("y", C6.clamp(p[1] + uy * 16 + 5, 16, 306));
       var a0 = C6.polar(CX, CY, 46, 90), a1 = C6.polar(CX, CY, 46, 90 - d);
       arcG.setAttribute("d", d === 0 ? "" : "M" + a0[0] + " " + a0[1] + " A46 46 0 " + (d > 180 ? 1 : 0) + " 1 " + a1[0] + " " + a1[1]);
-      $("compassReadout").innerHTML = bearingText(d) + "<small>以正北或正南为基准，角度在 0°–90° 之间；" + bearingText(d) + "表示从" + (d < 180 ? "北" : "南") + "向" + (d < 90 || d > 270 ? "东" : "西") + "偏 " + (d <= 90 ? d : (d <= 180 ? 180 - d : (d <= 270 ? d - 180 : 360 - d))) + "°</small>";
+      $("compassReadout").innerHTML = "乙在甲的" + bearingText(d) + "<small>以正北为始边，顺时针转 " + d + "°；方位角写作「南北在前、偏东西在后」，角度在 0°–90° 之间</small>";
       $("reverseNote").textContent = "";
     }
     $("bearing").addEventListener("input", drawCompass);
     $("reverseBtn").addEventListener("click", function () {
       var d = Number($("bearing").value);
       var r = (d + 180) % 360;
-      $("reverseNote").innerHTML = "甲在乙的 <b>" + bearingText(d) + "</b>；反过来，乙在甲的 <b>" + bearingText(r) + "</b>。";
+      $("reverseNote").innerHTML = "乙在甲的 <b>" + bearingText(d) + "</b>；反过来，甲在乙的 <b>" + bearingText(r) + "</b>。";
     });
     drawCompass();
   }

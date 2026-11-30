@@ -304,7 +304,7 @@
     <div class="sec-head"><span class="sec-no">01</span><h2>比较角：度量法与叠合法</h2></div>
     <p class="sec-sub">拖两个滑块改变 ∠α 与 ∠β，看三种结果怎么出现。</p>
     <div class="card">
-      <div class="stage"><svg id="cmpAngleStage" viewBox="0 0 480 280" role="img" aria-label="比较两个角"></svg></div>
+      <div class="stage"><svg id="cmpAngleStage" viewBox="0 0 480 300" role="img" aria-label="比较两个角"></svg></div>
       <div class="slider-row">
         <label for="a1Slider">∠α</label>
         <input id="a1Slider" type="range" min="5" max="170" step="1" value="45">
@@ -327,12 +327,12 @@
       <div class="stage"><svg id="sumAngleStage" viewBox="0 0 480 300" role="img" aria-label="角的和"></svg></div>
       <div class="slider-row">
         <label for="b1Slider">∠AOB</label>
-        <input id="b1Slider" type="range" min="10" max="120" step="1" value="50">
+        <input id="b1Slider" type="range" min="20" max="110" step="1" value="50">
         <span class="slider-val" id="b1Val">50°</span>
       </div>
       <div class="slider-row">
         <label for="b2Slider">∠BOC</label>
-        <input id="b2Slider" type="range" min="10" max="100" step="1" value="35">
+        <input id="b2Slider" type="range" min="15" max="70" step="1" value="35">
         <span class="slider-val" id="b2Val">35°</span>
       </div>
       <div class="readout" id="sumAngleReadout">∠AOC = ∠AOB + ∠BOC = 50° + 35° = 85°<small>反过来：∠AOB = ∠AOC − ∠BOC</small></div>
@@ -938,38 +938,63 @@
   "use strict";
   var fmt = C6.fmt, $ = C6.$;
 
-  function angleArc(cx, cy, r, from, to, parent, color) {
-    var p1 = C6.polar(cx, cy, r, from), p2 = C6.polar(cx, cy, r, to);
-    var span = Math.abs(to - from);
-    return C6.svg("path", {
-      d: "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 " + (span > 180 ? 1 : 0) + " 0 " + p2[0] + " " + p2[1],
-      fill: "none", stroke: color, "stroke-width": 2.4
-    }, parent);
-  }
   function smallAngle(a, b) {
     var d = Math.abs(a - b) % 360;
     return d > 180 ? 360 - d : d;
   }
+  /* 只改已有 path 的 d，绝不新建元素——避免拖动时路径累积造成频闪 */
+  function setArcPath(el, cx, cy, r, a1, a2) {
+    var span = ((a2 - a1) % 360 + 360) % 360;
+    if (span > 180) { var t = a1; a1 = a2; a2 = t; span = 360 - span; }
+    if (span < 0.3) { el.setAttribute("d", ""); return; }
+    var p1 = C6.polar(cx, cy, r, a1), p2 = C6.polar(cx, cy, r, a2);
+    el.setAttribute("d", "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 " + (span > 180 ? 1 : 0) + " 0 " + p2[0] + " " + p2[1]);
+  }
+  function minorMid(a1, a2) {
+    var span = ((a2 - a1) % 360 + 360) % 360;
+    return span <= 180 ? a1 + span / 2 : a1 - (360 - span) / 2;
+  }
 
-  /* 01 比较 */
+  /* 01 比较：顶点重合、一边重合，看另一边的位置 */
   var cs = $("cmpAngleStage");
   if (cs) {
-    var O = { x: 90, y: 240 }, R = 320;
+    var O = { x: 240, y: 260 }, R = 200;
     var g = C6.svg("g", {}, cs);
-    var base = C6.svg("line", { x1: O.x, y1: O.y, x2: O.x + R, y2: O.y, stroke: "#c9b393", "stroke-width": 2 }, g);
-    var la = C6.svg("line", { stroke: "#a3541f", "stroke-width": 3 }, g);
-    var lb = C6.svg("line", { stroke: "#b9863c", "stroke-width": 3 }, g);
+    var oa = C6.svg("line", { x1: O.x, y1: O.y, x2: O.x + R, y2: O.y, stroke: "#a3541f", "stroke-width": 3 }, g);
+    var arcA = C6.svg("path", { fill: "none", stroke: "#a3541f", "stroke-width": 2.2 }, g);
+    var arcB = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2.2 }, g);
+    var rayB = C6.svg("line", { stroke: "#a3541f", "stroke-width": 3 }, g);
+    var rayC = C6.svg("line", { stroke: "#b9863c", "stroke-width": 3 }, g);
     C6.svg("circle", { cx: O.x, cy: O.y, r: 5, fill: "#83401a" }, g);
+    var tO = C6.svg("text", { "font-size": 15, fill: "#83401a" }, g); tO.textContent = "O";
+    var tA = C6.svg("text", { "font-size": 15, fill: "#83401a" }, g); tA.textContent = "A";
+    var tB = C6.svg("text", { "font-size": 15, fill: "#a3541f" }, g); tB.textContent = "B";
+    var tC = C6.svg("text", { "font-size": 15, fill: "#b9863c" }, g); tC.textContent = "C";
+    var tAlpha = C6.svg("text", { "font-size": 14, fill: "#a3541f", "font-weight": 600 }, g);
+    var tBeta = C6.svg("text", { "font-size": 14, fill: "#b9863c", "font-weight": 600 }, g);
     function updCmp() {
       var a = Number($("a1Slider").value), b = Number($("a2Slider").value);
       $("a1Val").textContent = a + "°";
       $("a2Val").textContent = b + "°";
       var pa = C6.polar(O.x, O.y, R, a), pb = C6.polar(O.x, O.y, R, b);
-      la.setAttribute("x1", O.x); la.setAttribute("y1", O.y); la.setAttribute("x2", pa[0]); la.setAttribute("y2", pa[1]);
-      lb.setAttribute("x1", O.x); lb.setAttribute("y1", O.y); lb.setAttribute("x2", pb[0]); lb.setAttribute("y2", pb[1]);
+      var la = C6.polar(O.x, O.y, R + 14, a), lb = C6.polar(O.x, O.y, R + 14, b);
+      rayB.setAttribute("x1", O.x); rayB.setAttribute("y1", O.y); rayB.setAttribute("x2", pa[0]); rayB.setAttribute("y2", pa[1]);
+      rayC.setAttribute("x1", O.x); rayC.setAttribute("y1", O.y); rayC.setAttribute("x2", pb[0]); rayC.setAttribute("y2", pb[1]);
+      tB.setAttribute("x", la[0] - 5); tB.setAttribute("y", la[1] + 4);
+      tC.setAttribute("x", lb[0] - 5); tC.setAttribute("y", lb[1] + 4);
+      tA.setAttribute("x", O.x + R + 8); tA.setAttribute("y", O.y + 5);
+      tO.setAttribute("x", O.x - 6); tO.setAttribute("y", O.y + 24);
+      setArcPath(arcA, O.x, O.y, 58, 0, a);
+      setArcPath(arcB, O.x, O.y, 84, 0, b);
+      var ma = C6.polar(O.x, O.y, 80, Math.max(12, minorMid(0, a)));
+      var mb = C6.polar(O.x, O.y, 104, Math.max(12, minorMid(0, b)));
+      tAlpha.setAttribute("x", ma[0] - 20); tAlpha.setAttribute("y", ma[1] + 4);
+      tAlpha.textContent = "∠α=" + a + "°";
+      tBeta.setAttribute("x", mb[0] - 20); tBeta.setAttribute("y", mb[1] + 4);
+      tBeta.textContent = "∠β=" + b + "°";
       var sign = a < b ? "&lt;" : (a > b ? "&gt;" : "=");
       $("cmpAngleReadout").innerHTML = "∠α = " + a + "°，∠β = " + b + "°，∠α " + sign + " ∠β<small>" +
-        (a === b ? "两角相等，叠合时另一边完全重合" : "叠合法：顶点重合、一边重合，看另一边落在同侧的位置") + "</small>";
+        (a === b ? "两角相等，叠合时另一边完全重合" : "叠合法：顶点 O 与边 OA 重合，看 OB、OC 落在哪里") + "</small>";
     }
     $("a1Slider").addEventListener("input", updCmp);
     $("a2Slider").addEventListener("input", updCmp);
@@ -979,26 +1004,46 @@
   /* 02 和差 */
   var ss = $("sumAngleStage");
   if (ss) {
-    var O2 = { x: 90, y: 260 }, R2 = 320;
+    var O2 = { x: 240, y: 260 }, R2 = 200;
     var g2 = C6.svg("g", {}, ss);
-    var arcA = C6.svg("path", { fill: "#f3dfc0", "fill-opacity": .5, stroke: "#b9863c", "stroke-width": 1.4 }, g2);
-    var arcB = C6.svg("path", { fill: "#e8d3ae", "fill-opacity": .6, stroke: "#8a6d45", "stroke-width": 1.4 }, g2);
+    var sectorA = C6.svg("path", { fill: "#f3dfc0", "fill-opacity": .55, stroke: "#b9863c", "stroke-width": 1.4 }, g2);
+    var sectorB = C6.svg("path", { fill: "#e8d3ae", "fill-opacity": .7, stroke: "#8a6d45", "stroke-width": 1.4 }, g2);
     var r1 = C6.svg("line", { stroke: "#a3541f", "stroke-width": 3 }, g2);
     var r2 = C6.svg("line", { stroke: "#a3541f", "stroke-width": 3 }, g2);
     var r3 = C6.svg("line", { stroke: "#a33b24", "stroke-width": 3 }, g2);
     C6.svg("circle", { cx: O2.x, cy: O2.y, r: 5, fill: "#83401a" }, g2);
+    var sO = C6.svg("text", { "font-size": 15, fill: "#83401a" }, g2); sO.textContent = "O";
+    var sA = C6.svg("text", { "font-size": 15, fill: "#83401a" }, g2); sA.textContent = "A";
+    var sB = C6.svg("text", { "font-size": 15, fill: "#a3541f", "font-weight": 600 }, g2); sB.textContent = "B";
+    var sC = C6.svg("text", { "font-size": 15, fill: "#a33b24", "font-weight": 600 }, g2); sC.textContent = "C";
+    var sLB = C6.svg("text", { "font-size": 13, fill: "#83401a", "font-weight": 600 }, g2);
+    var sLC = C6.svg("text", { "font-size": 13, fill: "#5f5443", "font-weight": 600 }, g2);
+    function sector(el, r, a1, a2) {
+      var p1 = C6.polar(O2.x, O2.y, r, a1), p2 = C6.polar(O2.x, O2.y, r, a2);
+      el.setAttribute("d", "M" + O2.x + " " + O2.y + " L" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 0 0 " + p2[0] + " " + p2[1] + " Z");
+    }
     function updSum() {
       var b = Number($("b1Slider").value), c = Number($("b2Slider").value);
       $("b1Val").textContent = b + "°";
       $("b2Val").textContent = c + "°";
       var p1 = C6.polar(O2.x, O2.y, R2, 0), p2 = C6.polar(O2.x, O2.y, R2, b), p3 = C6.polar(O2.x, O2.y, R2, b + c);
+      var l1 = C6.polar(O2.x, O2.y, R2 + 14, 0), l2 = C6.polar(O2.x, O2.y, R2 + 14, b), l3 = C6.polar(O2.x, O2.y, R2 + 14, b + c);
       [[r1, p1], [r2, p2], [r3, p3]].forEach(function (pair) {
         pair[0].setAttribute("x1", O2.x); pair[0].setAttribute("y1", O2.y);
         pair[0].setAttribute("x2", pair[1][0]); pair[0].setAttribute("y2", pair[1][1]);
       });
-      var q1 = C6.polar(O2.x, O2.y, 70, 0), q2 = C6.polar(O2.x, O2.y, 70, b), q3 = C6.polar(O2.x, O2.y, 70, b + c);
-      arcA.setAttribute("d", "M" + q1[0] + " " + q1[1] + " A70 70 0 0 0 " + q2[0] + " " + q2[1] + " L" + O2.x + " " + O2.y + " Z");
-      arcB.setAttribute("d", "M" + q2[0] + " " + q2[1] + " A70 70 0 0 0 " + q3[0] + " " + q3[1] + " L" + O2.x + " " + O2.y + " Z");
+      sA.setAttribute("x", l1[0] + 6); sA.setAttribute("y", l1[1] + 5);
+      sB.setAttribute("x", l2[0] - 5); sB.setAttribute("y", l2[1] + 4);
+      sC.setAttribute("x", l3[0] - 5); sC.setAttribute("y", l3[1] + 4);
+      sO.setAttribute("x", O2.x - 6); sO.setAttribute("y", O2.y + 24);
+      sector(sectorA, 76, 0, b);
+      sector(sectorB, 76, b, b + c);
+      var mB = C6.polar(O2.x, O2.y, 98, b / 2);
+      var mC = C6.polar(O2.x, O2.y, 112, b + c / 2);
+      sLB.setAttribute("x", mB[0] - 34); sLB.setAttribute("y", mB[1] + 4);
+      sLB.textContent = "∠AOB=" + b + "°";
+      sLC.setAttribute("x", mC[0] - 34); sLC.setAttribute("y", mC[1] + 4);
+      sLC.textContent = "∠BOC=" + c + "°";
       $("sumAngleReadout").innerHTML = "∠AOC = ∠AOB + ∠BOC = " + b + "° + " + c + "° = " + (b + c) + "°<small>反过来：∠AOB = ∠AOC − ∠BOC</small>";
     }
     $("b1Slider").addEventListener("input", updSum);
@@ -1006,37 +1051,48 @@
     updSum();
   }
 
-  /* 03 角平分线 */
+  /* 03 角平分线：弧只在初始化时建一次，拖动时只改 d */
   var bs = $("bisectStage");
   if (bs) {
-    var O3 = { x: 240, y: 270 }, R3 = 220, AOB = 100;
+    var O3 = { x: 240, y: 270 }, R3 = 215, AOB = 100;
     var g3 = C6.svg("g", {}, bs);
     C6.svg("line", { x1: O3.x, y1: O3.y, x2: O3.x + R3, y2: O3.y, stroke: "#a3541f", "stroke-width": 3 }, g3);
     var obRay = C6.svg("line", { stroke: "#a3541f", "stroke-width": 3 }, g3);
     var pB = C6.polar(O3.x, O3.y, R3, AOB);
     obRay.setAttribute("x1", O3.x); obRay.setAttribute("y1", O3.y);
     obRay.setAttribute("x2", pB[0]); obRay.setAttribute("y2", pB[1]);
-    C6.svg("text", { x: O3.x + R3 - 10, y: O3.y - 8, "font-size": 15, fill: "#83401a" }, g3).textContent = "A";
+    C6.svg("text", { x: O3.x + R3 - 6, y: O3.y - 8, "font-size": 15, fill: "#83401a" }, g3).textContent = "A";
     C6.svg("text", { x: pB[0] - 4, y: pB[1] - 8, "font-size": 15, fill: "#83401a" }, g3).textContent = "B";
-    C6.svg("circle", { cx: O3.x, cy: O3.y, r: 5, fill: "#83401a" }, g3);
-    C6.svg("text", { x: O3.x - 4, y: O3.y + 24, "font-size": 15, fill: "#83401a" }, g3).textContent = "O";
-    var arc1 = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2.6 }, g3);
-    var arc2 = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2.6 }, g3);
+    var arcAOC = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2.6 }, g3);
+    var arcBOC = C6.svg("path", { fill: "none", stroke: "#b9863c", "stroke-width": 2.6 }, g3);
+    var valAOC = C6.svg("text", { "font-size": 12, fill: "#83401a" }, g3);
+    var valBOC = C6.svg("text", { "font-size": 12, fill: "#83401a" }, g3);
     var ocRay = C6.svg("line", { stroke: "#a33b24", "stroke-width": 3 }, g3);
     var tC = C6.svg("text", { "font-size": 15, fill: "#a33b24" }, g3); tC.textContent = "C";
+    C6.svg("circle", { cx: O3.x, cy: O3.y, r: 5, fill: "#83401a" }, g3);
+    C6.svg("text", { x: O3.x - 4, y: O3.y + 24, "font-size": 15, fill: "#83401a" }, g3).textContent = "O";
+    function putLabel(el, text, deg, r) {
+      var p = C6.polar(O3.x, O3.y, r, deg);
+      el.setAttribute("x", C6.clamp(p[0], 14, 396));
+      el.setAttribute("y", C6.clamp(p[1], 22, 302));
+      el.textContent = text;
+    }
     function updBisect() {
       var c = Number($("ocSlider").value);
       $("ocVal").textContent = c + "°";
-      var p = C6.polar(O3.x, O3.y, R3 + 20, c);
+      var p = C6.polar(O3.x, O3.y, R3, c);
       ocRay.setAttribute("x1", O3.x); ocRay.setAttribute("y1", O3.y);
       ocRay.setAttribute("x2", p[0]); ocRay.setAttribute("y2", p[1]);
-      tC.setAttribute("x", p[0] + 6); tC.setAttribute("y", p[1] - 6);
+      tC.setAttribute("x", C6.clamp(p[0] + 6, 10, 464)); tC.setAttribute("y", C6.clamp(p[1] - 6, 16, 300));
       var a1 = smallAngle(0, c), a2 = smallAngle(AOB, c);
       var inside = c > 0.5 && c < AOB - 0.5;
       var equal = Math.abs(a1 - a2) < 0.6 && a1 > 0.5;
-      arc1.innerHTML = ""; arc2.innerHTML = "";
-      angleArc(O3.x, O3.y, 66, 0, c, g3, "#b9863c");
-      angleArc(O3.x, O3.y, 92, AOB, c, g3, "#b9863c");
+      setArcPath(arcAOC, O3.x, O3.y, 66, 0, c);
+      setArcPath(arcBOC, O3.x, O3.y, 92, AOB, c);
+      if (a1 > 0.5) putLabel(valAOC, "∠AOC=" + fmt(a1) + "°", minorMid(0, c), 82);
+      else valAOC.textContent = "";
+      if (a2 > 0.5) putLabel(valBOC, "∠BOC=" + fmt(a2) + "°", minorMid(AOB, c), 108);
+      else valBOC.textContent = "";
       var badge;
       if (equal && inside) badge = '<span class="badge-live yes">OC 平分 ∠AOB</span>';
       else if (equal) badge = '<span class="badge-live no">两角相等，但 OC 不在 ∠AOB 内部，不是平分线</span>';
