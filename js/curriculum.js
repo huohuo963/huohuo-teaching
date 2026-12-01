@@ -169,19 +169,20 @@ window.CURRICULUM = [
         no: 9, title: "平面直角坐标系",
         sections: [
           {
-            id: "9.1", title: "平面直角坐标系",
+            id: "9.1", title: "用坐标描述平面内点的位置",
             children: [
-              { id: "9.1.1", title: "有序数对" },
-              { id: "9.1.2", title: "平面直角坐标系、点的坐标" }
+              { id: "9.1.1", title: "平面直角坐标系的概念", ready: true },
+              { id: "9.1.2", title: "用坐标描述简单几何图形", ready: true }
             ]
           },
           {
             id: "9.2", title: "坐标方法的简单应用",
             children: [
-              { id: "9.2.1", title: "用坐标表示地理位置" },
-              { id: "9.2.2", title: "用坐标表示平移" }
+              { id: "9.2.1", title: "用坐标表示地理位置", ready: true },
+              { id: "9.2.2", title: "用坐标表示平移", ready: true }
             ]
           },
+          { id: "9-rd", title: "阅读与思考 用经纬度表示地理位置", type: "reading" },
           { id: "9-rv", title: "数学活动、小结、复习题9", type: "review" }
         ]
       },

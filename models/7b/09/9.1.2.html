@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用坐标描述简单几何图形 · 七下 第9章 平面直角坐标系</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=9.1.2" target="_top">← 返回 9.1.2</a>
+  <span class="bar__crumb">七下 · 第9章 平面直角坐标系 · 9.1.2</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">坐标与位置 · 2024 人教版 · 七下第 9 章</p>
+    <h1>用坐标描述简单几何图形<small>坐标能描出图形；换了原点，图形不动，坐标全变。</small></h1>
+    <div class="badges"><span class="badge badge--brand">用坐标描述图形 · 两个屏</span>
+      <span class="badge">操作型 · 5 题检测</span>
+      <span class="badge">描点画图 / 换原点</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">本节做两件事：按题目给的三个坐标，在方格纸上把三角形描出来；拖原点在正方形上移动，看四个顶点的坐标一起变、而边长始终是 6。两屏对应课本 p74 的描点作图与 p77 的「另建坐标系」例题。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>给三个坐标，描出一个三角形</h2></div>
+    <p class="sec-sub">照着下面的坐标点格点；点错会告诉你那个格点是谁，可以改点。</p>
+    <div class="card">
+      <div class="task-line" id="drawTask">要描的三个点：<b>A(−3, −2)</b>、<b>B(2, −2)</b>、<b>C(0, 3)</b></div>
+      <div class="stage stage--plane"><svg id="drawStage" viewBox="0 0 560 480" role="img" aria-label="按坐标描点画三角形"></svg></div>
+      <div class="dotlist" id="drawDots">
+        <span class="dot" data-k="A">A(−3, −2)</span>
+        <span class="dot" data-k="B">B(2, −2)</span>
+        <span class="dot" data-k="C">C(0, 3)</span>
+      </div>
+      <div class="readout" id="drawReadout">还差 3 个点</div>
+      <div class="preset-row">
+        <button class="btn" type="button" id="drawReset">重来</button>
+      </div>
+      <p class="note"><b>课本 p74–76：</b>先在坐标平面内描出点，再按顺序连线，就得到一个图形。<b>p77：</b>用坐标刻画一个图形上的关键点，从而刻画这个图形。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>换一个原点，图形没动，坐标全变</h2></div>
+    <p class="sec-sub">拖 O 在正方形内移动；看四个顶点的坐标怎么变，边长变不变。</p>
+    <div class="card">
+      <div class="stage stage--plane"><svg id="originStage" viewBox="0 0 560 480" role="img" aria-label="正方形与可拖动的原点"></svg></div>
+      <div class="readgrid">
+        <div class="cell"><small>A 的坐标</small><b id="oA">(0, 0)</b></div>
+        <div class="cell"><small>B 的坐标</small><b id="oB">(6, 0)</b></div>
+        <div class="cell"><small>C 的坐标</small><b id="oC">(6, 6)</b></div>
+        <div class="cell"><small>D 的坐标</small><b id="oD">(0, 6)</b></div>
+      </div>
+      <div class="readout" id="originReadout">原点在 A：A(0,0)，边长 6</div>
+      <div class="preset-row">
+        <button class="btn" type="button" id="originReset">把原点放回 A</button>
+      </div>
+      <p class="note"><b>课本 p77 例：</b>正方形 ABCD 的边长是 6，以 A 为原点、AB 所在直线为 x 轴，则 A(0,0)、B(6,0)、C(6,6)、D(0,6)。<b>「请另建立一个平面直角坐标系，这时正方形的顶点 A、B、C、D 的坐标又分别是什么？」</b></p>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>换原点后还抄原来的坐标</h3><p>图形没动，坐标轴动了，坐标就要重算；只有相对位置和边长不变。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>描点只描一个，图就画完了</h3><p>一个点定不了图形；三角形至少要三个不共线的顶点。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>把 (−3,−2) 点成 (3,−2)</h3><p>负号决定方向：横坐标负向左，纵坐标负向下，两个方向都要看。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>换原点后认为边长也变了</h3><p>边长是图形自己的属性，与坐标系无关；变的只是坐标数字。</p></div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      两句话：<b>坐标 → 格点 → 连线，图形就出来了</b>；<b>换原点只改坐标，不改图形</b>。
+      <p class="transfer"><b>最容易丢分：</b>负号漏掉；换原点后坐标不重算；把「边长」和「坐标差」混为一谈。</p>
+      <div class="exam">
+        <b>长春近年落点：</b>本章没有单独考「描点画图」，但每年第 24 题（二次函数）都要先由坐标定点的位置；第 8 题（反比例函数）也要先读点、再写坐标。这一节是把「坐标」和「图形」接上的地方。<br>
+        <b>教材复习题原型：</b>给正方形/三角形顶点写坐标；换原点再写一遍；由两个点的坐标求线段长。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">05</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 正方形 ABCD 的边长是 4，以 A 为原点、AB 所在直线为 x 轴、AD 所在直线为 y 轴，则 C 的坐标是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. (4, 0)</button>
+          <button type="button" data-ok="0">B. (0, 4)</button>
+          <button type="button" data-ok="1">C. (4, 4)</button>
+          <button type="button" data-ok="0">D. (2, 2)</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>B 在 x 轴正方向 4 处，D 在 y 轴正方向 4 处，C 的横、纵坐标都是 4。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 同一个正方形，若以它的中心为原点，则 A 的坐标是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. (0, 0)</button>
+          <button type="button" data-ok="0">B. (2, 2)</button>
+          <button type="button" data-ok="1">C. (−2, −2)</button>
+          <button type="button" data-ok="0">D. (−4, −4)</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>中心到每条边都是 2，A 在中心的左下方，所以是 (−2, −2)。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. 已知 A(−2, 1)、B(3, 1)，则线段 AB 的长是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 1</button>
+          <button type="button" data-ok="0">B. 3</button>
+          <button type="button" data-ok="1">C. 5</button>
+          <button type="button" data-ok="0">D. 6</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>两点纵坐标相同，线段水平，长等于横坐标之差：3 − (−2) = 5。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 只给出一个点的坐标，能确定一个三角形吗（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 能，点定了图形就定了</button>
+          <button type="button" data-ok="1">B. 不能，至少需要三个不共线的点</button>
+          <button type="button" data-ok="0">C. 能，只要再给一条边</button>
+          <button type="button" data-ok="0">D. 不能，坐标与图形无关</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>一个点只能定位置；三角形由三个不共线的顶点确定。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. 换一个原点重新建立坐标系后，正方形的边长（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">A. 不变</button>
+          <button type="button" data-ok="0">B. 变大</button>
+          <button type="button" data-ok="0">C. 变小</button>
+          <button type="button" data-ok="0">D. 由原点位置决定</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>边长是图形本身的属性，与坐标系无关；变的只是各顶点的坐标。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版七年级下册 · 第 9 章 9.1.2 用坐标描述简单几何图形</span>
+    <span>核对日期：2026-12-01（电子课本 p.74–78）</span>
+    <span>模型版本：1.0（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 9.1.2 用坐标描述简单几何图形</h2>
+  <p>2024 人教版七下第九章 9.1.2（p74–78），教材 1–2 课时。核对日期 2026-12-01。</p>
+
+  <h3>本节目标</h3>
+  <p>会按给定的坐标在方格纸上描点、连线，描述一个简单图形；会在同一个图形上另建坐标系，重新写出顶点坐标；知道「图形不变、坐标可变」。</p>
+
+  <h3>3 分钟开场（可直接念）</h3>
+  <p>「上一节我们用一对数定一个点。今天把三个点连起来，就得到一个三角形。如果我把坐标原点从 A 挪到正方形中心，正方形还是那个正方形，但四个顶点的坐标全变了——这说明坐标是相对原点说的。」</p>
+
+  <h3>5 个追问</h3>
+  <ol>
+    <li>「A(−3,−2) 在哪？先往哪边走？」期望：先向左 3，再向下 2。</li>
+    <li>「三个点描完，为什么自动连成三角形？」期望：按顺序连线，三点不共线。</li>
+    <li>「原点挪到中心，A 的坐标怎么算？」期望：用顶点坐标减原点坐标，(−3,−3)（边长 6 时）。</li>
+    <li>「什么变了，什么没变？」期望：坐标变了，边长、形状、相对位置没变。</li>
+    <li>「如果只描两个点，能确定三角形吗？」期望：不能。</li>
+  </ol>
+
+  <h3>3 个预设场景</h3>
+  <div class="preset-row">
+    <button class="tool-btn" type="button" data-preset="standard" data-target="s01" data-note="标准例：按 A、B、C 三个坐标依次描点。">标准例</button>
+    <button class="tool-btn" type="button" data-preset="error" data-target="s01" data-note="易错例：故意把 (−3,−2) 点成 (3,−2)，看提示。">易错例</button>
+    <button class="tool-btn" type="button" data-preset="origin" data-target="s02" data-note="换原点例：把 O 拖到正方形中心，四个坐标全变。">换原点例</button>
+  </div>
+  <p id="presetNote">标准例：描三点；易错例：负号；换原点例：坐标重算。</p>
+
+  <h3>常见学生反应</h3>
+  <ol>
+    <li>「描点就是找个大概位置。」→ 让他点错一次，读数条会报出那个格点的准确坐标。</li>
+    <li>「换原点后图形也动了。」→ 拖 O 时正方形不动，只有坐标表在变。</li>
+    <li>「边长也要重算吧？」→ 读数条一直写「边长 6」。</li>
+  </ol>
+
+  <h3>与板书、题单的衔接</h3>
+  <p>板书左侧画方格与三角形，右侧列顶点坐标；换原点时只擦坐标、不擦图。题单 6 题：描点画图、写顶点坐标、换原点重写、由坐标求边长、判断三点能否成三角形、说明坐标与图形的关系。</p>
+
+  <h3>课后 1 题</h3>
+  <p>三角形顶点 A(−2,1)、B(3,1)、C(0,4)，求它的面积。底 AB = 5，高 = 3，面积 = 7.5。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 1000) / 1000).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var $ = C6.$, fmt = C6.fmt;
+
+  /* ---------- 01 按坐标描点 ---------- */
+  var draw = $("drawStage");
+  if (draw) {
+    var U = 50, CX = 280, CY = 240, LIM = 4;
+    var g = C6.svg("g", {}, draw);
+    for (var k = -LIM; k <= LIM; k++) {
+      C6.svg("line", { x1: CX + k * U, y1: CY - LIM * U, x2: CX + k * U, y2: CY + LIM * U, stroke: "#ece3d0", "stroke-width": 1 }, g);
+      C6.svg("line", { x1: CX - LIM * U, y1: CY + k * U, x2: CX + LIM * U, y2: CY + k * U, stroke: "#ece3d0", "stroke-width": 1 }, g);
+    }
+    C6.svg("line", { x1: CX - LIM * U - 20, y1: CY, x2: CX + LIM * U + 20, y2: CY, stroke: "#a3541f", "stroke-width": 2 }, g);
+    C6.svg("line", { x1: CX, y1: CY + LIM * U + 20, x2: CX, y2: CY - LIM * U - 20, stroke: "#a3541f", "stroke-width": 2 }, g);
+    C6.svg("path", { d: "M" + (CX + LIM * U + 20) + " " + CY + " l-10 -5 l0 10 z", fill: "#a3541f" }, g);
+    C6.svg("path", { d: "M" + CX + " " + (CY - LIM * U - 20) + " l-5 10 l10 0 z", fill: "#a3541f" }, g);
+    C6.svg("text", { x: CX + LIM * U + 14, y: CY + 20, "font-size": 13, fill: "#83401a" }, g).textContent = "x";
+    C6.svg("text", { x: CX + 10, y: CY - LIM * U - 24, "font-size": 13, fill: "#83401a" }, g).textContent = "y";
+    for (var t = -LIM; t <= LIM; t++) {
+      if (t === 0) continue;
+      C6.svg("text", { x: CX + t * U, y: CY + 18, "font-size": 11.5, fill: "#96886f", "text-anchor": "middle" }, g).textContent = String(t).replace("-", "−");
+      C6.svg("text", { x: CX - 9, y: CY - t * U + 4, "font-size": 11.5, fill: "#96886f", "text-anchor": "end" }, g).textContent = String(t).replace("-", "−");
+    }
+    var pts = {
+      A: { x: -3, y: -2 },
+      B: { x: 2, y: -2 },
+      C: { x: 0, y: 3 }
+    };
+    var placed = {}, poly = null;
+
+    function setDot(k, ok) {
+      var el = $("drawDots").querySelector('[data-k="' + k + '"]');
+      el.classList.toggle("is-on", ok);
+    }
+    function drawUpd() {
+      var n = Object.keys(placed).length;
+      $("drawReadout").textContent = n === 3 ? "三个点齐了，三角形已连好" : "还差 " + (3 - n) + " 个点";
+      if (n === 3) {
+        var order = ["A", "B", "C"];
+        var d = order.map(function (k) { return (CX + pts[k].x * U) + "," + (CY - pts[k].y * U); }).join(" ");
+        if (!poly) {
+          poly = C6.svg("polygon", { points: d, fill: "rgba(163,84,31,.12)", stroke: "#a3541f", "stroke-width": 2.4 }, g);
+        } else {
+          poly.setAttribute("points", d);
+        }
+      }
+    }
+    function onClick(ev) {
+      var r = draw.getBoundingClientRect();
+      var sx = (ev.clientX - r.left) * 560 / r.width;
+      var sy = (ev.clientY - r.top) * 480 / r.height;
+      var x = Math.round((sx - CX) / U);
+      var y = Math.round((CY - sy) / U);
+      if (x < -LIM || x > LIM || y < -LIM || y > LIM) return;
+      var hit = null;
+      Object.keys(pts).forEach(function (k) {
+        if (pts[k].x === x && pts[k].y === y) hit = k;
+      });
+      if (hit) {
+        if (!placed[hit]) {
+          placed[hit] = true;
+          C6.svg("circle", { cx: CX + x * U, cy: CY - y * U, r: 7, fill: "#a3541f", stroke: "#fffdf8", "stroke-width": 2 }, g);
+          C6.svg("text", { x: CX + x * U + 12, y: CY - y * U - 10, "font-size": 14, fill: "#83401a", "font-weight": 600 }, g).textContent = hit;
+          setDot(hit, true);
+        }
+      } else {
+        $("drawReadout").textContent = "这个格点是 (" + fmt(x) + ", " + fmt(y) + ")，题目要的不是它，再找找";
+        return;
+      }
+      drawUpd();
+    }
+    draw.addEventListener("pointerdown", onClick);
+    $("drawReset").addEventListener("click", function () {
+      Array.prototype.forEach.call(g.querySelectorAll("circle, text, polygon"), function (n) {
+        if (n.getAttribute("font-size") === "14" || n.tagName === "polygon" || n.tagName === "circle") g.removeChild(n);
+      });
+      placed = {};
+      poly = null;
+      ["A", "B", "C"].forEach(function (k) { setDot(k, false); });
+      drawUpd();
+    });
+    drawUpd();
+  }
+
+  /* ---------- 02 换原点 ---------- */
+  var origin = $("originStage");
+  if (origin) {
+    var U2 = 44, SX = 110, SY = 420;
+    var og = C6.svg("g", {}, origin);
+    var sq = { A: [0, 0], B: [6, 0], C: [6, 6], D: [0, 6] };
+    C6.svg("polygon", {
+      points: [[0, 0], [6, 0], [6, 6], [0, 6]].map(function (p) { return (SX + p[0] * U2) + "," + (SY - p[1] * U2); }).join(" "),
+      fill: "rgba(163,84,31,.10)", stroke: "#a3541f", "stroke-width": 2.4
+    }, og);
+    Object.keys(sq).forEach(function (k) {
+      var p = sq[k];
+      C6.svg("text", { x: SX + p[0] * U2 + (p[0] === 6 ? 12 : -16), y: SY - p[1] * U2 + (p[1] === 6 ? -10 : 18), "font-size": 15, fill: "#83401a", "font-weight": 600 }, og).textContent = k;
+    });
+    var axes = C6.svg("g", {}, og);
+    var oPt = C6.svg("g", {}, og);
+    C6.svg("circle", { r: 9, fill: "#4f6b3a", stroke: "#fffdf8", "stroke-width": 2, cursor: "grab" }, oPt);
+    var oLab = C6.svg("text", { x: 0, y: -18, "font-size": 15, fill: "#4f6b3a", "text-anchor": "middle", "font-weight": 600 }, oPt);
+    oLab.textContent = "O";
+    var org = [0, 0], odrag = false;
+
+    function originUpd() {
+      axes.innerHTML = "";
+      var x0 = SX + org[0] * U2, y0 = SY - org[1] * U2;
+      C6.svg("line", { x1: 60, y1: y0, x2: 500, y2: y0, stroke: "#a3541f", "stroke-width": 1.8 }, axes);
+      C6.svg("line", { x1: x0, y1: 440, x2: x0, y2: 60, stroke: "#a3541f", "stroke-width": 1.8 }, axes);
+      C6.svg("text", { x: 506, y: y0 + 4, "font-size": 12, fill: "#83401a" }, axes).textContent = "x";
+      C6.svg("text", { x: x0 + 8, y: 56, "font-size": 12, fill: "#83401a" }, axes).textContent = "y";
+      oPt.setAttribute("transform", "translate(" + x0 + "," + y0 + ")");
+      ["A", "B", "C", "D"].forEach(function (k) {
+        var p = sq[k];
+        var x = p[0] - org[0], y = p[1] - org[1];
+        $("o" + k).textContent = "(" + fmt(x) + ", " + fmt(y) + ")";
+      });
+      var a = [0 - org[0], 0 - org[1]];
+      $("originReadout").innerHTML = "原点在 (" + fmt(org[0]) + ", " + fmt(org[1]) + ")：A(" + fmt(a[0]) + ", " + fmt(a[1]) + ")，边长 6" +
+        "<small>换原点只改坐标，正方形的边长和位置不变</small>";
+    }
+    function oMove(ev) {
+      var r = origin.getBoundingClientRect();
+      var sx = (ev.clientX - r.left) * 560 / r.width;
+      var sy = (ev.clientY - r.top) * 480 / r.height;
+      var x = Math.round((sx - SX) / U2);
+      var y = Math.round((SY - sy) / U2);
+      org = [C6.clamp(x, -2, 8), C6.clamp(y, -2, 8)];
+      originUpd();
+    }
+    oPt.addEventListener("pointerdown", function (ev) {
+      odrag = true;
+      ev.preventDefault();
+      if (oPt.setPointerCapture) oPt.setPointerCapture(ev.pointerId);
+    });
+    origin.addEventListener("pointermove", function (ev) { if (odrag) oMove(ev); });
+    origin.addEventListener("pointerup", function () { odrag = false; });
+    origin.addEventListener("pointercancel", function () { odrag = false; });
+    origin.addEventListener("pointerdown", function (ev) {
+      if (odrag) return;
+      odrag = true;
+      oMove(ev);
+    });
+    $("originReset").addEventListener("click", function () {
+      org = [0, 0];
+      originUpd();
+    });
+    originUpd();
+  }
+})();
+
+</script>
+</body>
+</html>
