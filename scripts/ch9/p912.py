@@ -223,11 +223,9 @@ SCRIPT = r"""
       }
     }
     function onClick(ev) {
-      var r = draw.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 480 / r.height;
-      var x = Math.round((sx - CX) / U);
-      var y = Math.round((CY - sy) / U);
+      var p = C6.pt(draw, ev);
+      var x = Math.round((p.x - CX) / U);
+      var y = Math.round((CY - p.y) / U);
       if (x < -LIM || x > LIM || y < -LIM || y > LIM) return;
       var hit = null;
       Object.keys(pts).forEach(function (k) {
@@ -298,11 +296,9 @@ SCRIPT = r"""
         "<small>换原点只改坐标，正方形的边长和位置不变</small>";
     }
     function oMove(ev) {
-      var r = origin.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 480 / r.height;
-      var x = Math.round((sx - SX) / U2);
-      var y = Math.round((SY - sy) / U2);
+      var p = C6.pt(origin, ev);
+      var x = Math.round((p.x - SX) / U2);
+      var y = Math.round((SY - p.y) / U2);
       org = [C6.clamp(x, -2, 8), C6.clamp(y, -2, 8)];
       originUpd();
     }

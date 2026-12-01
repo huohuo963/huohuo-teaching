@@ -536,6 +536,17 @@
     if (parent) parent.appendChild(n);
     return n;
   };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
 
   function setFb(box, ok, msg) {
     box.classList.add("is-open");
@@ -770,11 +781,9 @@
       }
     }
     function onClick(ev) {
-      var r = draw.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 480 / r.height;
-      var x = Math.round((sx - CX) / U);
-      var y = Math.round((CY - sy) / U);
+      var p = C6.pt(draw, ev);
+      var x = Math.round((p.x - CX) / U);
+      var y = Math.round((CY - p.y) / U);
       if (x < -LIM || x > LIM || y < -LIM || y > LIM) return;
       var hit = null;
       Object.keys(pts).forEach(function (k) {
@@ -845,11 +854,9 @@
         "<small>换原点只改坐标，正方形的边长和位置不变</small>";
     }
     function oMove(ev) {
-      var r = origin.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 480 / r.height;
-      var x = Math.round((sx - SX) / U2);
-      var y = Math.round((SY - sy) / U2);
+      var p = C6.pt(origin, ev);
+      var x = Math.round((p.x - SX) / U2);
+      var y = Math.round((SY - p.y) / U2);
       org = [C6.clamp(x, -2, 8), C6.clamp(y, -2, 8)];
       originUpd();
     }

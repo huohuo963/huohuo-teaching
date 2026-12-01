@@ -533,6 +533,17 @@
     if (parent) parent.appendChild(n);
     return n;
   };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
 
   function setFb(box, ok, msg) {
     box.classList.add("is-open");
@@ -830,10 +841,8 @@
         "<small>虚线是原位置；形状、大小、朝向都没有变</small>";
     }
     function toUnits(ev) {
-      var r = tri.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 520 / r.height;
-      return [Math.round((sx - TX) / U2), Math.round((TY - sy) / U2)];
+      var p = C6.pt(tri, ev);
+      return [Math.round((p.x - TX) / U2), Math.round((TY - p.y) / U2)];
     }
     shape.addEventListener("pointerdown", function (ev) {
       dragging = true;

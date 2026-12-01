@@ -283,10 +283,8 @@ SCRIPT = r"""
         "<small>虚线是原位置；形状、大小、朝向都没有变</small>";
     }
     function toUnits(ev) {
-      var r = tri.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 520 / r.height;
-      return [Math.round((sx - TX) / U2), Math.round((TY - sy) / U2)];
+      var p = C6.pt(tri, ev);
+      return [Math.round((p.x - TX) / U2), Math.round((TY - p.y) / U2)];
     }
     shape.addEventListener("pointerdown", function (ev) {
       dragging = true;

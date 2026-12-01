@@ -211,11 +211,9 @@ SCRIPT = r"""
         "<small>两个数换了顺序，就是另一个座位：(2,3) 与 (3,2) 不同</small>";
     }
     function seatAt(ev) {
-      var r = seat.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 560 / r.width;
-      var sy = (ev.clientY - r.top) * 520 / r.height;
-      var a = Math.floor((sx - OX) / U) + 1;
-      var b = Math.floor((OY - sy) / U) + 1;
+      var p = C6.pt(seat, ev);
+      var a = Math.floor((p.x - OX) / U) + 1;
+      var b = Math.floor((OY - p.y) / U) + 1;
       if (a < 1 || a > N || b < 1 || b > N) return;
       pair = [a, b];
       seatUpd();
@@ -283,11 +281,9 @@ SCRIPT = r"""
       c2.textContent = fmt(Math.abs(x));
     }
     function qMove(ev) {
-      var r = quad.getBoundingClientRect();
-      var sx = (ev.clientX - r.left) * 520 / r.width;
-      var sy = (ev.clientY - r.top) * 520 / r.height;
-      var x = Math.round((sx - CX) / U2);
-      var y = Math.round((CY - sy) / U2);
+      var p = C6.pt(quad, ev);
+      var x = Math.round((p.x - CX) / U2);
+      var y = Math.round((CY - p.y) / U2);
       point = [C6.clamp(x, -LIM, LIM), C6.clamp(y, -LIM, LIM)];
       qUpd();
     }
