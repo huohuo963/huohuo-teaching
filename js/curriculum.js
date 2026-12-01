@@ -189,17 +189,17 @@ window.CURRICULUM = [
       {
         no: 10, title: "二元一次方程组",
         sections: [
-          { id: "10.1", title: "二元一次方程组" },
+          { id: "10.1", title: "二元一次方程组的概念", ready: true },
           {
             id: "10.2", title: "消元——解二元一次方程组",
             children: [
-              { id: "10.2.1", title: "代入消元法" },
-              { id: "10.2.2", title: "加减消元法" }
+              { id: "10.2.1", title: "代入消元法", ready: true },
+              { id: "10.2.2", title: "加减消元法", ready: true }
             ]
           },
-          { id: "10.3", title: "实际问题与二元一次方程组" },
-          { id: "10.4", title: "三元一次方程组的解法" },
-          { id: "10-rd", title: "古今解方程组方法", type: "reading" },
+          { id: "10.3", title: "实际问题与二元一次方程组", ready: true },
+          { id: "10.4", title: "*10.4 三元一次方程组的解法", note: "选学内容，1 屏骨架：三元 → 二元 → 一元。", ready: true },
+          { id: "10-rd", title: "阅读与思考 一次方程组的古今表示及解法", type: "reading" },
           { id: "10-rv", title: "数学活动、小结、复习题10", type: "review" }
         ]
       },
