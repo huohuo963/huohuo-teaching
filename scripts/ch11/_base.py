@@ -397,6 +397,8 @@ CH11_CSS = r"""
     .signbox .rel { font-size: 27px; }
     .log { font-size: 12px; }
     .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
   }
 """
 CSS = CSS + CH9_CSS + CH10_CSS + CH11_CSS
