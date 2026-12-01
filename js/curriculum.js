@@ -209,13 +209,15 @@ window.CURRICULUM = [
           {
             id: "11.1", title: "不等式",
             children: [
-              { id: "11.1.1", title: "不等式及其解集" },
-              { id: "11.1.2", title: "不等式的性质" }
+              { id: "11.1.1", title: "不等式及其解集", ready: true },
+              { id: "11.1.2", title: "不等式的性质", ready: true }
             ]
           },
-          { id: "11.2", title: "一元一次不等式" },
-          { id: "11.3", title: "一元一次不等式组" },
-          { id: "11-rv", title: "数学活动、小结、复习题11", type: "review" }
+          { id: "11-rd", title: "阅读与思考 用求差法比较大小", type: "reading" },
+          { id: "11.2", title: "一元一次不等式", ready: true },
+          { id: "11.3", title: "一元一次不等式组", ready: true },
+          { id: "11-rv", title: "数学活动、小结、复习题11", type: "review" },
+          { id: "11-pj", title: "综合与实践 低碳生活", type: "project" }
         ]
       },
       {
