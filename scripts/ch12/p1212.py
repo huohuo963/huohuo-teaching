@@ -267,7 +267,7 @@ SCRIPT = r"""
         C6.svg("text", { x: px, y: py - 8, "font-size": 10.5, fill: "#83401a", "text-anchor": "middle" }, stage).textContent = Math.round(v) + "%";
       });
       if (!history.length) {
-        C6.svg("text", { x: 340, y: 44, "font-size": 13, fill: "#6b5f4c", "text-anchor": "middle" }, stage).textContent = "每抽一批，这里就多一个估计值";
+        C6.svg("text", { x: x0, y: 26, "font-size": 13, fill: "#6b5f4c", "text-anchor": "start" }, stage).textContent = "每抽一批，这里就多一个估计值";
       }
     }
     function draw() {
