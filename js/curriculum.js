@@ -158,22 +158,10 @@ window.CURRICULUM = [
       {
         no: 8, title: "实数",
         sections: [
-          {
-            id: "8.1", title: "平方根",
-            children: [
-              { id: "8.1.1", title: "算术平方根" },
-              { id: "8.1.2", title: "平方根" }
-            ]
-          },
-          { id: "8.2", title: "立方根" },
-          {
-            id: "8.3", title: "实数",
-            children: [
-              { id: "8.3.1", title: "实数概念、分类" },
-              { id: "8.3.2", title: "实数的性质、实数运算" }
-            ]
-          },
-          { id: "8-rd", title: "√2是无理数的证明", type: "reading" },
+          { id: "8.1", title: "平方根", ready: true },
+          { id: "8.2", title: "立方根", ready: true },
+          { id: "8.3", title: "实数及其简单运算", ready: true },
+          { id: "8-rd", title: "阅读与思考 为什么√2不是有理数", type: "reading", ready: true },
           { id: "8-rv", title: "数学活动、小结、复习题8", type: "review" }
         ]
       },
