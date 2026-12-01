@@ -923,7 +923,7 @@
       var mx = sx / n, my = sy / n, num = 0, den = 0;
       for (var j = 0; j < n; j++) { num += (xs[j] - mx) * (ys[j] - my); den += (xs[j] - mx) * (xs[j] - mx); }
       var k = num / den, b = my - k * mx;
-      var x1 = 21.5, x2 = 34;
+      var x1 = 22, x2 = 33;
       C6.svg("line", { x1: XT(x1), y1: YT(k * x1 + b), x2: XT(x2), y2: YT(k * x2 + b), stroke: "#4f6b3a", "stroke-width": 2.4, "stroke-dasharray": "7 5" }, stage);
       for (var m = 0; m < n; m++) {
         C6.svg("circle", { cx: XT(TEMP[m]), cy: YT(CUPS[m]), r: 5, fill: "#cd6a2e", "fill-opacity": 0.85, stroke: "#fffdf8", "stroke-width": 1.5 }, stage);
@@ -974,7 +974,7 @@
         C6.svg("line", { x1: px, y1: py, x2: px, y2: YT(k * xs2[m] + b), stroke: "#d8c9ac", "stroke-width": 1, "stroke-dasharray": "3 3" }, fit);
         C6.svg("circle", { cx: px, cy: py, r: 5, fill: "#cd6a2e", "fill-opacity": 0.85, stroke: "#fffdf8", "stroke-width": 1.5 }, fit);
       }
-      var x1 = 21.5, x2 = 34;
+      var x1 = 22, x2 = 33;
       C6.svg("line", { x1: XT(x1), y1: YT(k * x1 + b), x2: XT(x2), y2: YT(k * x2 + b), stroke: "#a3541f", "stroke-width": 3 }, fit);
       C6.svg("circle", { cx: XT(p1.x), cy: YT(p1.y), r: 9, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 3, cursor: "grab" }, fit);
       C6.svg("circle", { cx: XT(p2.x), cy: YT(p2.y), r: 9, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 3, cursor: "grab" }, fit);
@@ -1000,7 +1000,7 @@
       if (dragging < 0) return;
       var p = C6.pt(fit, ev);
       var yv = 100 + (T + PH - p.y) / PH * 80;
-      yv = C6.clamp(yv, 90, 195);
+      yv = C6.clamp(yv, 100, 180);
       if (dragging === 1) p1.y = yv; else p2.y = yv;
       drawFit();
       ev.preventDefault();

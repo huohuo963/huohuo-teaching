@@ -207,17 +207,36 @@ SCRIPT = r"""
   function pie(svg, d) {
     clear(svg);
     var total = d.values.reduce(function (a, b) { return a + b; }, 0);
+    if (!total) return;
     var cx = 250, cy = 180, r = 128, start = 0;
+    var R2D = Math.PI / 180;
+    function cw(deg, rad) {
+      var a = (deg - 90) * R2D;
+      return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    }
     d.values.forEach(function (v, i) {
       var deg = v / total * 360;
-      var a0 = C6.polar(cx, cy, r, start), a1 = C6.polar(cx, cy, r, start + deg);
-      var mid = C6.polar(cx, cy, r * 0.62, start + deg / 2);
-      var p = C6.svg("path", {
-        d: "M" + cx + "," + cy + " L" + a0[0] + "," + a0[1] +
-           " A" + r + "," + r + " 0 " + (deg > 180 ? 1 : 0) + " 1 " + a1[0] + "," + a1[1] + " Z",
-        fill: COLORS[i], "fill-opacity": 0.82, stroke: "#fffdf8", "stroke-width": 2
-      }, svg);
-      if (deg > 22) txt(svg, mid[0], mid[1] + 5, Math.round(v / total * 100) + "%", 13, "#fffdf8", "middle", 600);
+      if (deg <= 0) { return; }
+      if (deg >= 359.999) {
+        C6.svg("circle", { cx: cx, cy: cy, r: r, fill: COLORS[i], "fill-opacity": 0.86 }, svg);
+      } else {
+        var a0 = cw(start, r), a1 = cw(start + deg, r);
+        var large = deg > 180 ? 1 : 0;
+        C6.svg("path", {
+          d: "M" + cx + "," + cy + " L" + a0[0] + "," + a0[1] +
+             " A" + r + "," + r + " 0 " + large + " 1 " + a1[0] + "," + a1[1] + " Z",
+          fill: COLORS[i], "fill-opacity": 0.86, stroke: "none"
+        }, svg);
+      }
+      var midDeg = start + deg / 2;
+      if (deg >= 20) {
+        var mid = cw(midDeg, r * 0.68);
+        txt(svg, mid[0], mid[1] + 5, Math.round(v / total * 100) + "%", 13, "#fffdf8", "middle", 600);
+      } else if (deg >= 6) {
+        var p0 = cw(midDeg, r), p1 = cw(midDeg, r * 1.14), far = cw(midDeg, r * 1.2);
+        C6.svg("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: "#b9863c", "stroke-width": 1.2 }, svg);
+        txt(svg, far[0], far[1] + 4, Math.round(v / total * 100) + "%", 12, "#83401a", far[0] >= cx ? "start" : "end", 600);
+      }
       start += deg;
     });
     var ly = 70;
@@ -325,9 +344,13 @@ SCRIPT = r"""
     C6.svg("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#e0d5be", "stroke-width": 1.5 }, sec);
     var lbl = C6.svg("text", { x: cx, y: cy - 10, "font-size": 13, fill: "#6b5f4c", "text-anchor": "middle" }, sec);
     lbl.textContent = "从 12 点方向顺时针拖";
+    function pt(deg) {
+      var rad = (deg - 90) * Math.PI / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    }
 
     function drawSector() {
-      var a = C6.polar(cx, cy, r, 90 - angle);
+      var a = pt(angle);
       sector.setAttribute("d",
         "M" + cx + "," + cy + " L" + cx + "," + (cy - r) +
         " A" + r + "," + r + " 0 " + (angle > 180 ? 1 : 0) + " 1 " + a[0] + "," + a[1] + " Z");
