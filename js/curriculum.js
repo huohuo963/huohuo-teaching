@@ -226,20 +226,20 @@ window.CURRICULUM = [
           {
             id: "12.1", title: "统计调查",
             children: [
-              { id: "12.1.1", title: "全面调查" },
-              { id: "12.1.2", title: "抽样调查、样本、总体" }
+              { id: "12.1.1", title: "全面调查", ready: true },
+              { id: "12.1.2", title: "抽样调查", ready: true }
             ]
           },
           {
-            id: "12.2", title: "直方图",
+            id: "12.2", title: "用统计图描述数据",
             children: [
-              { id: "12.2.1", title: "频数、频率、分组" },
-              { id: "12.2.2", title: "画直方图" }
+              { id: "12.2.1", title: "扇形图、条形图和折线图", ready: true },
+              { id: "12.2.2", title: "直方图", ready: true },
+              { id: "12.2.3", title: "趋势图", ready: true }
             ]
           },
-          { id: "12-rd", title: "简单随机抽样", type: "reading" },
           { id: "12-rv", title: "数学活动、小结、复习题12", type: "review" },
-          { id: "12-pj", title: "数据时长规律的探究与描述", type: "project" }
+          { id: "12-pj", title: "综合与实践 白昼时长的规律探究", type: "project" }
         ]
       }
     ]

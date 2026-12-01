@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>扇形图、条形图和折线图 · 七下 第12章 数据的收集、整理与描述</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+
+  /* —— 第 10 章：方程面板、式子卡、分割条、解点 —— */
+  .eqbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .eqrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .eqrow + .eqrow { margin-top: 6px; }
+  .eqrow .eqno { flex: 0 0 26px; font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqrow .term { padding: 0 2px; border-radius: 4px; }
+  .eqrow .term.is-hot { background: #f3dfc0; color: var(--brand-deep); }
+  .eqrow .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqrow .term.is-target { outline: 2px dashed var(--ochre); outline-offset: 2px; cursor: pointer; }
+  .eqrow .eqtail { color: var(--brand-deep); font-weight: 600; }
+  .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 18px; cursor: pointer; min-height: 42px; }
+  .chip:hover { border-color: var(--ochre); }
+  .chip.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); box-shadow: 0 0 0 2px rgba(163,84,31,.12); }
+  .chip.is-used { opacity: .45; cursor: default; }
+  .steps10 { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+  .steps10 span { display: block; padding-left: 10px; border-left: 2px solid var(--line-soft); color: var(--ink2); }
+  .steps10 b { color: var(--brand-deep); }
+  .steps10 .is-key { border-left-color: var(--brand); color: var(--ink); }
+  .relgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .relcard { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; text-align: left; font-size: 14px; min-height: 44px; }
+  .relcard:hover { border-color: var(--ochre); }
+  .relcard .rc-no { flex: 0 0 22px; font-family: var(--serif); color: var(--brand); }
+  .relcard.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .relcard.is-off { opacity: .5; }
+  .relcard em { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; color: var(--ink2); }
+  .ratio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ratio-row .cell { flex: 1 1 110px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ratio-row .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ratio-row .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .ratio-row .cell.is-hit { border-color: var(--brand); background: #fbf5e8; }
+  .solve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .solve-slot { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; color: var(--ink3); min-height: 64px; }
+  .solve-slot.is-filled { border-style: solid; border-color: var(--brand); background: #fbf5e8; color: var(--ink); }
+  .tag-eq { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f3dfc0; color: var(--brand-deep); font-family: var(--serif); font-size: 15px; }
+  .readout span { display: block; }
+  .eqcols { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 10px; font-family: var(--serif); font-size: 20px; line-height: 2; }
+  .eqcols .eqno { font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqcols .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqcols .term.is-hit { background: #f3dfc0; color: var(--brand-deep); border-radius: 4px; }
+  .casegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .case { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .case svg { display: block; width: 100%; height: auto; max-height: 92px; }
+  .case b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 15px; }
+  .case small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  @media (max-width: 760px) {
+    .eqrow { font-size: 18px; }
+    .eqcols { font-size: 17px; }
+    .solve-grid { grid-template-columns: 1fr; }
+    .chip { font-size: 16px; }
+    .casegrid { grid-template-columns: 1fr; }
+  }
+
+  /* —— 第 11 章：数轴、区间带、试验记录、关系卡 —— */
+  .numstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .numstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-line { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-line span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-line i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--brand); }
+  .legend-line i.dash { border-top-style: dashed; border-top-color: var(--ochre); }
+  .signbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-family: var(--serif); font-size: 28px; flex-wrap: wrap; }
+  .signbox .num { min-width: 74px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .signbox .rel { display: inline-block; min-width: 34px; text-align: center; font-size: 32px; color: var(--brand-deep); transition: transform .18s ease; }
+  .signbox .rel.is-flip { transform: rotate(180deg); }
+  .log { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .log th, .log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .log th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .log td.on { background: #fbf5e8; font-weight: 600; color: var(--brand-deep); }
+  .log td.no { color: var(--ink3); }
+  .opt2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .opt2 button { flex: 1 1 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .opt2 button:hover { border-color: var(--ochre); }
+  .opt2 button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); }
+  .opt2 button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .opt2 button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .stepbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stepbtns button { padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13.5px; cursor: pointer; min-height: 42px; }
+  .stepbtns button:hover { border-color: var(--brand); color: var(--brand); }
+  .stepbtns button.is-done { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .bandkey { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink3); }
+  .bandkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .bandkey i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .signbox { font-size: 23px; gap: 8px; }
+    .signbox .num { min-width: 62px; }
+    .signbox .rel { font-size: 27px; }
+    .log { font-size: 12px; }
+    .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
+  }
+
+  /* —— 第 12 章：统计画布、频数表、扇形、抽样网格 —— */
+  .statstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .statstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridplot { display: grid; gap: 6px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .gridplot .dotrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gridplot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #d8c9ac; }
+  .gridplot i.is-in { background: var(--brand); box-shadow: 0 0 0 2px rgba(163,84,31,.18); }
+  .gridplot i.is-hit { background: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .dtable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .dtable th, .dtable td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .dtable th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.name { text-align: left; }
+  .dtable tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.num { font-family: var(--serif); font-size: 15px; }
+  .termstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .termstrip .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .termstrip small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .termstrip b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 17px; color: var(--brand-deep); }
+  .scalebar { margin-top: 10px; height: 10px; border-radius: 999px; background: #efe4cd; overflow: hidden; }
+  .scalebar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ochre), var(--brand)); transition: width .18s ease; }
+  @media (max-width: 760px) {
+    .termstrip { grid-template-columns: repeat(2, 1fr); }
+    .dtable { font-size: 12px; }
+    .dtable th, .dtable td { padding: 5px 4px; }
+    .statstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statstage svg { min-width: 520px; }
+  }
+
+  .chartwrap { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .chartwrap svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .chartnote { margin-top: 8px; font-size: 12.5px; color: var(--ink3); }
+  @media (max-width: 760px) {
+    .chartwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chartwrap svg { min-width: 520px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=12.2.1" target="_top">← 返回 12.2.1</a>
+  <span class="bar__crumb">七下 · 第12章 数据的收集、整理与描述 · 12.2.1</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">数据的收集、整理与描述 · 2024 人教版 · 七下第 12 章</p>
+    <h1>扇形图、条形图和折线图<small>同一组数据，换一种画法，能读出的话就不一样；图不是越花越好，是要配得上这组数据。</small></h1>
+    <div class="badges"><span class="badge badge--brand">扇形图、条形图和折线图 · 三个屏</span>
+      <span class="badge">描述型 · 5 题检测</span>
+      <span class="badge">同一组数据三种画法 / 圆心角</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">本节做三件事：把「40 人最喜欢的课外活动」分别画成扇形图、条形图、折线图，看三种画法各自说出什么；再把「一周七天的阅读时间」画一遍，看扇形图为什么答不了这组数据；最后拖一个扇形的边界，看圆心角、百分比、人数三样怎么联动。对应课本 p167–171。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>同一组数据，三种画法</h2></div>
+    <p class="sec-sub">某班 40 人最喜欢的课外活动：文学 8 人、科技 12 人、体育 10 人、艺术 6 人、劳技 4 人。切换三种图，读一读各自在说什么。</p>
+    <div class="card">
+      <div class="chiprow" id="typeA">
+        <button class="chip is-on" type="button" data-chart="pie">扇形图</button>
+        <button class="chip" type="button" data-chart="bar">条形图</button>
+        <button class="chip" type="button" data-chart="line">折线图</button>
+      </div>
+      <div class="chartwrap"><svg id="chartA" viewBox="0 0 680 360" role="img" aria-label="40 人最喜欢的课外活动统计图"></svg></div>
+      <div class="readout" id="readA"></div>
+      <p class="note"><b>课本 p167：</b>扇形图用圆和扇形表示<b>各部分占总体的百分比</b>；条形图用柱子高度表示<b>各类的数量</b>；折线图用折线表示<b>数据的变化</b>。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>换一组有顺序的数据，再画一遍</h2></div>
+    <p class="sec-sub">同一位同学一周七天的阅读时间：周一 25 分、周二 28 分、周三 32 分、周四 30 分、周五 36 分、周六 55 分、周日 48 分。三种图再切一次。</p>
+    <div class="card">
+      <div class="chiprow" id="typeB">
+        <button class="chip is-on" type="button" data-chart="pie">扇形图</button>
+        <button class="chip" type="button" data-chart="bar">条形图</button>
+        <button class="chip" type="button" data-chart="line">折线图</button>
+      </div>
+      <div class="chartwrap"><svg id="chartB" viewBox="0 0 680 360" role="img" aria-label="一周七天阅读时间统计图"></svg></div>
+      <div class="readout" id="readB"></div>
+      <p class="note"><b>判断口诀（只是判断，不是画法）：</b>问「占几成」用扇形；问「谁多谁少」用条形；问「随时间怎么变」用折线。横轴上的东西有没有先后顺序，是折线图能不能用的关键。</p>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>拖扇形，看圆心角怎么算</h2></div>
+    <p class="sec-sub">体育 10 人，全班 40 人。拖动扇形的边界，让这个扇形正好表示体育这一类。</p>
+    <div class="card">
+      <div class="chartwrap"><svg id="sectorStage" viewBox="0 0 680 340" role="img" aria-label="可拖动的扇形与圆心角"></svg></div>
+      <div class="readout" id="secReadout"></div>
+      <p class="note"><b>课本 p168：</b>扇形图里，每一类的圆心角＝360°×这一类占总体的百分比；反过来，量出圆心角，也就知道它占几成。</p>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>什么都画成扇形图</h3><p>扇形图只能回答「各部分占整体的几成」，回答不了「每天多少」「变化趋势」；数据不是同一个整体的各部分时，不能用扇形。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>把无序类别连成折线</h3><p>「文学—科技—体育」没有先后顺序，连起来读出的「上升、下降」是画法造出来的，不是数据里的事实。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>圆心角算错</h3><p>某类占 25%，圆心角是 360°×25%＝90°，不是 25°；百分比与角度不能混。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>条形图纵轴不从 0 开始</h3><p>纵轴截断会把 12 人与 10 人的差距拉成好几倍，柱子高度就不再对应数量。</p></div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="sec-head"><span class="sec-no">05</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      三句话：<b>扇形说份额，条形比多少，折线看变化</b>；<b>折线图要求横轴有先后顺序</b>；<b>圆心角＝360°×百分比</b>。
+      <p class="transfer"><b>最容易丢分：</b>把无序类别画成折线还读趋势；圆心角用百分比直接当度数；扇形图里把「人数」与「百分比」对不上。</p>
+      <div class="exam">
+        <b>长春真题回看：</b>2021 年第 18 题（7 分）粮食产量同时给了条形图与扇形图，要求由两种图互相补出缺失数据；2022 年第 22 题（7 分）「我最喜爱的书籍」由扇形图求「散文」的圆心角；2023 年第 19 题（7 分）BMI 的条形图与扇形图都不完整，要先补全再估计。<br>
+        <b>教材复习题原型：</b>补全扇形图或条形图；求圆心角；选择合适的统计图描述数据。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">06</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 某班 40 人中，喜欢体育的有 10 人。在扇形图中，体育对应的圆心角是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 25°</button>
+          <button type="button" data-ok="1">B. 90°</button>
+          <button type="button" data-ok="0">C. 100°</button>
+          <button type="button" data-ok="0">D. 36°</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>10÷40＝25%，360°×25%＝90°。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 要表示「某校学生中，步行、骑车、乘车、其他四种上学方式各占全校的百分比」，最合适的统计图是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">A. 扇形图</button>
+          <button type="button" data-ok="0">B. 条形图</button>
+          <button type="button" data-ok="0">C. 折线图</button>
+          <button type="button" data-ok="0">D. 直方图</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>问的是各部分占整体的百分比，用扇形图；四种方式没有时间先后，不能用折线图。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. 要反映某地一周内每天最高气温的变化情况，最合适的统计图是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 扇形图</button>
+          <button type="button" data-ok="0">B. 条形图</button>
+          <button type="button" data-ok="1">C. 折线图</button>
+          <button type="button" data-ok="0">D. 频数分布直方图</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>一周七天有先后顺序，要看「怎么变」，用折线图。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 某条形图中，科技类 12 人、体育类 10 人、艺术类 6 人。下列说法正确的是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 科技类占 12%</button>
+          <button type="button" data-ok="1">B. 科技类比体育类多 2 人</button>
+          <button type="button" data-ok="0">C. 三类一共 30 人</button>
+          <button type="button" data-ok="0">D. 从图中能看出三类的变化趋势</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>条形图读的是数量：12−10＝2（人）；百分比要除以总数 40 才是 30%；三类合计 28 人；条形图不表示趋势。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. 某扇形图中，「文学」对应圆心角 72°，全校共 800 人，则喜欢文学类的约有（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 72 人</button>
+          <button type="button" data-ok="0">B. 100 人</button>
+          <button type="button" data-ok="1">C. 160 人</button>
+          <button type="button" data-ok="0">D. 200 人</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>72°÷360°＝20%，800×20%＝160（人）。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版七年级下册 · 第 12 章 12.2.1 扇形图、条形图和折线图</span>
+    <span>核对日期：2026-12-01（电子课本 p.167–171）</span>
+    <span>模型版本：1.0（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 12.2.1 扇形图、条形图和折线图</h2>
+  <p>2024 人教版七下第十二章 12.2.1（p167–171），教材 2 课时。核对日期 2026-12-01。</p>
+
+  <h3>本节目标</h3>
+  <p>会读三种统计图；能根据问题选择合适的图；会算扇形圆心角，并由圆心角反求人数；知道无序类别不能画折线读趋势。</p>
+
+  <h3>3 分钟开场（可直接念）</h3>
+  <p>「同样是我们班 40 个人的选择，画成扇形、条形、折线，三张图长得完全不一样。哪张对？都對，但它们说的话不一样。今天我们就拿同一组数据，来回切三张图，看每张图到底在说什么。」</p>
+
+  <h3>5 个追问</h3>
+  <ol>
+    <li>「扇形图里体育是多少度？」期望：90°，360°×25%。</li>
+    <li>「条形图能看出科技比艺术多几人吗？」期望：能，12−6＝6 人。</li>
+    <li>「五类活动画折线，那个『先升后降』说明什么？」期望：什么也不说明，顺序是我们自己排的。</li>
+    <li>「一周七天能画扇形吗？」期望：能画，但回答不了「每天多少」，份额不是我们要问的。</li>
+    <li>「为什么条形图纵轴要从 0 开始？」期望：不然高度比例失真。</li>
+  </ol>
+
+  <h3>3 个预设场景</h3>
+  <div class="preset-row">
+    <button class="tool-btn" type="button" data-preset="three" data-target="s01" data-note="三画法：同一组数据切扇形、条形、折线。">三种画法</button>
+    <button class="tool-btn" type="button" data-preset="order" data-target="s02" data-note="有序数据：一周七天切三种图，看扇形为什么答不了。">有序数据</button>
+    <button class="tool-btn" type="button" data-preset="angle" data-target="s03" data-note="圆心角：拖到 90°，读出 25% 与 10 人。">拖圆心角</button>
+  </div>
+  <p id="presetNote">三种画法：同一组数据三种说法；有序数据：折线胜出；圆心角：360°×百分比。</p>
+
+  <h3>常见学生反应</h3>
+  <ol>
+    <li>「折线图看起来科技最高。」→ 指出横轴顺序可以随意换，换完形状就变。</li>
+    <li>「扇形图也能看谁多谁少。」→ 可以，但看份额更直接；比较数量用条形更清楚。</li>
+    <li>「72° 就是 72%。」→ 回到 360° 是一整圆，72° 只占两成。</li>
+  </ol>
+
+  <h3>与板书、题单的衔接</h3>
+  <p>板书三行：扇形＝份额；条形＝多少；折线＝变化（横轴要有顺序）。题单 6 题：判图、算圆心角、由角度求人数、补全条形图、解释折线为何不能用、选图说理由。</p>
+
+  <h3>课后 1 题</h3>
+  <p>记录你一天中学习、运动、睡眠、其他四项的时间，分别用扇形图和条形图表示，说说两张图各告诉你什么。</p>
+
+  <h3>长春落点</h3>
+  <p>2021 年第 18 题、2022 年第 22 题、2023 年第 19 题都在扇形图与条形图之间互相补数据、算圆心角、估计总体。本节是这三题读图与算角的基础。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 1000) / 1000).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var COLORS = ["#a3541f", "#b9863c", "#cd6a2e", "#7d8a5c", "#8a6d4b", "#c9b892", "#9c5a3c"];
+  var A = { labels: ["文学", "科技", "体育", "艺术", "劳技"], values: [8, 12, 10, 6, 4], unit: "人" };
+  var B = { labels: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"], values: [25, 28, 32, 30, 36, 55, 48], unit: "分" };
+
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function txt(svg, x, y, s, size, fill, anchor, weight) {
+    var t = C6.svg("text", { x: x, y: y, "font-size": size, fill: fill, "text-anchor": anchor || "middle" }, svg);
+    if (weight) t.setAttribute("font-weight", weight);
+    t.textContent = s;
+    return t;
+  }
+
+  function pie(svg, d) {
+    clear(svg);
+    var total = d.values.reduce(function (a, b) { return a + b; }, 0);
+    var cx = 250, cy = 180, r = 128, start = 0;
+    d.values.forEach(function (v, i) {
+      var deg = v / total * 360;
+      var a0 = C6.polar(cx, cy, r, start), a1 = C6.polar(cx, cy, r, start + deg);
+      var mid = C6.polar(cx, cy, r * 0.62, start + deg / 2);
+      var p = C6.svg("path", {
+        d: "M" + cx + "," + cy + " L" + a0[0] + "," + a0[1] +
+           " A" + r + "," + r + " 0 " + (deg > 180 ? 1 : 0) + " 1 " + a1[0] + "," + a1[1] + " Z",
+        fill: COLORS[i], "fill-opacity": 0.82, stroke: "#fffdf8", "stroke-width": 2
+      }, svg);
+      if (deg > 22) txt(svg, mid[0], mid[1] + 5, Math.round(v / total * 100) + "%", 13, "#fffdf8", "middle", 600);
+      start += deg;
+    });
+    var ly = 70;
+    d.labels.forEach(function (name, i) {
+      C6.svg("rect", { x: 470, y: ly - 10, width: 12, height: 12, rx: 3, fill: COLORS[i] }, svg);
+      txt(svg, 490, ly, name + " " + d.values[i] + d.unit, 13, "#5f5443", "start");
+      ly += 30;
+    });
+    txt(svg, 470, 40, "共 " + total + d.unit + " · 看份额", 13, "#96886f", "start");
+  }
+
+  function bars(svg, d) {
+    clear(svg);
+    var W = 680, H = 360, L = 56, R = 24, T = 30, Bm = 48;
+    var max = Math.max.apply(null, d.values);
+    var step = max <= 15 ? 3 : 10;
+    var top = Math.ceil(max * 1.15 / step) * step;
+    var pw = W - L - R, ph = H - T - Bm;
+    for (var g = 0; g <= top; g += step) {
+      var y = T + ph - ph * g / top;
+      C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
+      txt(svg, L - 8, y + 4, String(g), 11, "#96886f", "end");
+    }
+    C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
+    C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
+    var n = d.values.length, slot = pw / n, bw = Math.min(64, slot * 0.5);
+    d.values.forEach(function (v, i) {
+      var x = L + slot * i + slot / 2 - bw / 2;
+      var h = ph * v / top;
+      C6.svg("rect", { x: x, y: T + ph - h, width: bw, height: h, rx: 3, fill: COLORS[i], "fill-opacity": 0.85 }, svg);
+      txt(svg, L + slot * i + slot / 2, T + ph - h - 7, String(v), 12, "#83401a", "middle", 600);
+      txt(svg, L + slot * i + slot / 2, T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
+    });
+    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 比多少", 12, "#96886f", "end");
+  }
+
+  function line(svg, d) {
+    clear(svg);
+    var W = 680, H = 360, L = 56, R = 30, T = 30, Bm = 48;
+    var max = Math.max.apply(null, d.values);
+    var top = Math.ceil(max * 1.15 / 10) * 10;
+    var pw = W - L - R, ph = H - T - Bm, n = d.values.length;
+    for (var g = 0; g <= top; g += 10) {
+      var y = T + ph - ph * g / top;
+      C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
+      txt(svg, L - 8, y + 4, String(g), 11, "#96886f", "end");
+    }
+    C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
+    C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
+    var pts = d.values.map(function (v, i) {
+      return [L + pw * (i + 0.5) / n, T + ph - ph * v / top];
+    });
+    var path = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + "," + p[1]; }).join(" ");
+    C6.svg("path", { d: path, fill: "none", stroke: "#a3541f", "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+    pts.forEach(function (p, i) {
+      C6.svg("circle", { cx: p[0], cy: p[1], r: 4.5, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 2 }, svg);
+      txt(svg, p[0], p[1] - 11, String(d.values[i]), 12, "#83401a", "middle", 600);
+      txt(svg, p[0], T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
+    });
+    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 看变化", 12, "#96886f", "end");
+  }
+
+  var READ = {
+    A: {
+      pie: "扇形图说的是份额：科技 12 人占 30%，圆心角 108°；五类合起来正好 100%。它回答「谁占几成」。",
+      bar: "条形图说的是多少：科技 12 人最高，劳技 4 人最低，一比就出来。它回答「谁多谁少」。",
+      line: "折线图把五类按「文学—科技—体育—艺术—劳技」的顺序连起来，看起来先升后降。可这五类没有先后，换个顺序形状就变——这个「趋势」是画法造出来的。"
+    },
+    B: {
+      pie: "七天被切成七块，可这组数据问的是「每天读了多少」，不是「周日占一周的几成」。扇形图答不了这个问题。",
+      bar: "条形图能比出周六最多 55 分、周一最少 25 分，但看不出从周中到周末是怎么一点点变化的。",
+      line: "横轴是周一到周日，有先后顺序；线从周三往上抬、周六到顶，才读得出「周末读得多」。这组数据适合折线图。"
+    }
+  };
+
+  function mount(svgId, readId, d, tag) {
+    var svg = $(svgId), out = $(readId);
+    if (!svg) return;
+    var box = $(tag === "A" ? "typeA" : "typeB");
+    var btns = box.querySelectorAll("button");
+    function render(type) {
+      if (type === "pie") pie(svg, d);
+      else if (type === "bar") bars(svg, d);
+      else line(svg, d);
+      btns.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-chart") === type); });
+      out.textContent = READ[tag][type];
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { render(b.getAttribute("data-chart")); });
+    });
+    render("pie");
+  }
+  mount("chartA", "readA", A, "A");
+  mount("chartB", "readB", B, "B");
+
+  /* ---------- 03 拖扇形 ---------- */
+  var sec = $("sectorStage");
+  if (sec) {
+    var cx = 300, cy = 172, r = 118;
+    var angle = 60;
+    var out3 = $("secReadout");
+    var sector = C6.svg("path", {}, sec);
+    var handle = C6.svg("circle", { cx: 0, cy: 0, r: 9, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 3, cursor: "grab" }, sec);
+    var guide = C6.svg("line", { x1: cx, y1: cy, x2: cx, y2: cy - r - 22, stroke: "#c9b892", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, sec);
+    C6.svg("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#e0d5be", "stroke-width": 1.5 }, sec);
+    var lbl = C6.svg("text", { x: cx, y: cy - 10, "font-size": 13, fill: "#96886f", "text-anchor": "middle" }, sec);
+    lbl.textContent = "从 12 点方向顺时针拖";
+
+    function drawSector() {
+      var a = C6.polar(cx, cy, r, 90 - angle);
+      sector.setAttribute("d",
+        "M" + cx + "," + cy + " L" + cx + "," + (cy - r) +
+        " A" + r + "," + r + " 0 " + (angle > 180 ? 1 : 0) + " 1 " + a[0] + "," + a[1] + " Z");
+      sector.setAttribute("fill", "#cd6a2e");
+      sector.setAttribute("fill-opacity", "0.8");
+      sector.setAttribute("stroke", "#fffdf8");
+      sector.setAttribute("stroke-width", "2");
+      handle.setAttribute("cx", a[0]);
+      handle.setAttribute("cy", a[1]);
+      var p = angle / 360;
+      var people = p * 40;
+      var diff = Math.abs(people - 10);
+      var word = diff < 0.6 ? "正是体育的 10 人。" : (people > 10 ? "比体育的 10 人多了 " + (Math.round(people * 10) / 10 - 10).toFixed(1) + " 人。" : "比体育的 10 人少了 " + (10 - Math.round(people * 10) / 10).toFixed(1) + " 人。");
+      out3.textContent = "圆心角 " + Math.round(angle) + "° → 占 " + (Math.round(p * 1000) / 10) + "% → " + (Math.round(people * 10) / 10) + " 人。" + word;
+    }
+    function setByPoint(ev) {
+      var p = C6.pt(sec, ev);
+      var dx = p.x - cx, dy = cy - p.y;
+      var deg = Math.atan2(dx, dy) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      angle = C6.clamp(deg, 3, 357);
+      drawSector();
+    }
+    var dragging = false;
+    function down(ev) {
+      dragging = true;
+      setByPoint(ev);
+      if (sec.setPointerCapture && ev.pointerId !== undefined) sec.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    }
+    sec.addEventListener("pointerdown", down);
+    sec.addEventListener("pointermove", function (ev) {
+      if (!dragging) return;
+      setByPoint(ev);
+      ev.preventDefault();
+    });
+    sec.addEventListener("pointerup", function () { dragging = false; });
+    sec.addEventListener("pointercancel", function () { dragging = false; });
+    drawSector();
+  }
+})();
+
+</script>
+</body>
+</html>
