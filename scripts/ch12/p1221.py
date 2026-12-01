@@ -226,7 +226,7 @@ SCRIPT = r"""
       txt(svg, 490, ly, name + " " + d.values[i] + d.unit, 13, "#5f5443", "start");
       ly += 30;
     });
-    txt(svg, 470, 40, "共 " + total + d.unit + " · 看份额", 13, "#96886f", "start");
+    txt(svg, 470, 40, "共 " + total + d.unit + " · 看份额", 13, "#6b5f4c", "start");
   }
 
   function bars(svg, d) {
@@ -239,7 +239,7 @@ SCRIPT = r"""
     for (var g = 0; g <= top; g += step) {
       var y = T + ph - ph * g / top;
       C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
-      txt(svg, L - 8, y + 4, String(g), 11, "#96886f", "end");
+      txt(svg, L - 8, y + 4, String(g), 11, "#6b5f4c", "end");
     }
     C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
     C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
@@ -251,7 +251,7 @@ SCRIPT = r"""
       txt(svg, L + slot * i + slot / 2, T + ph - h - 7, String(v), 12, "#83401a", "middle", 600);
       txt(svg, L + slot * i + slot / 2, T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
     });
-    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 比多少", 12, "#96886f", "end");
+    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 比多少", 12, "#6b5f4c", "end");
   }
 
   function line(svg, d) {
@@ -263,7 +263,7 @@ SCRIPT = r"""
     for (var g = 0; g <= top; g += 10) {
       var y = T + ph - ph * g / top;
       C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
-      txt(svg, L - 8, y + 4, String(g), 11, "#96886f", "end");
+      txt(svg, L - 8, y + 4, String(g), 11, "#6b5f4c", "end");
     }
     C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
     C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
@@ -277,7 +277,7 @@ SCRIPT = r"""
       txt(svg, p[0], p[1] - 11, String(d.values[i]), 12, "#83401a", "middle", 600);
       txt(svg, p[0], T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
     });
-    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 看变化", 12, "#96886f", "end");
+    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 看变化", 12, "#6b5f4c", "end");
   }
 
   var READ = {
@@ -323,7 +323,7 @@ SCRIPT = r"""
     var handle = C6.svg("circle", { cx: 0, cy: 0, r: 9, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 3, cursor: "grab" }, sec);
     var guide = C6.svg("line", { x1: cx, y1: cy, x2: cx, y2: cy - r - 22, stroke: "#c9b892", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, sec);
     C6.svg("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#e0d5be", "stroke-width": 1.5 }, sec);
-    var lbl = C6.svg("text", { x: cx, y: cy - 10, "font-size": 13, fill: "#96886f", "text-anchor": "middle" }, sec);
+    var lbl = C6.svg("text", { x: cx, y: cy - 10, "font-size": 13, fill: "#6b5f4c", "text-anchor": "middle" }, sec);
     lbl.textContent = "从 12 点方向顺时针拖";
 
     function drawSector() {

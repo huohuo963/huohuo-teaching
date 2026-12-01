@@ -246,7 +246,7 @@ SCRIPT = r"""
     for (var g = 0; g <= top; g += step) {
       var y = T + ph - ph * g / top;
       C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
-      txt(svg, L - 8, y + 4, String(g), 11, "#96886f", "end");
+      txt(svg, L - 8, y + 4, String(g), 11, "#6b5f4c", "end");
     }
     C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
     C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg);
@@ -264,8 +264,8 @@ SCRIPT = r"""
         txt(svg, L + i * bw, T + ph + 18, String(start + i * d), 11, "#5f5443", "middle");
       }
     }
-    txt(svg, W - R, T + 8, "组距 " + d + " cm · 纵轴是频数", 12, "#96886f", "end");
-    txt(svg, 16, 18, "人数", 11, "#96886f", "start");
+    txt(svg, W - R, T + 8, "组距 " + d + " cm · 纵轴是频数", 12, "#6b5f4c", "end");
+    txt(svg, 16, 18, "人数", 11, "#6b5f4c", "start");
   }
 
   /* ---------- 01 组距滑杆 ---------- */
@@ -347,7 +347,7 @@ SCRIPT = r"""
       for (var g = 0; g <= top; g += 1) {
         var y = T + ph - ph * g / top;
         C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg3);
-        txt(svg3, L - 8, y + 4, String(g), 11, "#96886f", "end");
+        txt(svg3, L - 8, y + 4, String(g), 11, "#6b5f4c", "end");
       }
       C6.svg("line", { x1: L, y1: T, x2: L, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg3);
       C6.svg("line", { x1: L, y1: T + ph, x2: W - R, y2: T + ph, stroke: "#a3541f", "stroke-width": 2 }, svg3);
@@ -359,7 +359,7 @@ SCRIPT = r"""
         txt(svg3, L + slot * i + slot / 2, T + ph - h - 6, String(b.c), 11.5, "#83401a", "middle", 600);
         txt(svg3, L + slot * i + slot / 2, T + ph + 20, b.a + "~" + b.b, 11.5, "#5f5443", "middle");
       });
-      txt(svg3, W - R, T + 8, kind === "bar" ? "条形图：柱间有缝，横轴是类别" : "直方图：柱间无缝，横轴是连续的数", 12, "#96886f", "end");
+      txt(svg3, W - R, T + 8, kind === "bar" ? "条形图：柱间有缝，横轴是类别" : "直方图：柱间无缝，横轴是连续的数", 12, "#6b5f4c", "end");
       out3.textContent = kind === "bar"
         ? "条形图画法：每根柱子之间留缝，横轴上的分组被当成一个个独立的类别。数字能读，但会让人以为 160~164 与 164~168 是两件不相干的事。"
         : "直方图画法：柱子挨在一起，横轴是一根连续的刻度轴，柱宽就是组距。连续的数据，就该画成连着的柱子。";

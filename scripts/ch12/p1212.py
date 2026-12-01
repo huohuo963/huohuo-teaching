@@ -255,7 +255,7 @@ SCRIPT = r"""
       for (var t = 0; t <= 100; t += 25) {
         var x = x0 + (x1 - x0) * t / 100;
         C6.svg("line", { x1: x, y1: y - 5, x2: x, y2: y + 5, stroke: "#c9b892", "stroke-width": 1.5 }, stage);
-        C6.svg("text", { x: x, y: y + 22, "font-size": 12, fill: "#96886f", "text-anchor": "middle" }, stage).textContent = t + "%";
+        C6.svg("text", { x: x, y: y + 22, "font-size": 12, fill: "#6b5f4c", "text-anchor": "middle" }, stage).textContent = t + "%";
       }
       var tx = x0 + (x1 - x0) * 45 / 100;
       C6.svg("line", { x1: tx, y1: y - 34, x2: tx, y2: y + 10, stroke: "#4f6b3a", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, stage);
@@ -267,7 +267,7 @@ SCRIPT = r"""
         C6.svg("text", { x: px, y: py - 8, "font-size": 10.5, fill: "#83401a", "text-anchor": "middle" }, stage).textContent = Math.round(v) + "%";
       });
       if (!history.length) {
-        C6.svg("text", { x: 340, y: 44, "font-size": 13, fill: "#96886f", "text-anchor": "middle" }, stage).textContent = "每抽一批，这里就多一个估计值";
+        C6.svg("text", { x: 340, y: 44, "font-size": 13, fill: "#6b5f4c", "text-anchor": "middle" }, stage).textContent = "每抽一批，这里就多一个估计值";
       }
     }
     function draw() {

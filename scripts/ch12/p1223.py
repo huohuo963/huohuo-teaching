@@ -200,9 +200,9 @@ SCRIPT = r"""
     [100, 120, 140, 160, 180].forEach(function (v) {
       var y = T + PH - PH * (v - 100) / 80;
       C6.svg("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "#ece3d0", "stroke-width": 1 }, svg);
-      txt(svg, L - 8, y + 4, String(v), 11, "#96886f", "end");
+      txt(svg, L - 8, y + 4, String(v), 11, "#6b5f4c", "end");
     });
-    txt(svg, L - 8, T - 12, "杯数", 11, "#96886f", "end");
+    txt(svg, L - 8, T - 12, "杯数", 11, "#6b5f4c", "end");
   }
   function XT(t) { return L + PW * (t - 21.5) / 12.5; }
   function YT(v) { return T + PH - PH * (v - 100) / 80; }
@@ -226,7 +226,7 @@ SCRIPT = r"""
         C6.svg("circle", { cx: p[0], cy: p[1], r: 4, fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 2 }, stage);
         txt(stage, p[0], p[1] - 10, String(CUPS[i]), 10.5, "#83401a");
       });
-      txt(stage, L + PW / 2, H - 8, "横轴：日期（6 月 1 日—6 月 12 日）", 12, "#96886f");
+      txt(stage, L + PW / 2, H - 8, "横轴：日期（6 月 1 日—6 月 12 日）", 12, "#6b5f4c");
     }
     function drawTrendMode() {
       clear(stage);
@@ -249,7 +249,7 @@ SCRIPT = r"""
       C6.svg("circle", { cx: XT(30), cy: YT(py), r: 6, fill: "#fffdf8", stroke: "#4f6b3a", "stroke-width": 2.5 }, stage);
       C6.svg("line", { x1: XT(30), y1: YT(py), x2: XT(30), y2: T + PH, stroke: "#4f6b3a", "stroke-width": 1, "stroke-dasharray": "4 4" }, stage);
       txt(stage, XT(30) + 34, YT(py) - 8, "30℃ 约 " + Math.round(py) + " 杯", 12, "#4f6b3a", "start", 600);
-      txt(stage, L + PW / 2, H - 8, "横轴：当天最高气温（℃）", 12, "#96886f");
+      txt(stage, L + PW / 2, H - 8, "横轴：当天最高气温（℃）", 12, "#6b5f4c");
     }
     function setMode(mode) {
       if (mode === "line") {
