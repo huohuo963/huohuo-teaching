@@ -270,7 +270,7 @@ SCRIPT = r"""
       txt(svg, L + slot * i + slot / 2, T + ph - h - 7, String(v), 12, "#83401a", "middle", 600);
       txt(svg, L + slot * i + slot / 2, T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
     });
-    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 比多少", 12, "#6b5f4c", "end");
+    txt(svg, W - R, T - 10, "单位：" + d.unit + " · 比多少", 12, "#6b5f4c", "end");
   }
 
   function line(svg, d) {
@@ -296,7 +296,7 @@ SCRIPT = r"""
       txt(svg, p[0], p[1] - 11, String(d.values[i]), 12, "#83401a", "middle", 600);
       txt(svg, p[0], T + ph + 20, d.labels[i], 12, "#5f5443", "middle");
     });
-    txt(svg, W - R, T + 6, "单位：" + d.unit + " · 看变化", 12, "#6b5f4c", "end");
+    txt(svg, W - R, T - 10, "单位：" + d.unit + " · 看变化", 12, "#6b5f4c", "end");
   }
 
   var READ = {
