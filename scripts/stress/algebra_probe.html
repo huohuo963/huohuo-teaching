@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <meta charset="utf-8">
 <title>algebra interaction probe</title>
 <style>
@@ -136,6 +136,70 @@
         drag(d, h[1], 400, 160);
         var t = d.getElementById("crossReadout").textContent;
         return { ok: t.indexOf("(x＋2)(x＋3)") >= 0 && t.indexOf("积 6、和 5") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.1.1 拖 x 撞分母 0", page: "models/8a/18/18.1.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 288, 288);
+        var t = d.getElementById("defReadout").textContent;
+        return { ok: t.indexOf("无意义") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.1.2 约去 3x", page: "models/8a/18/18.1.2.html",
+      run: function (d) {
+        click(d, "redBtn");
+        var t = d.getElementById("redReadout").textContent;
+        return { ok: t.indexOf("2x/3") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.2 约去 (x−1)", page: "models/8a/18/18.2.html",
+      run: function (d) {
+        click(d, "mulBtn");
+        var t = d.getElementById("mulReadout").textContent;
+        return { ok: t.indexOf("(x＋1)/(x＋2)") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.3.1 减号合并分子", page: "models/8a/18/18.3.1.html",
+      run: function (d) {
+        click(d, "minusBtn");
+        var t = d.getElementById("sameReadout").textContent;
+        return { ok: t.indexOf("4/(x－2)") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.3.2 选 6x 通分", page: "models/8a/18/18.3.2.html",
+      run: function (d) {
+        var b = d.querySelector('[data-lcd="6x"]');
+        if (!b) return { ok: false, got: "没有 6x 按钮" };
+        b.click();
+        var t = d.getElementById("lcdReadout").textContent;
+        return { ok: t.indexOf("5/(6x)") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.4 拖负指数到分母", page: "models/8a/18/18.4.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 480, 240);
+        var t = d.getElementById("negReadout").textContent;
+        return { ok: t.indexOf("1/8") >= 0, got: t };
+      }
+    },
+    {
+      name: "18.5 分式方程验根", page: "models/8a/18/18.5.html",
+      run: function (d) {
+        var btn = d.querySelector('#eqChain [data-chain="next"]');
+        if (!btn) return { ok: false, got: "没有下一步" };
+        for (var i = 0; i < 5; i++) btn.click();
+        var t = d.getElementById("eqResult").textContent;
+        return { ok: t.indexOf("x＝9") >= 0 && t.indexOf("验根") >= 0, got: t };
       }
     }
   ];

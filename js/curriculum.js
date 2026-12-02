@@ -365,29 +365,23 @@ window.CURRICULUM = [
         no: 18, title: "分式",
         sections: [
           {
-            id: "18.1", title: "分式",
+            id: "18.1", title: "分式及其基本性质",
             children: [
-              { id: "18.1.1", title: "分式概念、分式有意义条件" },
-              { id: "18.1.2", title: "分式的基本性质、约分、通分" }
+              { id: "18.1.1", title: "从分数到分式", ready: true },
+              { id: "18.1.2", title: "分式的基本性质", ready: true }
             ]
           },
+          { id: "18.2", title: "分式的乘法与除法", ready: true },
           {
-            id: "18.2", title: "分式的运算",
+            id: "18.3", title: "分式的加法与减法",
             children: [
-              { id: "18.2.1", title: "分式乘除" },
-              { id: "18.2.2", title: "分式加减" },
-              { id: "18.2.3", title: "整数指数幂" }
+              { id: "18.3.1", title: "同分母分式的加减", ready: true },
+              { id: "18.3.2", title: "异分母分式的加减", ready: true }
             ]
           },
-          {
-            id: "18.3", title: "分式方程",
-            children: [
-              { id: "18.3.1", title: "分式方程解法、验根" },
-              { id: "18.3.2", title: "分式方程实际应用" }
-            ]
-          },
-          { id: "18-rv", title: "数学活动、小结、复习题18", type: "review" },
-          { id: "18-pj", title: "确定匀质薄板的重心位置", type: "project" }
+          { id: "18.4", title: "整数指数幂", ready: true },
+          { id: "18.5", title: "分式方程", ready: true },
+          { id: "18-rv", title: "数学活动、小结、复习题18", type: "review" }
         ]
       }
     ]
