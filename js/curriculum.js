@@ -393,16 +393,28 @@ window.CURRICULUM = [
         no: 19, title: "二次根式",
         sections: [
           {
-            id: "19.1", title: "二次根式",
+            id: "19.1", title: "二次根式及其性质",
             children: [
-              { id: "19.1.1", title: "二次根式概念、有意义条件" },
-              { id: "19.1.2", title: "二次根式性质" }
+              { id: "19.1.1", title: "二次根式的概念", ready: true },
+              { id: "19.1.2", title: "二次根式的性质", ready: true }
             ]
           },
-          { id: "19.2", title: "二次根式的乘除" },
-          { id: "19.3", title: "二次根式的加减" },
-          { id: "19-rd", title: "海伦公式", type: "reading" },
-          { id: "19-rv", title: "数学活动、小结、复习题19", type: "review" }
+          {
+            id: "19.2", title: "二次根式的乘法与除法",
+            children: [
+              { id: "19.2.1", title: "二次根式的乘法与化简", ready: true },
+              { id: "19.2.2", title: "二次根式的除法与分母有理化", ready: true }
+            ]
+          },
+          {
+            id: "19.3", title: "二次根式的加法与减法",
+            children: [
+              { id: "19.3.1", title: "同类二次根式", ready: true },
+              { id: "19.3.2", title: "二次根式的混合运算", ready: true }
+            ]
+          },
+          { id: "19-rd", title: "阅读与思考 海伦-秦九韶公式", type: "reading" },
+          { id: "19-rv", title: "数学活动（纸张规格的奥秘）、小结、复习题19", type: "review" }
         ]
       },
       {

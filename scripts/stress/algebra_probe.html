@@ -201,6 +201,63 @@
         var t = d.getElementById("eqResult").textContent;
         return { ok: t.indexOf("x＝9") >= 0 && t.indexOf("验根") >= 0, got: t };
       }
+    },
+    {
+      name: "19.1.1 拖 x 到边界 2", page: "models/8b/19/19.1.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 256, 256);
+        var t = d.getElementById("defReadout").textContent;
+        return { ok: t.indexOf("x＝2") >= 0 && t.indexOf("有意义") >= 0 && t.indexOf("值为 0") >= 0, got: t };
+      }
+    },
+    {
+      name: "19.1.2 滑杆 a=4", page: "models/8b/19/19.1.2.html",
+      run: function (d) {
+        setRange(d, "areaA", 4);
+        var t = d.getElementById("areaReadout").textContent;
+        return { ok: t.indexOf("a＝4") >= 0 && t.indexOf("|4|") >= 0, got: t };
+      }
+    },
+    {
+      name: "19.2.1 连拆两次 4", page: "models/8b/19/19.2.1.html",
+      run: function (d) {
+        var b = d.querySelector('[data-sq="4"]');
+        if (!b) return { ok: false, got: "没有 4 按钮" };
+        b.click();
+        var mid = d.getElementById("splitBadge").textContent;
+        b.click();
+        var t = d.getElementById("splitReadout").textContent;
+        return { ok: mid.indexOf("还剩 8") >= 0 && t.indexOf("4√2") >= 0, got: mid + " → " + t };
+      }
+    },
+    {
+      name: "19.2.2 同乘共轭有理化", page: "models/8b/19/19.2.2.html",
+      run: function (d) {
+        click(d, "ratOk");
+        var t = d.getElementById("ratReadout").textContent;
+        return { ok: t.indexOf("(√3－1)/2") >= 0, got: t };
+      }
+    },
+    {
+      name: "19.3.1 化最简后合并", page: "models/8b/19/19.3.1.html",
+      run: function (d) {
+        var cards = d.querySelectorAll("#mergeCards button"), i;
+        for (i = 0; i < cards.length; i++) cards[i].click();
+        var badge = d.getElementById("mergeBadge").textContent;
+        click(d, "mergeGo");
+        var t = d.getElementById("mergeReadout").textContent;
+        return { ok: badge.indexOf("可以合并") >= 0 && t.indexOf("9√2") >= 0, got: badge + " → " + t };
+      }
+    },
+    {
+      name: "19.3.2 完全平方补中间项", page: "models/8b/19/19.3.2.html",
+      run: function (d) {
+        click(d, "sqFull");
+        var t = d.getElementById("sqReadout").textContent;
+        return { ok: t.indexOf("9＋4√5") >= 0, got: t };
+      }
     }
   ];
 
