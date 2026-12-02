@@ -250,30 +250,24 @@ window.CURRICULUM = [
       {
         no: 13, title: "三角形",
         sections: [
+          { id: "13.1", title: "三角形的概念", ready: true },
           {
-            id: "13.1", title: "与三角形有关的线段",
+            id: "13.2", title: "与三角形有关的线段",
             children: [
-              { id: "13.1.1", title: "三角形的边、三边关系" },
-              { id: "13.1.2", title: "三角形的高、中线、角平分线" },
-              { id: "13.1.3", title: "三角形的稳定性" }
+              { id: "13.2.1", title: "三角形的边", ready: true },
+              { id: "13.2.2", title: "三角形的中线、角平分线、高", ready: true }
             ]
           },
           {
-            id: "13.2", title: "与三角形有关的角",
+            id: "13.3", title: "三角形的内角与外角",
             children: [
-              { id: "13.2.1", title: "三角形内角和定理" },
-              { id: "13.2.2", title: "三角形外角" }
+              { id: "13.3.1", title: "三角形的内角", ready: true },
+              { id: "13.3.2", title: "三角形的外角", ready: true }
             ]
           },
-          {
-            id: "13.3", title: "多边形及其内角和",
-            children: [
-              { id: "13.3.1", title: "多边形概念" },
-              { id: "13.3.2", title: "多边形内角和、外角和" }
-            ]
-          },
-          { id: "13-rd", title: "多边形的三角剖分", type: "reading" },
-          { id: "13-rv", title: "数学活动、小结、复习题13", type: "review" }
+          { id: "13-rd", title: "阅读与思考 为什么要证明", type: "reading" },
+          { id: "13-rv", title: "数学活动、小结、复习题13", type: "review" },
+          { id: "13-pj", title: "综合与实践 确定匀质薄板的重心位置", type: "project" }
         ]
       },
       {
