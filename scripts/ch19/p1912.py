@@ -54,6 +54,7 @@ SECTIONS = r"""
     <div class="sec-head"><span class="sec-no">01</span><h2>面积模型：边长是 |a|，不是 a</h2></div>
     <p class="sec-sub">拖滑杆改变 a。正方形的面积是 a²，边长就是 √(a²)。a 取负数时，边长仍然是正的。</p>
     <div class="card">
+      <p class="stagetitle stagetitle--sm">面积 a²，边长 √(a²)</p>
       <div class="stage"><svg id="areaStage" viewBox="0 0 680 380" role="img" aria-label="正方形面积 a 平方与边长 a 的绝对值"></svg></div>
       <div class="slider-row">
         <label for="areaA">a 的值</label>
@@ -170,7 +171,6 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
   var areaSide = G.txt(areaSvg, [baseX + 70, baseY - 70], "", { "font-size": 20, "font-weight": 600 });
   var areaArea = G.txt(areaSvg, [baseX + 70, baseY - 92], "", { "font-size": 16, fill: "#5f5443" });
   G.txt(areaSvg, [baseX - 16, baseY + 22], "0", { "font-size": 13, fill: "#96886f" });
-  G.txt(areaSvg, [340, 40], "面积 a²，边长 √(a²)", { "font-size": 15, fill: "#96886f" });
   var areaA = $("areaA");
   var areaChain = G.chain({
     root: $("areaChain"),

@@ -54,11 +54,11 @@ SECTIONS = r"""
     <div class="card">
       <div class="fracbox">
         <div class="fracrow">
-          <div class="frac"><div class="num">x＋1</div><div class="bar"></div><div class="den">x－2</div></div>
+          <div class="frac"><div class="num">x＋1</div><div class="fracbar"></div><div class="den">x－2</div></div>
           <span class="op" id="opSign">＋</span>
-          <div class="frac"><div class="num">x－3</div><div class="bar"></div><div class="den">x－2</div></div>
+          <div class="frac"><div class="num">x－3</div><div class="fracbar"></div><div class="den">x－2</div></div>
           <span class="op">＝</span>
-          <div class="frac"><div class="num" id="sumNum">2x－2</div><div class="bar"></div><div class="den">x－2</div></div>
+          <div class="frac"><div class="num" id="sumNum">2x－2</div><div class="fracbar"></div><div class="den">x－2</div></div>
         </div>
       </div>
       <div class="choice-row">

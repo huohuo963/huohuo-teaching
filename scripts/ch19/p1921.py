@@ -181,7 +181,7 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
     }
   }
   $("splitCards").addEventListener("click", function (ev) {
-    var b = ev.target;
+    var b = ev.target.closest ? ev.target.closest("button") : ev.target;
     if (!b || b.tagName !== "BUTTON") return;
     var sq = parseInt(b.getAttribute("data-sq"), 10);
     if (rem % sq !== 0) {

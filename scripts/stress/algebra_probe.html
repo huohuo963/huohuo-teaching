@@ -161,7 +161,9 @@
       run: function (d) {
         click(d, "mulBtn");
         var t = d.getElementById("mulReadout").textContent;
-        return { ok: t.indexOf("(x＋1)/(x＋2)") >= 0, got: t };
+        var bar = d.querySelector(".fracbar"), bs = bar ? d.defaultView.getComputedStyle(bar) : null;
+        var barOk = bar && bs && bs.position !== "sticky" && (parseFloat(bs.height) || 0) >= 2;
+        return { ok: t.indexOf("(x＋1)/(x＋2)") >= 0 && barOk, got: t + (barOk ? "；分数条正常" : "；分数条异常") };
       }
     },
     {
@@ -237,7 +239,12 @@
       run: function (d) {
         click(d, "ratOk");
         var t = d.getElementById("ratReadout").textContent;
-        return { ok: t.indexOf("(√3－1)/2") >= 0, got: t };
+        var rad = d.querySelector("#ratDisplay .num .rad .body");
+        var ps = rad ? d.defaultView.getComputedStyle(rad, "::before") : null;
+        var radOk = rad && ps && (parseFloat(ps.height) || 0) > 0 && ps.backgroundColor !== "rgba(0, 0, 0, 0)";
+        var bar = d.querySelector("#ratDisplay .fracbar"), bs = bar ? d.defaultView.getComputedStyle(bar) : null;
+        var barOk = bar && bs && bs.position !== "sticky" && (parseFloat(bs.height) || 0) >= 2;
+        return { ok: t.indexOf("(√3－1)/2") >= 0 && radOk && barOk, got: t + (radOk && barOk ? "；结果分数与根号正常" : "；结果分数或根号异常") };
       }
     },
     {

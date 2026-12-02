@@ -224,7 +224,7 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
     }
   }
   $("mergeCards").addEventListener("click", function (ev) {
-    var b = ev.target;
+    var b = ev.target.closest ? ev.target.closest("button") : ev.target;
     if (!b || b.tagName !== "BUTTON" || merged) return;
     var n = b.getAttribute("data-term");
     if (done[n]) return;

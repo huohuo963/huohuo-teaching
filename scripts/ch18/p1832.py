@@ -52,11 +52,11 @@ SECTIONS = r"""
     <div class="card">
       <div class="fracbox">
         <div class="fracrow">
-          <div class="frac"><div class="num" id="lcdNumA">1</div><div class="bar"></div><div class="den" id="lcdDenA">2x</div></div>
+          <div class="frac"><div class="num" id="lcdNumA">1</div><div class="fracbar"></div><div class="den" id="lcdDenA">2x</div></div>
           <span class="op" id="lcdSign">＋</span>
-          <div class="frac"><div class="num" id="lcdNumB">1</div><div class="bar"></div><div class="den" id="lcdDenB">3x</div></div>
+          <div class="frac"><div class="num" id="lcdNumB">1</div><div class="fracbar"></div><div class="den" id="lcdDenB">3x</div></div>
           <span class="op">＝</span>
-          <div class="frac"><div class="num" id="lcdNumR">?</div><div class="bar"></div><div class="den" id="lcdDenR">?</div></div>
+          <div class="frac"><div class="num" id="lcdNumR">?</div><div class="fracbar"></div><div class="den" id="lcdDenR">?</div></div>
         </div>
       </div>
       <p class="sec-sub">选一个最简公分母：</p>
@@ -76,7 +76,7 @@ SECTIONS = r"""
     <div class="sec-head"><span class="sec-no">02</span><h2>多项式分母：1/(x－1)＋1/(x＋1)</h2></div>
     <p class="sec-sub">两个分母没有公因式，最简公分母就是它们的积。点「通分并相加」看全过程。</p>
     <div class="card">
-      <div class="exprbox" id="polyExpr"><div class="fracrow"><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">x－1</div></div><span class="op">＋</span><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">x＋1</div></div></div></div>
+      <div class="exprbox" id="polyExpr"><div class="fracrow"><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">x－1</div></div><span class="op">＋</span><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">x＋1</div></div></div></div>
       <div class="chiprow">
         <button class="btn btn--primary" type="button" id="polyBtn">通分并相加</button>
         <button class="btn" type="button" id="polyReset">重置</button>
@@ -219,7 +219,7 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + r"""
   });
   function resetPoly() {
     polyDone = false;
-    $("polyExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">x－1</div></div><span class="op">＋</span><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">x＋1</div></div></div>';
+    $("polyExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">x－1</div></div><span class="op">＋</span><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">x＋1</div></div></div>';
     $("polyReadout").className = "readout";
     $("polyReadout").innerHTML = "<b>先找最简公分母</b><small>两个分母没有公因式，取它们的积</small>";
     $("polyBtn").disabled = false;
@@ -227,7 +227,7 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + r"""
   $("polyBtn").addEventListener("click", function () {
     if (polyDone) return;
     polyDone = true;
-    $("polyExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">x＋1</div><div class="bar"></div><div class="den">(x－1)(x＋1)</div></div><span class="op">＋</span><div class="frac"><div class="num">x－1</div><div class="bar"></div><div class="den">(x－1)(x＋1)</div></div><span class="op">＝</span><div class="frac"><div class="num">2x</div><div class="bar"></div><div class="den">x²－1</div></div></div>';
+    $("polyExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">x＋1</div><div class="fracbar"></div><div class="den">(x－1)(x＋1)</div></div><span class="op">＋</span><div class="frac"><div class="num">x－1</div><div class="fracbar"></div><div class="den">(x－1)(x＋1)</div></div><span class="op">＝</span><div class="frac"><div class="num">2x</div><div class="fracbar"></div><div class="den">x²－1</div></div></div>';
     $("polyReadout").className = "readout";
     $("polyReadout").innerHTML = "<b>2x/(x²－1)</b><small>通分后分子 (x＋1)＋(x－1)＝2x，分母 (x－1)(x＋1)＝x²－1</small>";
     $("polyBtn").disabled = true;

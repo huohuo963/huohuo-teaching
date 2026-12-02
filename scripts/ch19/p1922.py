@@ -181,31 +181,35 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
   function showRat(kind) {
     var box = $("ratDisplay"), fb = $("ratReadout");
     if (kind === "ok") {
-      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">√3－1</div><div class="bar"></div><div class="den">2</div></div></div>';
+      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">√3－1</div><div class="fracbar"></div><div class="den">2</div></div></div>';
       fb.className = "readout";
       fb.innerHTML = "<b>(√3－1)/2</b><small>分母 (√3＋1)(√3－1)＝3－1＝2，分子 1·(√3－1)＝√3－1</small>";
       ratChain.go(2);
     } else if (kind === "same") {
-      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">√3＋1</div><div class="bar"></div><div class="den">2</div></div></div>';
+      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">√3＋1</div><div class="fracbar"></div><div class="den">2</div></div></div>';
       fb.className = "readout is-bad";
       fb.innerHTML = "<b>(√3＋1)/2</b><small>分母乘成 2，但分子也乘了 (√3＋1)，值变了；共轭符号必须相反</small>";
       ratChain.go(1);
     } else {
-      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">2</div></div></div>';
+      box.innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">2</div></div></div>';
       fb.className = "readout is-bad";
       fb.innerHTML = "<b>1/2</b><small>只乘分母，分子没同乘，分式的值从 1/(√3＋1) 变成 1/2，已经变了</small>";
       ratChain.go(1);
     }
     ratDone = true;
+    R.deco(box);
+    R.deco(fb);
   }
   $("ratOk").addEventListener("click", function () { showRat("ok"); });
   $("ratSame").addEventListener("click", function () { showRat("same"); });
   $("ratOnly").addEventListener("click", function () { showRat("only"); });
   $("ratReset").addEventListener("click", function () {
     ratDone = false;
-    $("ratDisplay").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="bar"></div><div class="den">√3＋1</div></div></div>';
+    $("ratDisplay").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">1</div><div class="fracbar"></div><div class="den">√3＋1</div></div></div>';
     $("ratReadout").className = "readout";
     $("ratReadout").innerHTML = "<b>分母有根号，先有理化</b><small>选一种同乘方式试试</small>";
+    R.deco($("ratDisplay"));
+    R.deco($("ratReadout"));
     ratChain.go(0);
   });
   $("ratReset").click();

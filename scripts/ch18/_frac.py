@@ -7,7 +7,7 @@ FRAC_CSS = r"""
   .fracrow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-family: var(--serif); font-size: 22px; }
   .frac { display: inline-flex; flex-direction: column; align-items: center; min-width: 84px; }
   .frac .num, .frac .den { padding: 0 6px; }
-  .frac .bar { width: 100%; height: 2px; background: var(--brand-deep); margin: 3px 0; }
+  .frac .fracbar { width: 100%; height: 2px; background: var(--brand-deep); margin: 3px 0; border: 0; padding: 0; }
   .frac .den.is-zero { color: var(--err); font-weight: 700; }
   .op { font-family: var(--serif); font-size: 24px; color: var(--brand); }
   .blocks { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }

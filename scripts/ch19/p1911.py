@@ -54,6 +54,7 @@ SECTIONS = r"""
     <div class="sec-head"><span class="sec-no">01</span><h2>根号里的数不能为负：√(x－2)</h2></div>
     <p class="sec-sub">拖数轴上的圆点改变 x。根号里的 x－2 一旦变成负数，这个式子在实数范围内就没有意义。</p>
     <div class="card">
+      <p class="stagetitle">√(x－2)</p>
       <div class="stage"><svg id="defStage" viewBox="0 0 680 360" role="img" aria-label="拖动 x 观察根号 x 减 2 是否有意义"></svg></div>
       <div class="readout" id="defReadout"></div>
       <div id="defBadge" class="stepbadge">先拖一拖</div>
@@ -67,6 +68,7 @@ SECTIONS = r"""
     <div class="sec-head"><span class="sec-no">02</span><h2>根号落进分母：1/√(x－1)</h2></div>
     <p class="sec-sub">这回根号在分母上。x＝1 时被开方数是 0，根号本身有意义，但分母变成 0，整个式子仍然无意义。</p>
     <div class="card">
+      <p class="stagetitle">1 / √(x－1)</p>
       <div class="stage"><svg id="domStage" viewBox="0 0 680 360" role="img" aria-label="拖动 x 观察 1 除以根号 x 减 1 是否有意义"></svg></div>
       <div class="readout" id="domReadout"></div>
       <div id="domBadge" class="stepbadge">先拖一拖</div>
@@ -156,7 +158,6 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
   lineBase(defSvg);
   G.line(defSvg, [X0 + 2 * U, Y - 110], [X0 + 2 * U, Y + 16], { stroke: "#4f6b3a", "stroke-width": 1.4, "stroke-dasharray": "5 5" });
   G.txt(defSvg, [X0 + 2 * U, Y + 54], "x=2 开始有意义", { "font-size": 12.5, fill: "#4f6b3a" });
-  G.txt(defSvg, [340, 62], "√(x－2)", { "font-size": 36, "font-weight": 600 });
   var defHit = G.circle(defSvg, [X0, Y], 18, { fill: "transparent", "data-snap": "64" });
   var defRing = G.circle(defSvg, [X0, Y], 9, { fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 2 });
   var defX = 0;
@@ -198,7 +199,6 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + RAD_JS + r"""
   lineBase(domSvg);
   G.line(domSvg, [X0 + U, Y - 110], [X0 + U, Y + 16], { stroke: "#a33b24", "stroke-width": 1.4, "stroke-dasharray": "5 5" });
   G.txt(domSvg, [X0 + U, Y + 54], "x=1 分母为 0", { "font-size": 12.5, fill: "#a33b24" });
-  G.txt(domSvg, [340, 62], "1 / √(x－1)", { "font-size": 36, "font-weight": 600 });
   var domHit = G.circle(domSvg, [X0, Y], 18, { fill: "transparent", "data-snap": "64" });
   var domRing = G.circle(domSvg, [X0, Y], 9, { fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 2 });
   var domX = 0;

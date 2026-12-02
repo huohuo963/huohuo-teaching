@@ -205,7 +205,7 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + r"""
       }
     }
   });
-  $("divExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">x²－4</div><div class="bar"></div><div class="den">x＋3</div></div><span class="op">÷</span><div class="frac"><div class="num">x－2</div><div class="bar"></div><div class="den">x＋3</div></div></div>';
+  $("divExpr").innerHTML = '<div class="fracrow"><div class="frac"><div class="num">x²－4</div><div class="fracbar"></div><div class="den">x＋3</div></div><span class="op">÷</span><div class="frac"><div class="num">x－2</div><div class="fracbar"></div><div class="den">x＋3</div></div></div>';
   divChain.go(0);
 })();
 """
