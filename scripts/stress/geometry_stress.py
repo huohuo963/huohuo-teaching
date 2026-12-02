@@ -73,7 +73,7 @@ def main():
     if len(sys.argv) > 1:
         pages = sys.argv[1:]
     else:
-        pages = sorted(glob.glob(os.path.join(ROOT, "models", "8a", "14", "*.html")))
+        pages = sorted(glob.glob(os.path.join(ROOT, "models", "8a", "15", "*.html")))
         pages = [os.path.relpath(p, ROOT).replace("\\", "/") for p in pages]
     edge = edge_path()
     httpd, port = start_server()

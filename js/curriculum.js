@@ -299,22 +299,28 @@ window.CURRICULUM = [
         no: 15, title: "轴对称",
         sections: [
           {
-            id: "15.1", title: "轴对称",
+            id: "15.1", title: "图形的轴对称",
             children: [
-              { id: "15.1.1", title: "轴对称图形、轴对称" },
-              { id: "15.1.2", title: "轴对称的性质、垂直平分线" }
+              { id: "15.1.1", title: "轴对称及其性质", ready: true },
+              { id: "15.1.2", title: "线段的垂直平分线", ready: true }
             ]
           },
-          { id: "15.2", title: "线段的垂直平分线" },
+          {
+            id: "15.2", title: "画轴对称的图形",
+            children: [
+              { id: "15.2.1", title: "画轴对称的图形", ready: true },
+              { id: "15.2.2", title: "用坐标表示轴对称", ready: true }
+            ]
+          },
           {
             id: "15.3", title: "等腰三角形",
             children: [
-              { id: "15.3.1", title: "等腰三角形性质与判定" },
-              { id: "15.3.2", title: "等边三角形" }
+              { id: "15.3.1", title: "等腰三角形", ready: true },
+              { id: "15.3.2", title: "等边三角形", ready: true }
             ]
           },
-          { id: "15.4", title: "最短路径问题" },
-          { id: "15-ex", title: "最短路径", type: "experiment" },
+          { id: "15-sp", title: "综合与实践 最短路径问题", type: "project", ready: true },
+          { id: "15-ex", title: "探究与发现 三角形中边与角之间的不等关系", type: "reading" },
           { id: "15-rv", title: "数学活动、小结、复习题15", type: "review" }
         ]
       },
