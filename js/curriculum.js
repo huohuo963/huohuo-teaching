@@ -273,17 +273,25 @@ window.CURRICULUM = [
       {
         no: 14, title: "全等三角形",
         sections: [
-          { id: "14.1", title: "全等三角形" },
+          { id: "14.1", title: "全等三角形", ready: true },
           {
             id: "14.2", title: "三角形全等的判定",
             children: [
-              { id: "14.2.1", title: "SSS" },
-              { id: "14.2.2", title: "SAS" },
-              { id: "14.2.3", title: "ASA、AAS" },
-              { id: "14.2.4", title: "HL（直角三角形）" }
+              { id: "14.2.1", title: "用 SAS 判定", ready: true },
+              { id: "14.2.2", title: "用 ASA、AAS 判定", ready: true },
+              { id: "14.2.3", title: "用 SSS 判定与尺规作图", ready: true },
+              { id: "14.2.4", title: "用 HL 判定直角三角形全等", ready: true }
             ]
           },
-          { id: "14.3", title: "角的平分线的性质" },
+          {
+            id: "14.3", title: "角的平分线",
+            children: [
+              { id: "14.3.1", title: "角平分线的性质", ready: true },
+              { id: "14.3.2", title: "角平分线的判定", ready: true }
+            ]
+          },
+          { id: "14-it", title: "信息技术应用", type: "reading" },
+          { id: "14-rd", title: "图说数学史 公理化方法", type: "reading" },
           { id: "14-rv", title: "数学活动、小结、复习题14", type: "review" }
         ]
       },

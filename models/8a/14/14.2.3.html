@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 SSS 判定与尺规作图 · 八上 第14章 全等三角形</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn.btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:active { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { background: var(--paper); border-color: var(--line); color: var(--ink2); cursor: default; }
+  .btn.btn--primary:disabled { background: #cbb994; border-color: #cbb994; color: #3f3526; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+
+  /* —— 第 10 章：方程面板、式子卡、分割条、解点 —— */
+  .eqbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .eqrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .eqrow + .eqrow { margin-top: 6px; }
+  .eqrow .eqno { flex: 0 0 26px; font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqrow .term { padding: 0 2px; border-radius: 4px; }
+  .eqrow .term.is-hot { background: #f3dfc0; color: var(--brand-deep); }
+  .eqrow .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqrow .term.is-target { outline: 2px dashed var(--ochre); outline-offset: 2px; cursor: pointer; }
+  .eqrow .eqtail { color: var(--brand-deep); font-weight: 600; }
+  .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 18px; cursor: pointer; min-height: 42px; }
+  .chip:hover { border-color: var(--ochre); }
+  .chip.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); box-shadow: 0 0 0 2px rgba(163,84,31,.12); }
+  .chip.is-used { opacity: .45; cursor: default; }
+  .steps10 { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+  .steps10 span { display: block; padding-left: 10px; border-left: 2px solid var(--line-soft); color: var(--ink2); }
+  .steps10 b { color: var(--brand-deep); }
+  .steps10 .is-key { border-left-color: var(--brand); color: var(--ink); }
+  .relgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .relcard { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; text-align: left; font-size: 14px; min-height: 44px; }
+  .relcard:hover { border-color: var(--ochre); }
+  .relcard .rc-no { flex: 0 0 22px; font-family: var(--serif); color: var(--brand); }
+  .relcard.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .relcard.is-off { opacity: .5; }
+  .relcard em { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; color: var(--ink2); }
+  .ratio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ratio-row .cell { flex: 1 1 110px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ratio-row .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ratio-row .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .ratio-row .cell.is-hit { border-color: var(--brand); background: #fbf5e8; }
+  .solve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .solve-slot { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; color: var(--ink3); min-height: 64px; }
+  .solve-slot.is-filled { border-style: solid; border-color: var(--brand); background: #fbf5e8; color: var(--ink); }
+  .tag-eq { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f3dfc0; color: var(--brand-deep); font-family: var(--serif); font-size: 15px; }
+  .readout span { display: block; }
+  .eqcols { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 10px; font-family: var(--serif); font-size: 20px; line-height: 2; }
+  .eqcols .eqno { font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqcols .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqcols .term.is-hit { background: #f3dfc0; color: var(--brand-deep); border-radius: 4px; }
+  .casegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .case { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .case svg { display: block; width: 100%; height: auto; max-height: 92px; }
+  .case b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 15px; }
+  .case small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  @media (max-width: 760px) {
+    .eqrow { font-size: 18px; }
+    .eqcols { font-size: 17px; }
+    .solve-grid { grid-template-columns: 1fr; }
+    .chip { font-size: 16px; }
+    .casegrid { grid-template-columns: 1fr; }
+  }
+
+  /* —— 第 11 章：数轴、区间带、试验记录、关系卡 —— */
+  .numstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .numstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-line { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-line span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-line i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--brand); }
+  .legend-line i.dash { border-top-style: dashed; border-top-color: var(--ochre); }
+  .signbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-family: var(--serif); font-size: 28px; flex-wrap: wrap; }
+  .signbox .num { min-width: 74px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .signbox .rel { display: inline-block; min-width: 34px; text-align: center; font-size: 32px; color: var(--brand-deep); transition: transform .18s ease; }
+  .signbox .rel.is-flip { transform: rotate(180deg); }
+  .log { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .log th, .log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .log th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .log td.on { background: #fbf5e8; font-weight: 600; color: var(--brand-deep); }
+  .log td.no { color: var(--ink3); }
+  .opt2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .opt2 button { flex: 1 1 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .opt2 button:hover { border-color: var(--ochre); }
+  .opt2 button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); }
+  .opt2 button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .opt2 button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .stepbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stepbtns .btn.is-done { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .bandkey { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink3); }
+  .bandkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .bandkey i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .signbox { font-size: 23px; gap: 8px; }
+    .signbox .num { min-width: 62px; }
+    .signbox .rel { font-size: 27px; }
+    .log { font-size: 12px; }
+    .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
+  }
+
+  /* —— 第 12 章：统计画布、频数表、扇形、抽样网格 —— */
+  .statstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .statstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridplot { display: grid; gap: 6px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .gridplot .dotrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gridplot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #d8c9ac; }
+  .gridplot i.is-in { background: var(--brand); box-shadow: 0 0 0 2px rgba(163,84,31,.18); }
+  .gridplot i.is-hit { background: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .dtable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .dtable th, .dtable td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .dtable th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.name { text-align: left; }
+  .dtable tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.num { font-family: var(--serif); font-size: 15px; }
+  .termstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .termstrip .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .termstrip small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .termstrip b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 17px; color: var(--brand-deep); }
+  .scalebar { margin-top: 10px; height: 10px; border-radius: 999px; background: #efe4cd; overflow: hidden; }
+  .scalebar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ochre), var(--brand)); transition: width .18s ease; }
+  .sec-sub, .groupline, .chartnote, .quiz__bar { color: var(--ink2); }
+  .termstrip small, .legend-row { color: var(--ink2); }
+  @media (max-width: 760px) {
+    .termstrip { grid-template-columns: repeat(2, 1fr); }
+    .dtable { font-size: 12px; }
+    .dtable th, .dtable td { padding: 5px 4px; }
+    .statstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statstage svg { min-width: 520px; }
+  }
+
+  /* —— 第 13 章：几何画布、标签、读数 —— */
+  .stage .lab { paint-order: stroke; stroke: #fffdf8; stroke-width: 3.2px; stroke-linejoin: round; }
+  .stage .hit { fill: transparent; cursor: grab; }
+  .stage .hit:active { cursor: grabbing; }
+  .angle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .angle-grid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .angle-grid .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .angle-grid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 20px; color: var(--brand-deep); }
+  .angle-grid .cell.is-hot { border-color: var(--brand); background: #fbf5e8; }
+  .side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .side-grid .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .side-grid small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .side-grid b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 18px; color: var(--brand-deep); }
+  .venn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; color: var(--ink2); }
+  .venn .box { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 16px; }
+  .venn .box b { display: block; font-family: var(--sans); font-size: 11.5px; color: var(--ink3); }
+  .venn .box--in { border-color: var(--brand); background: #fbf5e8; }
+  .proofbox { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf8; }
+  .proofbox .prow { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-family: var(--serif); font-size: 16.5px; line-height: 1.8; }
+  .proofbox .prow:last-child { border-bottom: 0; }
+  .proofbox .pno { flex: 0 0 34px; font-family: var(--sans); font-size: 12px; color: var(--brand); padding-top: 4px; }
+  .proofbox .pbody { flex: 1 1 auto; }
+  .proofbox .pbasis { display: block; font-family: var(--sans); font-size: 12.5px; color: var(--ink3); }
+  .proofbox .prow.is-dim { opacity: .35; }
+  .proofbox .prow.is-on { background: #fbf5e8; }
+  .proofbox .prow.is-on .pbody { color: var(--brand-deep); font-weight: 600; }
+  .numline { margin-top: 12px; padding: 4px 6px 0; }
+  .numline svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 760px) {
+    .angle-grid, .side-grid { grid-template-columns: repeat(3, 1fr); }
+    .angle-grid .cell b { font-size: 17px; }
+    .side-grid b { font-size: 15px; }
+    .stability-grid { grid-template-columns: 1fr; }
+    .stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .stage svg { min-width: 520px; }
+    .proofbox .prow { font-size: 15px; }
+  }
+
+  .ruler-note { display: grid; gap: 6px; margin-top: 10px; font-size: 13.5px; color: var(--ink2); }
+  .ruler-note div { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ruler-note b { color: var(--brand-deep); }
+  .ruler-note .is-on { border-color: var(--brand); background: #fbf5e8; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=14.2.3" target="_top">← 返回 14.2.3</a>
+  <span class="bar__crumb">八上 · 第14章 全等三角形 · 14.2.3</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">全等三角形 · 2024 人教版 · 八上第 14 章</p>
+    <h1>用 SSS 判定与尺规作图<small>三条边分别相等，两个三角形全等；已知三边，用圆规和直尺就能把三角形作出来。</small></h1>
+    <div class="badges"><span class="badge badge--brand">用 SSS 判定与尺规作图 · 两个屏</span>
+      <span class="badge">作图型 · 5 题检测</span>
+      <span class="badge">三边定形 / 已知三边作三角形</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">本节做两件事：拖三条边，看三边满足关系时三角形唯一、不满足时围不成；再按尺规作图的四步，用两段弧的交点作出已知三边的三角形，并说清每一步的依据。对应课本 p37–41。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>三条边，把三角形定死</h2></div>
+    <p class="sec-sub">拖动 a、b、c 三条边。满足三边关系时，两条弧只有一个交点；不满足时，围不成三角形。</p>
+    <div class="card">
+      <div class="slider-row">
+        <label for="sssA">a = BC</label>
+        <input id="sssA" type="range" min="3" max="10" step="0.5" value="6">
+        <span class="slider-val" id="sssAVal">6</span>
+      </div>
+      <div class="slider-row">
+        <label for="sssB">b = CA</label>
+        <input id="sssB" type="range" min="3" max="10" step="0.5" value="5">
+        <span class="slider-val" id="sssBVal">5</span>
+      </div>
+      <div class="slider-row">
+        <label for="sssC">c = AB</label>
+        <input id="sssC" type="range" min="3" max="10" step="0.5" value="4">
+        <span class="slider-val" id="sssCVal">4</span>
+      </div>
+      <div class="stage"><svg id="sssStage" viewBox="0 0 680 420" role="img" aria-label="三边确定的三角形"></svg></div>
+      <div class="readout" id="sssReadout"></div>
+      <div class="preset-row">
+        <button class="btn" type="button" data-sss="3,4,5">3、4、5</button>
+        <button class="btn" type="button" data-sss="5,5,5">5、5、5</button>
+        <button class="btn" type="button" data-sss="3,4,8">3、4、8（围不成）</button>
+      </div>
+      <p class="note"><b>课本 p37：</b>三边分别相等的两个三角形全等（SSS）。三条边一旦确定，两条弧的交点只有一个，三角形的形状和大小就唯一确定。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>已知三边，尺规作三角形</h2></div>
+    <p class="sec-sub">已知 a＝BC、b＝CA、c＝AB。按下面四步作图，点「下一步」看每一段弧和依据。</p>
+    <div class="card">
+      <div class="slider-row">
+        <label for="drawA">a = BC</label>
+        <input id="drawA" type="range" min="4" max="7" step="0.5" value="6">
+        <span class="slider-val" id="drawAVal">6</span>
+      </div>
+      <div class="slider-row">
+        <label for="drawB">b = CA</label>
+        <input id="drawB" type="range" min="4" max="7" step="0.5" value="5">
+        <span class="slider-val" id="drawBVal">5</span>
+      </div>
+      <div class="slider-row">
+        <label for="drawC">c = AB</label>
+        <input id="drawC" type="range" min="4" max="7" step="0.5" value="4">
+        <span class="slider-val" id="drawCVal">4</span>
+      </div>
+      <div class="stage"><svg id="drawStage" viewBox="0 0 680 400" role="img" aria-label="尺规作已知三边的三角形"></svg></div>
+      <div class="ruler-note" id="rulerNote">
+        <div data-rule="1"><b>①</b> 作线段 BC＝a</div>
+        <div data-rule="2"><b>②</b> 以 B 为圆心、c 为半径画弧</div>
+        <div data-rule="3"><b>③</b> 以 C 为圆心、b 为半径画弧，两弧交于 A</div>
+        <div data-rule="4"><b>④</b> 连接 AB、AC，△ABC 即为所求</div>
+      </div>
+      <div class="readout" id="drawReadout"></div>
+      <div class="preset-row">
+        <button class="btn" type="button" id="ruleNext">下一步</button>
+        <button class="btn" type="button" id="ruleReset">重来</button>
+      </div>
+      <p class="note"><b>作图依据：</b>两弧的交点 A 到 B 的距离等于 c、到 C 的距离等于 b，所以 △ABC 的三边就是 a、b、c；由 SSS，这样的三角形唯一。若两弧没有交点，说明三条线段围不成三角形。</p>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>三边关系没验</h3><p>三条线段不一定能围成三角形。两短边之和必须大于最长边，否则两弧没有交点。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>尺规作图用刻度尺量</h3><p>尺规作图只允许无刻度直尺和圆规。长度要用圆规截取，不能拿刻度尺量着画。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>弧的半径取错</h3><p>以 B 为圆心时半径是 c（AB），以 C 为圆心时半径是 b（AC），不要反。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>SSS 与 SAS 混用</h3><p>SSS 需要三组边；只给两组边时必须补夹角，才能用 SAS。</p></div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      三句话：<b>三边分别相等的两个三角形全等（SSS）</b>；<b>已知三边，用两弧交点作三角形，依据是 SSS</b>；<b>三边不满足关系时，围不成三角形</b>。
+      <p class="transfer"><b>最容易丢分：</b>不作图直接写「如图」；弧的半径取反；用刻度尺量长度；三边关系没验。</p>
+      <div class="exam">
+        <b>长春真题回看：</b>2021 年第 7 题用尺规在 BC 上找点 D 使 △ACD 为等腰三角形，判断作法正误，依据就是 SSS 与垂直平分线的性质；2022 年第 18 题在网格中作与已知三角形全等的三角形，也要用到三边对应相等。<br>
+        <b>教材复习题原型：</b>已知三边作三角形；判断三条线段能否组成三角形；用 SSS 证明线段、角相等。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">05</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 下列条件中，能用 SSS 判定 △ABC≌△DEF 的是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">A. AB＝DE，BC＝EF，CA＝FD</button>
+          <button type="button" data-ok="0">B. AB＝DE，BC＝EF，∠B＝∠E</button>
+          <button type="button" data-ok="0">C. ∠A＝∠D，∠B＝∠E，AB＝DE</button>
+          <button type="button" data-ok="0">D. AB＝DE，∠A＝∠D，AC＝DF</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>SSS 需要三组边分别相等；B 是 SAS，C 是 ASA，D 是 SAS。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 已知三边 a＝6，b＝5，c＝4，用尺规作三角形。以 B 为圆心画弧时，半径应取（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. a</button>
+          <button type="button" data-ok="0">B. b</button>
+          <button type="button" data-ok="1">C. c</button>
+          <button type="button" data-ok="0">D. a＋b</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>B 到 A 的距离是 c＝AB，所以以 B 为圆心、c 为半径画弧；以 C 为圆心时半径是 b。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. 长度分别为 3、4、8 的三条线段（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 能组成三角形</button>
+          <button type="button" data-ok="1">B. 不能组成三角形</button>
+          <button type="button" data-ok="0">C. 只能组成直角三角形</button>
+          <button type="button" data-ok="0">D. 无法判断</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>3＋4＜8，两短边之和小于最长边，两弧没有交点，围不成三角形。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 用尺规作已知三边的三角形，最后连接 AB、AC 的依据是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="0">A. 两点确定一条直线</button>
+          <button type="button" data-ok="0">B. 两点之间线段最短</button>
+          <button type="button" data-ok="1">C. 三边分别相等的两个三角形全等（SSS）</button>
+          <button type="button" data-ok="0">D. 三角形内角和定理</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>两弧交点保证 AB＝c、AC＝b，再加上 BC＝a，三边分别相等，由 SSS 知所作三角形唯一。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. 在 △ABC 和 △DEF 中，AB＝DE，BC＝EF，AC＝DF，则（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">A. △ABC≌△DEF（SSS）</button>
+          <button type="button" data-ok="0">B. △ABC≌△DEF（SAS）</button>
+          <button type="button" data-ok="0">C. 不能判定全等</button>
+          <button type="button" data-ok="0">D. 只有 AB＝BC 时才能全等</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>三组边分别相等，直接用 SSS。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版八年级上册 · 第 14 章 14.2.3 用 SSS 判定与尺规作图</span>
+    <span>核对日期：2026-12-02（电子课本 p.37–41）</span>
+    <span>模型版本：1.0（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 14.2.3 用 SSS 判定与尺规作图</h2>
+  <p>2024 人教版八上第十四章 14.2（p37–41），教材 1 课时。核对日期 2026-12-02。</p>
+
+  <h3>本节目标</h3>
+  <p>掌握 SSS 基本事实；会用尺规作已知三边的三角形，并说出作图依据；知道三边不满足关系时围不成三角形。</p>
+
+  <h3>3 分钟开场（可直接念）</h3>
+  <p>「给你三根小棒，长度固定，摆成的三角形还变不变？不变，这就是 SSS。今天还要用圆规和直尺，把这三根小棒摆成的三角形准确地画在纸上。」</p>
+
+  <h3>5 个追问</h3>
+  <ol>
+    <li>「三边确定，三角形唯一吗？」期望：唯一，两弧只有一个交点。</li>
+    <li>「3、4、8 能围成吗？」期望：不能，3＋4＜8。</li>
+    <li>「以 B 为圆心，半径取哪条边？」期望：c＝AB。</li>
+    <li>「两弧为什么能交出 A？」期望：A 到 B 等于 c，到 C 等于 b。</li>
+    <li>「尺规作图能用刻度尺量吗？」期望：不能，只能用圆规截取。</li>
+  </ol>
+
+  <h3>3 个预设场景</h3>
+  <div class="preset-row">
+    <button class="tool-btn" type="button" data-preset="sss" data-target="s01" data-note="三边定形：点 3、4、5 与 3、4、8 对比。">三边定形</button>
+    <button class="tool-btn" type="button" data-preset="draw" data-target="s02" data-note="尺规作图：按下一步看两弧交点。">尺规作图</button>
+    <button class="tool-btn" type="button" data-preset="bad" data-target="s01" data-note="围不成：3、4、8 两弧无交点。">围不成</button>
+  </div>
+  <p id="presetNote">三边定形：唯一；尺规作图：两弧交点；围不成：两短边之和小于最长边。</p>
+
+  <h3>常见学生反应</h3>
+  <ol>
+    <li>「三边一样，不就全等了吗？」→ 对，这就是 SSS；但要看三组边是否分别对应。</li>
+    <li>「弧画大一点小一点都不行吗？」→ 半径必须等于指定边长，否则交点不是所求。</li>
+    <li>「为什么两弧只有一个交点？」→ 因为两条弧分别在 BC 的两侧，取上方那个。</li>
+  </ol>
+
+  <h3>与板书、题单的衔接</h3>
+  <p>板书：SSS——三边分别相等；尺规四步——作 BC、以 B 为圆心 c、以 C 为圆心 b、连 AB、AC。题单 6 题：判断 SSS、补条件、尺规步骤排序、作图依据、三边关系、简单证明。</p>
+
+  <h3>课后 1 题</h3>
+  <p>已知线段 a、b、c，且 a＋b＞c，b＋c＞a，c＋a＞b。用尺规作 △ABC，使 BC＝a，CA＝b，AB＝c。答：按四步作图，两弧交点即为 A，依据 SSS。</p>
+
+  <h3>长春落点</h3>
+  <p>2021 年第 7 题尺规作图判断、2022 年第 18 题网格作图，都要用到 SSS 或三边对应相等；作图题不写依据是常见失分点。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 10) / 10).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var G = window.G = {};
+  G.add = function (a, b) { return [a[0] + b[0], a[1] + b[1]]; };
+  G.sub = function (a, b) { return [a[0] - b[0], a[1] - b[1]]; };
+  G.mul = function (a, k) { return [a[0] * k, a[1] * k]; };
+  G.dot = function (a, b) { return a[0] * b[0] + a[1] * b[1]; };
+  G.cross = function (a, b) { return a[0] * b[1] - a[1] * b[0]; };
+  G.len = function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1]); };
+  G.dist = function (a, b) { return G.len(G.sub(a, b)); };
+  G.unit = function (a) { var l = G.len(a) || 1; return [a[0] / l, a[1] / l]; };
+  G.mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  G.lerp = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+
+  /* 从 V 沿 dir 方向延伸 len，遇到画布边界就缩短，避免线段穿出画布 */
+  G.ray = function (V, dir, len) {
+    var u = G.unit(dir), L = len;
+    var box = { x1: 28, x2: 652, y1: 28, y2: 372 };
+    if (u[0] > 1e-6) L = Math.min(L, (box.x2 - V[0]) / u[0]);
+    if (u[0] < -1e-6) L = Math.min(L, (box.x1 - V[0]) / u[0]);
+    if (u[1] > 1e-6) L = Math.min(L, (box.y2 - V[1]) / u[1]);
+    if (u[1] < -1e-6) L = Math.min(L, (box.y1 - V[1]) / u[1]);
+    return G.add(V, G.mul(u, Math.max(24, L)));
+  };
+
+  /* 角 ∠PVQ（顶点 V），返回 0–180 度 */
+  G.angle = function (V, P, Q) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var c = Math.max(-1, Math.min(1, G.dot(u, v)));
+    return Math.acos(c) * 180 / Math.PI;
+  };
+
+  /* P 到直线 AB 的垂足，t 为垂足在 AB 上的参数（0–1 在边内） */
+  G.foot = function (P, A, B) {
+    var ab = G.sub(B, A), d = G.dot(ab, ab) || 1;
+    var t = G.dot(G.sub(P, A), ab) / d;
+    return { p: G.add(A, G.mul(ab, t)), t: t };
+  };
+
+  /* 从 A 出发的内角平分线与 BC 的交点 */
+  G.bisFoot = function (A, B, C) {
+    var u = G.unit(G.sub(B, A)), v = G.unit(G.sub(C, A));
+    var d = [u[0] + v[0], u[1] + v[1]];
+    var e = G.sub(C, B);
+    var den = G.cross(d, e);
+    if (Math.abs(den) < 1e-9) return { p: G.mid(B, C), t: 0.5 };
+    var t = G.cross(G.sub(B, A), d) / den;
+    return { p: G.lerp(B, C, t), t: t };
+  };
+
+  /* 三条高的交点；返回 null 表示退化 */
+  G.ortho = function (A, B, C) {
+    var e1 = G.sub(C, B), e2 = G.sub(C, A);
+    var d1 = [-e1[1], e1[0]], d2 = [-e2[1], e2[0]];
+    var den = G.cross(d1, d2);
+    if (Math.abs(den) < 1e-9) return null;
+    var t = G.cross(G.sub(B, A), d1) / den;
+    return G.add(B, G.mul(d2, t));
+  };
+
+  /* 内心：按对边长度加权 */
+  G.incenter = function (A, B, C) {
+    var a = G.dist(B, C), b = G.dist(C, A), c = G.dist(A, B), s = a + b + c || 1;
+    return [(a * A[0] + b * B[0] + c * C[0]) / s, (a * A[1] + b * B[1] + c * C[1]) / s];
+  };
+
+  G.centroid = function (A, B, C) {
+    return [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  };
+
+  /* 顶点 V 处、夹在射线 VP、VQ 之间的圆弧（取小于 180° 的一侧） */
+  G.arc = function (V, P, Q, r) {
+    var u = G.sub(P, V), v = G.sub(Q, V);
+    var a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+    var p1 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)];
+    var p2 = [V[0] + r * Math.cos(a2), V[1] + r * Math.sin(a2)];
+    var sweep = G.cross(u, v) > 0 ? 1 : 0;
+    return "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 0 " + sweep + " " + p2[0] + " " + p2[1];
+  };
+
+  /* 角平分线方向上的标签位置 */
+  G.arcLabel = function (V, P, Q, r) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var b = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(b) < 1e-6) return G.add(V, [0, -r]);
+    b = G.unit(b);
+    return G.add(V, G.mul(b, r + 15));
+  };
+
+  /* 直角标记：F 为垂足，U 沿对边方向，V 指向顶点，均需单位向量 */
+  G.rightMark = function (F, U, V, s) {
+    var p1 = G.add(F, G.mul(U, s));
+    var p2 = G.add(p1, G.mul(V, s));
+    var p3 = G.add(F, G.mul(V, s));
+    return "M" + p1[0] + " " + p1[1] + " L" + p2[0] + " " + p2[1] + " L" + p3[0] + " " + p3[1];
+  };
+
+  /* 顶点标签位置：沿外角平分线向外，避开两条边与延长线 */
+  G.vertexSpot = function (V, P, Q, d) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var b = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(b) < 1e-6) return G.add(V, [0, -d]);
+    b = G.unit(b);
+    return G.add(V, G.mul(b, -d));
+  };
+
+  G.attrs = function (base, extra) {
+    var o = {}, k;
+    for (k in base) if (base.hasOwnProperty(k)) o[k] = base[k];
+    for (k in extra) if (extra.hasOwnProperty(k)) o[k] = extra[k];
+    return o;
+  };
+
+  G.line = function (parent, A, B, extra) {
+    return C6.svg("line", G.attrs({
+      x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: "#a3541f", "stroke-width": 2
+    }, extra || {}), parent);
+  };
+
+  G.circle = function (parent, P, r, extra) {
+    return C6.svg("circle", G.attrs({ cx: P[0], cy: P[1], r: r }, extra || {}), parent);
+  };
+
+  G.txt = function (parent, P, str, extra) {
+    var t = C6.svg("text", G.attrs({
+      x: P[0], y: P[1], "font-size": 13, fill: "#83401a", "text-anchor": "middle", class: "lab"
+    }, extra || {}), parent);
+    t.textContent = str;
+    return t;
+  };
+
+  /* 顶点标签：沿“重心 → 顶点”方向外推 */
+  G.vertexLabel = function (parent, P, center, name, extra) {
+    var d = G.sub(P, center);
+    if (G.len(d) < 1e-6) d = [0, -1];
+    d = G.unit(d);
+    return G.txt(parent, G.add(P, G.mul(d, 20)), name, G.attrs({ "font-size": 16, "font-weight": 600 }, extra || {}));
+  };
+
+  /* 画一个角的弧与度数，返回文字节点 */
+  G.angleMark = function (parent, V, P, Q, r, label, color, size) {
+    var c = color || "#a3541f";
+    C6.svg("path", { d: G.arc(V, P, Q, r), fill: "none", stroke: c, "stroke-width": 1.8 }, parent);
+    return G.txt(parent, G.arcLabel(V, P, Q, r), label, { fill: c, "font-size": size || 12.5 });
+  };
+
+  /* 拖动：在 svg 上按下 hit 区域后，把指针位置交给 onMove；onUp 可选 */
+  G.drag = function (svg, hit, onMove, onUp, onStart) {
+    var active = false;
+    hit.addEventListener("pointerdown", function (ev) {
+      active = true;
+      ev.preventDefault();
+      if (hit.setPointerCapture) hit.setPointerCapture(ev.pointerId);
+      if (onStart) onStart(C6.pt(svg, ev));
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!active) return;
+      ev.preventDefault();
+      onMove(C6.pt(svg, ev));
+    });
+    function stop() {
+      if (!active) return;
+      active = false;
+      if (onUp) onUp();
+    }
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+  };
+
+  /* 三点共线判据：|叉积| / 2 即面积 */
+  G.area2 = function (A, B, C) { return Math.abs(G.cross(G.sub(B, A), G.sub(C, A))) / 2; };
+
+  /* —— 第 14 章：平移、旋转、翻折、点到直线距离 —— */
+  G.trans = function (P, v) { return [P[0] + v[0], P[1] + v[1]]; };
+  G.rot = function (P, O, deg) {
+    var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    var x = P[0] - O[0], y = P[1] - O[1];
+    return [O[0] + x * c - y * s, O[1] + x * s + y * c];
+  };
+  G.reflect = function (P, A, B) {
+    var f = G.foot(P, A, B).p;
+    return [2 * f[0] - P[0], 2 * f[1] - P[1]];
+  };
+  /* 点 P 到直线 AB 的距离 */
+  G.lineDist = function (P, A, B) {
+    var ab = G.sub(B, A), l = G.len(ab) || 1;
+    return Math.abs(G.cross(G.sub(P, A), ab)) / l;
+  };
+  /* 顶点 V 处内角平分线的单位方向 */
+  G.bisDir = function (V, P, Q) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var d = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(d) < 1e-9) return [0, -1];
+    return G.unit(d);
+  };
+  /* 两边 a、b 及其夹角 theta（度）对应的第三边 */
+  G.thirdSide = function (a, b, theta) {
+    var r = theta * Math.PI / 180;
+    return Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(r)));
+  };
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  function setLine(n, P, Q) { n.setAttribute("x1", P[0]); n.setAttribute("y1", P[1]); n.setAttribute("x2", Q[0]); n.setAttribute("y2", Q[1]); }
+  function setT(n, P, s) { n.setAttribute("x", P[0]); n.setAttribute("y", P[1]); n.textContent = s; }
+  function fmt(v) { return C6.fmt(v); }
+  function apex(B, C, c, b, u) {
+    var a = G.dist(B, C) / u;
+    if (a <= 1e-9) return null;
+    var x = (a * a + c * c - b * b) / (2 * a);
+    var h2 = c * c - x * x;
+    if (h2 <= 1e-9) return null;
+    var h = Math.sqrt(h2);
+    var ux = G.unit(G.sub(C, B));
+    var m = G.add(B, G.mul(ux, x * u));
+    return G.add(m, G.mul([ux[1], -ux[0]], h * u));
+  }
+
+  /* ================= 01 三边定形 ================= */
+  var svg1 = $("sssStage");
+  if (svg1) {
+    var u1 = 34, B1 = [120, 340];
+    var a = 6, b = 5, c = 4;
+    var tri = C6.svg("polygon", { fill: "rgba(163,84,31,.08)", stroke: "#a3541f", "stroke-width": 2.2 }, svg1);
+    var sAB = G.line(svg1, B1, [0, 0], { stroke: "#a3541f", "stroke-width": 3 });
+    var sBC = G.line(svg1, B1, [0, 0], { stroke: "#4f6b3a", "stroke-width": 3 });
+    var sCA = G.line(svg1, [0, 0], [0, 0], { stroke: "#2f6f8f", "stroke-width": 3 });
+    var labA = G.txt(svg1, [0, 0], "A", { "font-size": 15, "font-weight": 600 });
+    var labB = G.txt(svg1, [0, 0], "B", { "font-size": 15, "font-weight": 600 });
+    var labC = G.txt(svg1, [0, 0], "C", { "font-size": 15, "font-weight": 600 });
+    var warn = G.txt(svg1, [340, 60], "", { "font-size": 15, "font-weight": 600, fill: "#a33b24" });
+    var sideAB = G.txt(svg1, [0, 0], "", { "font-size": 12.5, fill: "#a3541f" });
+    var sideBC = G.txt(svg1, [0, 0], "", { "font-size": 12.5, fill: "#4f6b3a" });
+    var sideCA = G.txt(svg1, [0, 0], "", { "font-size": 12.5, fill: "#2f6f8f" });
+
+    function sideLab(P, Q, R) { var m = G.mid(P, Q), o = G.sub(m, R); return G.add(m, G.mul(G.unit(o), 18)); }
+    function draw1() {
+      var C = [B1[0] + a * u1, B1[1]];
+      var A = apex(B1, C, c, b, u1);
+      var ok = A && A[1] > 40 && C[0] < 650;
+      if (!ok) {
+        tri.setAttribute("points", "");
+        sAB.setAttribute("x1", 0); sAB.setAttribute("y1", 0); sAB.setAttribute("x2", 0); sAB.setAttribute("y2", 0);
+        sBC.setAttribute("x1", B1[0]); sBC.setAttribute("y1", B1[1]); sBC.setAttribute("x2", C[0]); sBC.setAttribute("y2", C[1]);
+        sCA.setAttribute("x1", 0); sCA.setAttribute("y1", 0); sCA.setAttribute("x2", 0); sCA.setAttribute("y2", 0);
+        setT(labA, [340, 200], "A 不存在"); setT(labB, [B1[0] - 16, B1[1] + 22], "B"); setT(labC, [C[0] + 16, C[1] + 22], "C");
+        warn.textContent = "两弧没有交点：围不成三角形";
+        sideAB.textContent = ""; sideCA.textContent = "";
+        setT(sideBC, [G.mid(B1, C)[0], B1[1] + 22], "BC=" + fmt(a));
+        $("sssReadout").innerHTML = "<b>围不成：</b>a＝" + fmt(a) + "，b＝" + fmt(b) + "，c＝" + fmt(c) +
+          "。以 B 为圆心、c 为半径的弧与以 C 为圆心、b 为半径的弧没有交点，三条线段不能首尾相接。";
+        return;
+      }
+      tri.setAttribute("points", A.join(",") + " " + B1.join(",") + " " + C.join(","));
+      setLine(sAB, A, B1); setLine(sBC, B1, C); setLine(sCA, C, A);
+      setT(labA, [A[0], A[1] - 14], "A"); setT(labB, [B1[0] - 16, B1[1] + 22], "B"); setT(labC, [C[0] + 16, C[1] + 22], "C");
+      warn.textContent = "";
+      setT(sideAB, sideLab(A, B1, C), "c=" + fmt(c));
+      setT(sideBC, sideLab(B1, C, A), "a=" + fmt(a));
+      setT(sideCA, sideLab(C, A, B1), "b=" + fmt(b));
+      var okIneq = a + b > c && b + c > a && c + a > b;
+      $("sssReadout").innerHTML = "<b>三边：</b>a＝" + fmt(a) + "，b＝" + fmt(b) + "，c＝" + fmt(c) + "。" +
+        (okIneq ? "两条弧只有一个交点 A，三角形唯一确定；三边分别相等的两个三角形全等（SSS）。" : "三边关系不满足，围不成三角形。");
+    }
+    $("sssA").addEventListener("input", function () { a = +this.value; $("sssAVal").textContent = this.value; draw1(); });
+    $("sssB").addEventListener("input", function () { b = +this.value; $("sssBVal").textContent = this.value; draw1(); });
+    $("sssC").addEventListener("input", function () { c = +this.value; $("sssCVal").textContent = this.value; draw1(); });
+    var pre = document.querySelectorAll("button[data-sss]");
+    for (var i = 0; i < pre.length; i++) {
+      pre[i].addEventListener("click", function () {
+        var v = this.getAttribute("data-sss").split(",");
+        a = +v[0]; b = +v[1]; c = +v[2];
+        $("sssA").value = a; $("sssB").value = b; $("sssC").value = c;
+        $("sssAVal").textContent = a; $("sssBVal").textContent = b; $("sssCVal").textContent = c;
+        draw1();
+      });
+    }
+    draw1();
+  }
+
+  /* ================= 02 尺规作图 ================= */
+  var svg2 = $("drawStage");
+  if (svg2) {
+    var u2 = 34, B2 = [150, 330];
+    var da = 6, db = 5, dc = 4, step = 1;
+    var segBC = G.line(svg2, B2, [0, 0], { stroke: "#4f6b3a", "stroke-width": 3 });
+    var arcB = C6.svg("path", { d: "", fill: "none", stroke: "#a3541f", "stroke-width": 1.6, "stroke-dasharray": "6 5" }, svg2);
+    var arcC = C6.svg("path", { d: "", fill: "none", stroke: "#2f6f8f", "stroke-width": 1.6, "stroke-dasharray": "6 5" }, svg2);
+    var sAB = G.line(svg2, B2, [0, 0], { stroke: "#a3541f", "stroke-width": 3 });
+    var sAC = G.line(svg2, [0, 0], [0, 0], { stroke: "#2f6f8f", "stroke-width": 3 });
+    var dotA = G.circle(svg2, [0, 0], 5, { fill: "#a3541f" });
+    var labA = G.txt(svg2, [0, 0], "A", { "font-size": 15, "font-weight": 600 });
+    var labB = G.txt(svg2, [B2[0] - 16, B2[1] + 22], "B", { "font-size": 15, "font-weight": 600 });
+    var labC = G.txt(svg2, [0, 0], "C", { "font-size": 15, "font-weight": 600 });
+    var markBC = G.txt(svg2, [0, 0], "", { "font-size": 12.5, fill: "#4f6b3a" });
+    var markAB = G.txt(svg2, [0, 0], "", { "font-size": 12.5, fill: "#a3541f" });
+    var markAC = G.txt(svg2, [0, 0], "", { "font-size": 12.5, fill: "#2f6f8f" });
+    var warn2 = G.txt(svg2, [340, 60], "", { "font-size": 14.5, "font-weight": 600, fill: "#a33b24" });
+
+    function sideLab(P, Q, R) { var m = G.mid(P, Q), o = G.sub(m, R); return G.add(m, G.mul(G.unit(o), 16)); }
+    function draw2() {
+      var C = [B2[0] + da * u2, B2[1]];
+      var A = apex(B2, C, dc, db, u2);
+      var ok = A && A[1] > 40 && C[0] < 650;
+      setLine(segBC, B2, C);
+      setT(labC, [C[0] + 16, C[1] + 22], "C");
+      setT(markBC, [G.mid(B2, C)[0], B2[1] + 22], "a=" + fmt(da));
+      var rB = dc * u2, rC = db * u2;
+      arcB.setAttribute("d", "M" + (B2[0] - rB) + " " + B2[1] + " A" + rB + " " + rB + " 0 0 1 " + (B2[0] + rB) + " " + B2[1]);
+      arcC.setAttribute("d", "M" + (C[0] - rC) + " " + C[1] + " A" + rC + " " + rC + " 0 0 1 " + (C[0] + rC) + " " + C[1]);
+      arcB.setAttribute("opacity", step >= 2 ? 1 : 0);
+      arcC.setAttribute("opacity", step >= 3 ? 1 : 0);
+      if (!ok) {
+        sAB.setAttribute("opacity", 0); sAC.setAttribute("opacity", 0); dotA.setAttribute("opacity", 0);
+        labA.setAttribute("opacity", 0); markAB.textContent = ""; markAC.textContent = "";
+        warn2.textContent = "两弧没有交点，三条线段围不成三角形";
+        $("drawReadout").innerHTML = "<b>注意：</b>a＝" + fmt(da) + "，b＝" + fmt(db) + "，c＝" + fmt(dc) + "，三边关系不满足，两弧没有交点，无法作出三角形。";
+        return;
+      }
+      warn2.textContent = "";
+      dotA.setAttribute("cx", A[0]); dotA.setAttribute("cy", A[1]);
+      dotA.setAttribute("opacity", step >= 3 ? 1 : 0);
+      setT(labA, [A[0], A[1] - 14], "A");
+      labA.setAttribute("opacity", step >= 3 ? 1 : 0);
+      setLine(sAB, A, B2); setLine(sAC, A, C);
+      sAB.setAttribute("opacity", step >= 4 ? 1 : 0);
+      sAC.setAttribute("opacity", step >= 4 ? 1 : 0);
+      setT(markAB, sideLab(A, B2, C), "c=" + fmt(dc));
+      setT(markAC, sideLab(A, C, B2), "b=" + fmt(db));
+      markAB.setAttribute("opacity", step >= 4 ? 1 : 0);
+      markAC.setAttribute("opacity", step >= 4 ? 1 : 0);
+      var msg = ["", "① 作线段 BC＝a，得到 B、C 两点。", "② 以 B 为圆心、c 为半径画弧，A 一定在这条弧上。", "③ 以 C 为圆心、b 为半径画弧，两弧的交点就是 A。", "④ 连接 AB、AC，△ABC 的三边分别是 a、b、c，由 SSS 知三角形唯一。"][step];
+      $("drawReadout").innerHTML = "<b>第 " + step + " 步：</b>" + msg;
+    }
+    $("drawA").addEventListener("input", function () { da = +this.value; $("drawAVal").textContent = this.value; draw2(); });
+    $("drawB").addEventListener("input", function () { db = +this.value; $("drawBVal").textContent = this.value; draw2(); });
+    $("drawC").addEventListener("input", function () { dc = +this.value; $("drawCVal").textContent = this.value; draw2(); });
+    function lightRules() {
+      var ds = $("rulerNote").querySelectorAll("div");
+      for (var i = 0; i < ds.length; i++) ds[i].classList.toggle("is-on", +ds[i].getAttribute("data-rule") === step);
+    }
+    $("ruleNext").addEventListener("click", function () { if (step < 4) step++; lightRules(); draw2(); });
+    $("ruleReset").addEventListener("click", function () { step = 1; lightRules(); draw2(); });
+    lightRules();
+    draw2();
+  }
+})();
+
+</script>
+</body>
+</html>
