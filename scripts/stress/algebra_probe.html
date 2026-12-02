@@ -1,0 +1,165 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>algebra interaction probe</title>
+<style>
+  html, body { margin: 0; }
+  #frame { display: block; width: 1100px; height: 900px; border: 0; }
+  #result { position: fixed; left: 0; top: 0; margin: 0; padding: 4px 6px; font: 12px/1.4 monospace; background: #fff; color: #111; z-index: 99; }
+</style>
+<iframe id="frame"></iframe>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+  "use strict";
+  var frame = document.getElementById("frame");
+  var out = { results: [], failures: [] };
+
+  function fail(name, msg) { out.failures.push(name + "：" + msg); }
+
+  function fire(el, type, x, y, buttons) {
+    var ev;
+    try {
+      ev = new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", buttons: buttons });
+    } catch (e) {
+      ev = document.createEvent("Event");
+      ev.initEvent(type, true, true);
+    }
+    try { el.dispatchEvent(ev); } catch (e2) {}
+  }
+
+  function handles(d) {
+    var all = d.querySelectorAll("circle[data-snap]"), arr = [], i;
+    for (i = 0; i < all.length; i++) {
+      if ((all[i].getAttribute("fill") || "") === "transparent") arr.push(all[i]);
+    }
+    return arr;
+  }
+
+  /* 把 viewBox 坐标换成屏幕坐标，再派发真实指针事件 */
+  function drag(d, hit, vx, vy) {
+    var svg = hit.ownerSVGElement;
+    var hr = hit.getBoundingClientRect();
+    var sr = svg.getBoundingClientRect();
+    var vb = svg.viewBox.baseVal;
+    var sx = sr.left + (vx - vb.x) * sr.width / vb.width;
+    var sy = sr.top + (vy - vb.y) * sr.height / vb.height;
+    var cx = hr.left + hr.width / 2, cy = hr.top + hr.height / 2;
+    fire(hit, "pointerdown", cx, cy, 1);
+    fire(svg, "pointermove", sx, sy, 1);
+    fire(svg, "pointerup", sx, sy, 0);
+  }
+
+  function click(d, id) { var el = d.getElementById(id); if (el) el.click(); }
+
+  function setRange(d, id, v) {
+    var el = d.getElementById(id);
+    el.value = v;
+    el.dispatchEvent(new frame.contentWindow.Event("input", { bubbles: true }));
+  }
+
+  var cases = [
+    {
+      name: "16.1.1 拼成一摞", page: "models/8a/16/16.1.1.html",
+      run: function (d) {
+        click(d, "mergeBtn");
+        var t = d.getElementById("powReadout").textContent;
+        return { ok: t.indexOf("a^5") >= 0 && t.indexOf("3＋2") >= 0, got: t };
+      }
+    },
+    {
+      name: "16.1.2 滑杆 4×2", page: "models/8a/16/16.1.2.html",
+      run: function (d) {
+        setRange(d, "gmRange", 4);
+        setRange(d, "gnRange", 2);
+        var t = d.getElementById("gridReadout").textContent;
+        return { ok: t.indexOf("a^8") >= 0 && t.indexOf("4×2") >= 0, got: t };
+      }
+    },
+    {
+      name: "16.2.1 拖到 k=5", page: "models/8a/16/16.2.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 360, 280);
+        var t = d.getElementById("monoReadout").textContent;
+        return { ok: t.indexOf("10x²") >= 0, got: t };
+      }
+    },
+    {
+      name: "16.2.2 拖到 p=4,q=4", page: "models/8a/16/16.2.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (h.length < 2) return { ok: false, got: "手柄不足" };
+        drag(d, h[0], 360, 320);
+        drag(d, h[1], 160, 120);
+        var t = d.getElementById("rectReadout").textContent;
+        return { ok: t.indexOf("(x＋4)(x＋4)") >= 0 && t.indexOf("8x") >= 0, got: t };
+      }
+    },
+    {
+      name: "16.3.1 拖到 b=4", page: "models/8a/16/16.3.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 180, 108);
+        var t = d.getElementById("diffReadout").textContent;
+        return { ok: t.indexOf("20") >= 0 && t.indexOf("10×2") >= 0, got: t };
+      }
+    },
+    {
+      name: "16.3.2 拖到 a=4,b=4", page: "models/8a/16/16.3.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (h.length < 2) return { ok: false, got: "手柄不足" };
+        drag(d, h[0], 224, 308);
+        drag(d, h[1], 112, 196);
+        var t = d.getElementById("sqReadout").textContent;
+        return { ok: t.indexOf("32") >= 0 && t.indexOf("16") >= 0, got: t };
+      }
+    },
+    {
+      name: "17.1 拖公因式入槽", page: "models/8a/17/17.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 560, 260);
+        var t = d.getElementById("factorReadout").textContent;
+        return { ok: t.indexOf("3x(2x＋3)") >= 0, got: t };
+      }
+    },
+    {
+      name: "17.2 拖 2、3 入槽", page: "models/8a/17/17.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (h.length < 2) return { ok: false, got: "手柄不足" };
+        drag(d, h[0], 240, 160);
+        drag(d, h[1], 400, 160);
+        var t = d.getElementById("crossReadout").textContent;
+        return { ok: t.indexOf("(x＋2)(x＋3)") >= 0 && t.indexOf("积 6、和 5") >= 0, got: t };
+      }
+    }
+  ];
+
+  function next(i) {
+    if (i >= cases.length) { finish(); return; }
+    var c = cases[i];
+    frame.onload = function () {
+      setTimeout(function () {
+        var d = frame.contentDocument;
+        var r;
+        try { r = c.run(d); } catch (e) { r = { ok: false, got: "异常 " + (e && e.message) }; }
+        out.results.push({ name: c.name, ok: !!r.ok, got: String(r.got || "").replace(/\s+/g, " ").slice(0, 160) });
+        if (!r.ok) fail(c.name, r.got || "断言失败");
+        next(i + 1);
+      }, 90);
+    };
+    frame.src = "/" + c.page + "?probe=" + Date.now();
+  }
+
+  function finish() {
+    document.getElementById("result").textContent = JSON.stringify(out);
+  }
+
+  next(0);
+})();
+</script>

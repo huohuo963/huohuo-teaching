@@ -52,6 +52,22 @@
           if (x && (v < -90 || v > W + 90)) fail(tag + " " + el.tagName + " " + keys[k] + "=" + v + " 出界");
           if (!x && (v < -90 || v > H + 90)) fail(tag + " " + el.tagName + " " + keys[k] + "=" + v + " 出界");
         }
+        var snapAttr = el.getAttribute("data-snap");
+        if (snapAttr) {
+          var step = parseFloat(snapAttr);
+          if (!finite(step) || step <= 0) {
+            fail(tag + " data-snap 不是正数：" + snapAttr);
+          } else {
+            var snapKeys = ["cx", "cy"];
+            for (var sk = 0; sk < snapKeys.length; sk++) {
+              if (!el.hasAttribute(snapKeys[sk])) continue;
+              var sv = parseFloat(el.getAttribute(snapKeys[sk]));
+              if (finite(sv) && Math.abs(sv / step - Math.round(sv / step)) > 1e-6) {
+                fail(tag + " 手柄 " + snapKeys[sk] + "=" + sv + " 未吸附到 " + step + " 的整数倍");
+              }
+            }
+          }
+        }
         if (el.hasAttribute("points")) {
           var nums = parseNums(el.getAttribute("points"));
           for (var n = 0; n < nums.length; n += 2) {

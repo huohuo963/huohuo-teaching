@@ -327,47 +327,37 @@ window.CURRICULUM = [
       {
         no: 16, title: "整式的乘法",
         sections: [
-          { id: "16.1", title: "同底数幂的乘法" },
-          { id: "16.2", title: "幂的乘方、积的乘方" },
           {
-            id: "16.3", title: "整式的乘法",
+            id: "16.1", title: "幂的运算",
             children: [
-              { id: "16.3.1", title: "单项式乘单项式" },
-              { id: "16.3.2", title: "单项式乘多项式" },
-              { id: "16.3.3", title: "多项式乘多项式" }
+              { id: "16.1.1", title: "同底数幂的乘法", ready: true },
+              { id: "16.1.2", title: "幂的乘方与积的乘方", ready: true }
             ]
           },
           {
-            id: "16.4", title: "整式的除法",
+            id: "16.2", title: "整式的乘法",
             children: [
-              { id: "16.4.1", title: "同底数幂除法" },
-              { id: "16.4.2", title: "单项式除以单项式、多项式除以单项式" }
+              { id: "16.2.1", title: "单项式乘单项式、单项式乘多项式", ready: true },
+              { id: "16.2.2", title: "多项式乘多项式", ready: true }
             ]
           },
           {
-            id: "16.5", title: "乘法公式",
+            id: "16.3", title: "乘法公式",
             children: [
-              { id: "16.5.1", title: "平方差公式" },
-              { id: "16.5.2", title: "完全平方公式" }
+              { id: "16.3.1", title: "平方差公式", ready: true },
+              { id: "16.3.2", title: "完全平方公式", ready: true }
             ]
           },
-          { id: "16-rd", title: "杨辉三角", type: "reading" },
+          { id: "16-rd", title: "阅读与思考 杨辉三角", type: "reading" },
           { id: "16-rv", title: "数学活动、小结、复习题16", type: "review" }
         ]
       },
       {
         no: 17, title: "因式分解",
         sections: [
-          { id: "17.1", title: "提公因式法" },
-          {
-            id: "17.2", title: "公式法",
-            children: [
-              { id: "17.2.1", title: "平方差分解" },
-              { id: "17.2.2", title: "完全平方公式分解" }
-            ]
-          },
-          { id: "17.3", title: "十字相乘法（拓展）" },
-          { id: "17-rd", title: "x²+(p+q)x+pq型式子分解", type: "reading" },
+          { id: "17.1", title: "用提公因式法分解因式", ready: true },
+          { id: "17.2", title: "用公式法分解因式", ready: true },
+          { id: "17-rd", title: "阅读与思考 x²+(p+q)x+pq 型式子", type: "reading" },
           { id: "17-rv", title: "数学活动、小结、复习题17", type: "review" }
         ]
       },
