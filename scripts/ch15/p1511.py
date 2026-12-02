@@ -196,11 +196,14 @@ SCRIPT = GEO_JS + r"""
     G.txt(s1GSeg, [520, 188], "所在直线", { "font-size": 12, fill: "#4f6b3a" });
     /* 角 */
     var s1GAng = group("angle");
-    G.line(s1GAng, [240, 300], [520, 300], { stroke: "#a3541f", "stroke-width": 3.4 });
-    G.line(s1GAng, [240, 300], [400, 90], { stroke: "#a3541f", "stroke-width": 3.4 });
-    C6.svg("path", { d: G.arc([240, 300], [520, 300], [400, 90], 56), fill: "none", stroke: "#b9863c", "stroke-width": 1.8 }, s1GAng);
-    G.line(s1GAng, [200, 372], [480, 40], { stroke: "#2f6f8f", "stroke-width": 2, "stroke-dasharray": "7 5" });
-    G.txt(s1GAng, [300, 120], "角平分线所在直线", { "font-size": 12, fill: "#2f6f8f" });
+    var s1AV = [240, 300], s1AP = [520, 300], s1AQ = [400, 90];
+    var s1Bis = G.unit(G.add(G.unit(G.sub(s1AP, s1AV)), G.unit(G.sub(s1AQ, s1AV))));
+    G.line(s1GAng, s1AV, s1AP, { stroke: "#a3541f", "stroke-width": 3.4 });
+    G.line(s1GAng, s1AV, s1AQ, { stroke: "#a3541f", "stroke-width": 3.4 });
+    C6.svg("path", { d: G.arc(s1AV, s1AP, s1AQ, 56), fill: "none", stroke: "#b9863c", "stroke-width": 1.8 }, s1GAng);
+    G.line(s1GAng, G.ray(s1AV, s1Bis, 320), G.ray(s1AV, [-s1Bis[0], -s1Bis[1]], 320), { stroke: "#2f6f8f", "stroke-width": 2, "stroke-dasharray": "7 5" });
+    var s1BisLab = [s1AV[0] + 150 * s1Bis[0], s1AV[1] + 150 * s1Bis[1]];
+    G.txt(s1GAng, [s1BisLab[0] + 10, s1BisLab[1] - 6], "角平分线所在直线", { "font-size": 12, fill: "#2f6f8f" });
     /* 等腰三角形 */
     var s1GIso = group("iso");
     C6.svg("polygon", { points: "230,320 450,320 340,100", fill: "rgba(163,84,31,.07)", stroke: "#a3541f", "stroke-width": 3 }, s1GIso);

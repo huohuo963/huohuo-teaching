@@ -97,6 +97,13 @@
         if ((hit.getAttribute("fill") || "") !== "transparent") continue;
         var hr = hit.getBoundingClientRect();
         var cx = hr.left + hr.width / 2, cy = hr.top + hr.height / 2;
+        // 手柄必须真的露在最上层，不能被后画的点、线、标签挡住（只查视口内）
+        if (cx >= 0 && cy >= 0 && cx < 1100 && cy < 900) {
+          var topEl = d.elementFromPoint(cx, cy);
+          if (topEl && topEl !== hit) {
+            fail(tag + " 拖动手柄被 " + topEl.tagName + " 遮挡，真实点击会落空");
+          }
+        }
         fire(hit, "pointerdown", cx, cy);
         var pts = [
           [rect.left + 6, rect.top + 6],

@@ -465,6 +465,8 @@
   .proofbox .prow.is-on .pbody { color: var(--brand-deep); font-weight: 600; }
   .numline { margin-top: 12px; padding: 4px 6px 0; }
   .numline svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage svg circle[fill="transparent"] { cursor: grab; touch-action: none; }
+  .stage svg circle[fill="transparent"]:active { cursor: grabbing; }
   .stability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   @media (max-width: 760px) {
     .angle-grid, .side-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1067,8 +1069,12 @@
   /* 拖动：在 svg 上按下 hit 区域后，把指针位置交给 onMove；onUp 可选 */
   G.drag = function (svg, hit, onMove, onUp, onStart) {
     var active = false;
+    /* 拖动手柄统一置顶，避免被后画的点、线、标签挡住 */
+    if (hit.parentNode) hit.parentNode.appendChild(hit);
+    hit.style.cursor = "grab";
     hit.addEventListener("pointerdown", function (ev) {
       active = true;
+      hit.style.cursor = "grabbing";
       ev.preventDefault();
       if (hit.setPointerCapture) hit.setPointerCapture(ev.pointerId);
       if (onStart) onStart(C6.pt(svg, ev));
@@ -1081,6 +1087,7 @@
     function stop() {
       if (!active) return;
       active = false;
+      hit.style.cursor = "grab";
       if (onUp) onUp();
     }
     svg.addEventListener("pointerup", stop);

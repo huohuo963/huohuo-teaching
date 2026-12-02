@@ -319,7 +319,7 @@ window.CURRICULUM = [
               { id: "15.3.2", title: "等边三角形", ready: true }
             ]
           },
-          { id: "15-sp", title: "综合与实践 最短路径问题", type: "project", ready: true },
+          { id: "15.sp", title: "综合与实践 最短路径问题", type: "project", ready: true },
           { id: "15-ex", title: "探究与发现 三角形中边与角之间的不等关系", type: "reading" },
           { id: "15-rv", title: "数学活动、小结、复习题15", type: "review" }
         ]
