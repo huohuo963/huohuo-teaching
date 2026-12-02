@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""静态检查（第 16、17、18、19 章）：JS 语法、重复 id、引用、外部依赖、必备结构、
+"""静态检查（第 16、17、18、19、20 章）：JS 语法、重复 id、引用、外部依赖、必备结构、
 拖动吸附标记、整数滑杆、正文不得出现 0.x 例子长度。"""
 
 import glob
@@ -130,8 +130,9 @@ paths = []
 for ch in ("16", "17", "18"):
     paths += sorted(glob.glob(os.path.join(ROOT, "models", "8a", ch, "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "8b", "19", "*.html")))
+paths += sorted(glob.glob(os.path.join(ROOT, "models", "8b", "20", "*.html")))
 if not paths:
-    print("FAIL 没有找到 models/8a/16、17、18 或 models/8b/19 下的页面")
+    print("FAIL 没有找到 models/8a/16、17、18 或 models/8b/19、20 下的页面")
     sys.exit(1)
 for p in paths:
     check_file(p)

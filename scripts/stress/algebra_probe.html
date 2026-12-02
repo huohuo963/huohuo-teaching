@@ -265,6 +265,72 @@
         var t = d.getElementById("sqReadout").textContent;
         return { ok: t.indexOf("9＋4√5") >= 0, got: t };
       }
+    },
+    {
+      name: "20.1.1 拖选择尺到 8-15-17", page: "models/8b/20/20.1.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 400, 100);
+        var t = d.getElementById("triReadout").textContent;
+        return { ok: t.indexOf("8-15-17") >= 0 && t.indexOf("64＋225＝289") >= 0, got: t };
+      }
+    },
+    {
+      name: "20-rd 赵爽弦图走到最后一步", page: "models/8b/20/20-rd.html",
+      run: function (d) {
+        var btn = d.querySelector('#zhaoChain [data-chain="next"]');
+        if (!btn) return { ok: false, got: "没有下一步" };
+        for (var i = 0; i < 4; i++) btn.click();
+        var t = d.getElementById("zhaoReadout").textContent;
+        return { ok: t.indexOf("a²＋b²＝c²") >= 0 && d.querySelectorAll("#zhaoChain .chain__row").length === 5, got: t };
+      }
+    },
+    {
+      name: "20.1.2 梯子顶端滑到高 5", page: "models/8b/20/20.1.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 200, 260);
+        var t = d.getElementById("ladderReadout").textContent;
+        return { ok: t.indexOf("底端离墙 12") >= 0 && t.indexOf("5²＋12²") >= 0, got: t };
+      }
+    },
+    {
+      name: "20.2.1 4-5-6 判不是直角，再判 5-12-13", page: "models/8b/20/20.2.1.html",
+      run: function (d) {
+        var p = d.querySelector('#invPresets button[data-a="4"]');
+        if (!p) return { ok: false, got: "没有 4-5-6" };
+        p.click();
+        var l = d.querySelector('#invLongest button[data-val="6"]');
+        if (!l) return { ok: false, got: "没有最长边 6" };
+        l.click();
+        click(d, "invGo");
+        var t1 = d.getElementById("invReadout").textContent;
+        var p2 = d.querySelector('#invPresets button[data-a="5"]');
+        p2.click();
+        var l2 = d.querySelector('#invLongest button[data-val="13"]');
+        l2.click();
+        click(d, "invGo");
+        var t2 = d.getElementById("invReadout").textContent;
+        return { ok: t1.indexOf("不是直角三角形") >= 0 && t1.indexOf("41") >= 0 && t2.indexOf("是直角三角形") >= 0 && t2.indexOf("169") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "20.2.2 网格等腰直角 + 根号横线", page: "models/8b/20/20.2.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (h[0]) drag(d, h[0], 360, 240);
+        var t1 = d.getElementById("gridReadout").textContent;
+        var p = d.querySelector('#gridPresets button[data-c="1,2"]');
+        if (!p) return { ok: false, got: "没有等腰直角预设" };
+        p.click();
+        var t2 = d.getElementById("gridReadout").textContent;
+        var rad = d.querySelector("#gridReadout .rad .body");
+        var ps = rad ? d.defaultView.getComputedStyle(rad, "::before") : null;
+        var radOk = rad && ps && (parseFloat(ps.height) || 0) > 0 && ps.backgroundColor !== "rgba(0, 0, 0, 0)";
+        return { ok: t1.indexOf("不是直角三角形") >= 0 && t2.indexOf("等腰直角三角形") >= 0 && t2.indexOf("5＋5＝10") >= 0 && radOk, got: t1 + " → " + t2 + (radOk ? "；根号横线正常" : "；根号横线异常") };
+      }
     }
   ];
 

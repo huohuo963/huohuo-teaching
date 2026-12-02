@@ -420,10 +420,22 @@ window.CURRICULUM = [
       {
         no: 20, title: "勾股定理",
         sections: [
-          { id: "20.1", title: "勾股定理" },
-          { id: "20.2", title: "勾股定理的逆定理" },
-          { id: "20-rd", title: "勾股定理多种证法", type: "reading" },
-          { id: "20-rv", title: "数学活动、小结、复习题20", type: "review" }
+          {
+            id: "20.1", title: "勾股定理及其应用",
+            children: [
+              { id: "20.1.1", title: "勾股定理的探究", ready: true },
+              { id: "20.1.2", title: "勾股定理的应用", ready: true }
+            ]
+          },
+          {
+            id: "20.2", title: "勾股定理的逆定理及其应用",
+            children: [
+              { id: "20.2.1", title: "勾股定理的逆定理", ready: true },
+              { id: "20.2.2", title: "逆定理的综合应用", ready: true }
+            ]
+          },
+          { id: "20-rd", title: "阅读与思考 勾股定理的证明", type: "reading", ready: true },
+          { id: "20-rv", title: "图说数学史、数学活动、小结、复习题20", type: "review" }
         ]
       },
       {

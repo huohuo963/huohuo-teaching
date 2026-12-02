@@ -692,7 +692,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <footer>
   <div class="foot-line">
-    <span>教材：2024 人教版八年级上册 · {{CHAPTER_LABEL}} {{ID}} {{TITLE}}</span>
+    <span>教材：2024 人教版{{BOOK_LABEL}} · {{CHAPTER_LABEL}} {{ID}} {{TITLE}}</span>
     <span>核对日期：2026-12-02（电子课本 p.{{PAGE}}）</span>
     <span>模型版本：1（按 2024 版正文与例题制作）</span>
     <span>无数据收集 · 断网可用</span>
@@ -731,6 +731,7 @@ def render(page):
     html = html.replace("{{CHAPTER_LABEL}}", page.get("chapter_label", "第 16 章 整式的乘法"))
     html = html.replace("{{CHAPTER_CRUMB}}", page.get("chapter_crumb", "八上 · 第 16 章 整式的乘法"))
     html = html.replace("{{CHAPTER_EYEBROW}}", page.get("chapter_eyebrow", "整式的乘法 · 2024 人教版 · 八上第 16 章"))
+    html = html.replace("{{BOOK_LABEL}}", page.get("book_label", "八年级上册"))
     return html
 
 
