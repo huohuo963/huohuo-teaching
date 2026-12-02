@@ -1,0 +1,175 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>geometry stress</title>
+<style>
+  html, body { margin: 0; }
+  #frame { display: block; width: 1100px; height: 900px; border: 0; }
+  #result { position: fixed; left: 0; top: 0; margin: 0; padding: 4px 6px; font: 12px/1.4 monospace; background: #fff; color: #111; z-index: 99; }
+</style>
+<iframe id="frame"></iframe>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var page = params.get("p") || "models/8a/14/14.1.html";
+  var frame = document.getElementById("frame");
+  var out = { page: page, failures: [], steps: 0, counts: {} };
+
+  function fail(msg) {
+    if (out.failures.length < 40) out.failures.push(msg);
+  }
+  function finite(v) { return typeof v === "number" && isFinite(v); }
+
+  function parseNums(str) {
+    var m = String(str).match(/-?\d+(\.\d+)?/g);
+    return m ? m.map(Number) : [];
+  }
+
+  function scan(tag) {
+    out.steps++;
+    var d = frame.contentDocument;
+    if (!d) { fail(tag + " 无法读取 iframe 文档"); return; }
+    var svgs = d.querySelectorAll("svg");    for (var si = 0; si < svgs.length; si++) {
+      var svg = svgs[si];
+      var vb = (svg.getAttribute("viewBox") || "0 0 680 420").split(/\s+/).map(Number);
+      var W = vb[2] || 680, H = vb[3] || 420;
+      var all = svg.querySelectorAll("*");
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        var attrs = el.attributes;
+        for (var a = 0; a < attrs.length; a++) {
+          if (/NaN|Infinity|undefined/.test(attrs[a].value)) {
+            fail(tag + " " + el.tagName + " @" + attrs[a].name + "=" + attrs[a].value);
+          }
+        }
+        var keys = ["x", "y", "x1", "y1", "x2", "y2", "cx", "cy"];
+        for (var k = 0; k < keys.length; k++) {
+          if (!el.hasAttribute(keys[k])) continue;
+          var v = parseFloat(el.getAttribute(keys[k]));
+          if (!finite(v)) { fail(tag + " " + el.tagName + " " + keys[k] + " 非有限数"); continue; }
+          var x = keys[k].charAt(0) === "x" || keys[k] === "cx";
+          if (x && (v < -90 || v > W + 90)) fail(tag + " " + el.tagName + " " + keys[k] + "=" + v + " 出界");
+          if (!x && (v < -90 || v > H + 90)) fail(tag + " " + el.tagName + " " + keys[k] + "=" + v + " 出界");
+        }
+        if (el.hasAttribute("points")) {
+          var nums = parseNums(el.getAttribute("points"));
+          for (var n = 0; n < nums.length; n += 2) {
+            if (!finite(nums[n]) || !finite(nums[n + 1])) { fail(tag + " polygon 点非有限数"); break; }
+            if (nums[n] < -90 || nums[n] > W + 90 || nums[n + 1] < -90 || nums[n + 1] > H + 90) {
+              fail(tag + " polygon 点 (" + nums[n] + "," + nums[n + 1] + ") 出界"); break;
+            }
+          }
+        }
+      }
+      out.counts["svg" + si] = all.length;
+    }
+    var outs = d.querySelectorAll(".readout, [id*='eadout']");
+    for (var r = 0; r < outs.length; r++) {
+      var text = outs[r].textContent || "";
+      if (/NaN|Infinity|undefined/.test(text)) {
+        fail(tag + " 读数含非法值：" + text.replace(/\s+/g, " ").slice(0, 80));
+      }
+    }
+  }
+
+  function fire(el, type, x, y) {
+    var ev;
+    try {
+      ev = new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", buttons: type === "pointerup" ? 0 : 1 });
+    } catch (e) {
+      ev = document.createEvent("Event");
+      ev.initEvent(type, true, true);
+    }
+    try { el.dispatchEvent(ev); } catch (e2) {}
+  }
+
+  function dragAll(tag) {
+    var d = frame.contentDocument;
+    var svgs = d.querySelectorAll("svg");
+    for (var s = 0; s < svgs.length; s++) {
+      var svg = svgs[s];
+      var rect = svg.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) continue;
+      var hits = svg.querySelectorAll("circle");
+      for (var h = 0; h < hits.length; h++) {
+        var hit = hits[h];
+        if ((hit.getAttribute("fill") || "") !== "transparent") continue;
+        var hr = hit.getBoundingClientRect();
+        var cx = hr.left + hr.width / 2, cy = hr.top + hr.height / 2;
+        fire(hit, "pointerdown", cx, cy);
+        var pts = [
+          [rect.left + 6, rect.top + 6],
+          [rect.right - 6, rect.top + 6],
+          [rect.left + 6, rect.bottom - 6],
+          [rect.right - 6, rect.bottom - 6],
+          [rect.left + rect.width / 2, rect.top + 6],
+          [rect.left + rect.width / 2, rect.bottom - 6]
+        ];
+        for (var p = 0; p < pts.length; p++) {
+          fire(svg, "pointermove", pts[p][0], pts[p][1]);
+          scan(tag + " drag" + s + "." + h + "#" + p);
+        }
+        // 快速连续抖动
+        for (var q = 0; q < 12; q++) {
+          fire(svg, "pointermove", rect.left + 6 + (rect.width - 12) * ((q * 37) % 100) / 100,
+            rect.top + 6 + (rect.height - 12) * ((q * 61) % 100) / 100);
+        }
+        scan(tag + " drag" + s + "." + h + "-rapid");
+        fire(svg, "pointerup", cx, cy);
+      }
+    }
+  }
+
+  function run() {
+    var d = frame.contentDocument, w = frame.contentWindow;
+    if (!d) { out.failures.push("iframe 文档为空"); done(); return; }
+    scan("initial");
+    out.initial = {};
+    var svgs0 = d.querySelectorAll("svg");
+    for (var si = 0; si < svgs0.length; si++) out.initial["svg" + si] = svgs0[si].querySelectorAll("*").length;
+
+    var ranges = d.querySelectorAll("input[type='range']");
+    for (var i = 0; i < ranges.length; i++) {
+      var r = ranges[i];
+      var min = parseFloat(r.min || "0"), max = parseFloat(r.max || "100"), step = parseFloat(r.step || "1");
+      var vals = [min, min + step, (min + max) / 2, max - step, max];
+      for (var v = 0; v < vals.length; v++) {
+        r.value = vals[v];
+        r.dispatchEvent(new w.Event("input", { bubbles: true }));
+        scan("range" + i + "=" + vals[v]);
+      }
+    }
+
+    var sels = ["[data-step]", "[data-theta]", "[data-sss]", "[data-asa]", "[data-move]", "[data-preset]", "[data-hl]"];
+    for (var s = 0; s < sels.length; s++) {
+      var btns = d.querySelectorAll(sels[s]);
+      for (var b = 0; b < btns.length; b++) {
+        try { btns[b].click(); } catch (e) {}
+        scan("click " + sels[s] + "#" + b);
+      }
+    }
+
+    var resets = d.querySelectorAll("[id*='eset'], [id*='重置']");
+    for (var t = 0; t < resets.length; t++) {
+      try { resets[t].click(); } catch (e) {}
+      scan("reset " + (resets[t].id || t));
+    }
+
+    dragAll("drag");
+    dragAll("drag-again");
+    scan("final");
+    done();
+  }
+
+  function done() {
+    out.counts.final = {};
+    var svgs = frame.contentDocument ? frame.contentDocument.querySelectorAll("svg") : [];
+    for (var i = 0; i < svgs.length; i++) out.counts.final["svg" + i] = svgs[i].querySelectorAll("*").length;
+    document.getElementById("result").textContent = JSON.stringify(out);
+  }
+
+  frame.addEventListener("load", function () { setTimeout(run, 60); });
+  frame.src = "/" + page.replace(/^\/+/, "") + (page.indexOf("?") >= 0 ? "&" : "?") + "stress=1";
+})();
+</script>

@@ -237,12 +237,12 @@ SCRIPT = GEO_JS + r"""
     var u1 = 34, B1 = [120, 340];
     var a = 6, b = 5, c = 4;
     var tri = C6.svg("polygon", { fill: "rgba(163,84,31,.08)", stroke: "#a3541f", "stroke-width": 2.2 }, svg1);
-    var sAB = G.line(svg1, B1, [0, 0], { stroke: "#a3541f", "stroke-width": 3 });
+    var sAB1 = G.line(svg1, B1, [0, 0], { stroke: "#a3541f", "stroke-width": 3 });
     var sBC = G.line(svg1, B1, [0, 0], { stroke: "#4f6b3a", "stroke-width": 3 });
     var sCA = G.line(svg1, [0, 0], [0, 0], { stroke: "#2f6f8f", "stroke-width": 3 });
-    var labA = G.txt(svg1, [0, 0], "A", { "font-size": 15, "font-weight": 600 });
-    var labB = G.txt(svg1, [0, 0], "B", { "font-size": 15, "font-weight": 600 });
-    var labC = G.txt(svg1, [0, 0], "C", { "font-size": 15, "font-weight": 600 });
+    var labA1 = G.txt(svg1, [0, 0], "A", { "font-size": 15, "font-weight": 600 });
+    var labB1 = G.txt(svg1, [0, 0], "B", { "font-size": 15, "font-weight": 600 });
+    var labC1 = G.txt(svg1, [0, 0], "C", { "font-size": 15, "font-weight": 600 });
     var warn = G.txt(svg1, [340, 60], "", { "font-size": 15, "font-weight": 600, fill: "#a33b24" });
     var sideAB = G.txt(svg1, [0, 0], "", { "font-size": 12.5, fill: "#a3541f" });
     var sideBC = G.txt(svg1, [0, 0], "", { "font-size": 12.5, fill: "#4f6b3a" });
@@ -255,10 +255,10 @@ SCRIPT = GEO_JS + r"""
       var ok = A && A[1] > 40 && C[0] < 650;
       if (!ok) {
         tri.setAttribute("points", "");
-        sAB.setAttribute("x1", 0); sAB.setAttribute("y1", 0); sAB.setAttribute("x2", 0); sAB.setAttribute("y2", 0);
+        sAB1.setAttribute("x1", 0); sAB1.setAttribute("y1", 0); sAB1.setAttribute("x2", 0); sAB1.setAttribute("y2", 0);
         sBC.setAttribute("x1", B1[0]); sBC.setAttribute("y1", B1[1]); sBC.setAttribute("x2", C[0]); sBC.setAttribute("y2", C[1]);
         sCA.setAttribute("x1", 0); sCA.setAttribute("y1", 0); sCA.setAttribute("x2", 0); sCA.setAttribute("y2", 0);
-        setT(labA, [340, 200], "A 不存在"); setT(labB, [B1[0] - 16, B1[1] + 22], "B"); setT(labC, [C[0] + 16, C[1] + 22], "C");
+        setT(labA1, [340, 200], "A 不存在"); setT(labB1, [B1[0] - 16, B1[1] + 22], "B"); setT(labC1, [C[0] + 16, C[1] + 22], "C");
         warn.textContent = "两弧没有交点：围不成三角形";
         sideAB.textContent = ""; sideCA.textContent = "";
         setT(sideBC, [G.mid(B1, C)[0], B1[1] + 22], "BC=" + fmt(a));
@@ -267,8 +267,8 @@ SCRIPT = GEO_JS + r"""
         return;
       }
       tri.setAttribute("points", A.join(",") + " " + B1.join(",") + " " + C.join(","));
-      setLine(sAB, A, B1); setLine(sBC, B1, C); setLine(sCA, C, A);
-      setT(labA, [A[0], A[1] - 14], "A"); setT(labB, [B1[0] - 16, B1[1] + 22], "B"); setT(labC, [C[0] + 16, C[1] + 22], "C");
+      setLine(sAB1, A, B1); setLine(sBC, B1, C); setLine(sCA, C, A);
+      setT(labA1, [A[0], A[1] - 14], "A"); setT(labB1, [B1[0] - 16, B1[1] + 22], "B"); setT(labC1, [C[0] + 16, C[1] + 22], "C");
       warn.textContent = "";
       setT(sideAB, sideLab(A, B1, C), "c=" + fmt(c));
       setT(sideBC, sideLab(B1, C, A), "a=" + fmt(a));

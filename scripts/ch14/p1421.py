@@ -244,8 +244,8 @@ SCRIPT = GEO_JS + r"""
     var A2 = [470, 350], B2 = [630, 350];
     var b = 150, cSide = 160, theta2 = 70;
     var theta = 60;
-    var tri1 = C6.svg("polygon", { fill: "rgba(163,84,31,.08)", stroke: "#a3541f", "stroke-width": 2.2 }, svg1);
-    var tri2 = C6.svg("polygon", { fill: "rgba(47,111,143,.08)", stroke: "#2f6f8f", "stroke-width": 2.2 }, svg1);
+    var tri1a = C6.svg("polygon", { fill: "rgba(163,84,31,.08)", stroke: "#a3541f", "stroke-width": 2.2 }, svg1);
+    var tri2a = C6.svg("polygon", { fill: "rgba(47,111,143,.08)", stroke: "#2f6f8f", "stroke-width": 2.2 }, svg1);
     var side1a = G.line(svg1, A1, B1, { stroke: "#a3541f", "stroke-width": 3 });
     var side1b = G.line(svg1, A1, [0, 0], { stroke: "#4f6b3a", "stroke-width": 3 });
     var side1c = G.line(svg1, B1, [0, 0], { stroke: "#2f6f8f", "stroke-width": 3 });
@@ -269,8 +269,8 @@ SCRIPT = GEO_JS + r"""
 
     function draw() {
       var C1 = Cof(A1, 180 - theta), C2 = Cof(A2, theta2);
-      tri1.setAttribute("points", A1.join(",") + " " + B1.join(",") + " " + C1.join(","));
-      tri2.setAttribute("points", A2.join(",") + " " + B2.join(",") + " " + C2.join(","));
+      tri1a.setAttribute("points", A1.join(",") + " " + B1.join(",") + " " + C1.join(","));
+      tri2a.setAttribute("points", A2.join(",") + " " + B2.join(",") + " " + C2.join(","));
       setLine(side1a, A1, B1); setLine(side1b, A1, C1); setLine(side1c, B1, C1);
       setLine(side2a, A2, B2); setLine(side2b, A2, C2); setLine(side2c, B2, C2);
       arc1.setAttribute("d", G.arc(A1, B1, C1, 34));
@@ -323,7 +323,7 @@ SCRIPT = GEO_JS + r"""
     var ld = G.txt(svg2, [0, 0], "", { "font-size": 12.5, fill: "#a33b24" });
     setT(lb, G.arcLabel(A, B, C, 46), "∠BAC");
     setT(ld, G.arcLabel(C, D, A, 46), "∠DCA");
-    var arcB = C6.svg("path", { d: G.arc(A, B, C, 46), fill: "none", stroke: "transparent", "stroke-width": 2 }, svg2);
+    var arcB2 = C6.svg("path", { d: G.arc(A, B, C, 46), fill: "none", stroke: "transparent", "stroke-width": 2 }, svg2);
     var arcD = C6.svg("path", { d: G.arc(C, D, A, 46), fill: "none", stroke: "transparent", "stroke-width": 2 }, svg2);
     G.txt(svg2, [A[0] - 18, A[1] + 4], "A", { "font-size": 15, "font-weight": 600 });
     G.txt(svg2, [B[0] + 14, B[1] + 4], "B", { "font-size": 15, "font-weight": 600 });
@@ -345,7 +345,7 @@ SCRIPT = GEO_JS + r"""
         var k = +prs[j].getAttribute("data-prow");
         prs[j].classList.toggle("is-dim", step >= 3 ? false : k > step + 1);
       }
-      arcB.setAttribute("stroke", step >= 2 ? "#a33b24" : "transparent");
+      arcB2.setAttribute("stroke", step >= 2 ? "#a33b24" : "transparent");
       arcD.setAttribute("stroke", step >= 2 ? "#a33b24" : "transparent");
       lb.setAttribute("fill", step >= 2 ? "#a33b24" : "transparent");
       ld.setAttribute("fill", step >= 2 ? "#a33b24" : "transparent");

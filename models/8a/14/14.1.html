@@ -1206,13 +1206,13 @@
     }
 
     G.drag(svg1, hitA, function (p) {
-      src.A = [C6.clamp(p[0], 45, 240), C6.clamp(p[1], 65, 350)]; draw();
+      src.A = [C6.clamp(p.x, 45, 240), C6.clamp(p.y, 65, 350)]; draw();
     });
     G.drag(svg1, hitB, function (p) {
-      src.B = [C6.clamp(p[0], 45, 240), C6.clamp(p[1], 65, 350)]; draw();
+      src.B = [C6.clamp(p.x, 45, 240), C6.clamp(p.y, 65, 350)]; draw();
     });
     G.drag(svg1, hitC, function (p) {
-      src.C = [C6.clamp(p[0], 45, 240), C6.clamp(p[1], 65, 350)]; draw();
+      src.C = [C6.clamp(p.x, 45, 240), C6.clamp(p.y, 65, 350)]; draw();
     });
 
     var chips1 = $("moveMode").querySelectorAll("button");

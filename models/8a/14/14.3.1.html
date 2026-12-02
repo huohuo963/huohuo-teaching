@@ -1152,7 +1152,7 @@
         "，两者相等。<b>证明：</b>∠OMP＝∠ONP＝90°，∠MOP＝∠NOP，OP＝OP，所以 △OPM≌△OPN（AAS），从而 PM＝PN。";
     }
     G.drag(svg1, hit, function (p) {
-      var dx = p[0] - O[0], dy = p[1] - O[1];
+      var dx = p.x - O[0], dy = p.y - O[1];
       tP = C6.clamp(dx * dir[0] + dy * dir[1], 60, 300);
       draw();
     });

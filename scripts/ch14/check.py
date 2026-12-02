@@ -38,6 +38,13 @@ for path in sorted(glob.glob(os.path.join(ROOT, "models", "8a", "14", "*.html"))
     if dup:
         problems.append("重复 id：" + ", ".join(dup))
 
+    # 同一 IIFE 里两块屏重复用 var 声明绘图元素，后一块会覆盖前一块的引用，
+    # 前一块的图元从此不再更新（14.2.3 的 AB 残留就是这样产生的）。
+    decls = re.findall(r"(?m)^    var (\w+) = (?:C6\.svg|G\.(?:line|circle|txt))\(", js)
+    dup_el = sorted({n for n in decls if decls.count(n) > 1})
+    if dup_el:
+        problems.append("重复声明绘图元素（var 覆盖）：" + ", ".join(dup_el))
+
     refs = set(re.findall(r'getElementById\("([^"]+)"\)', js))
     refs |= set(re.findall(r'\$\("([^"]+)"\)', js))
     missing = sorted(r for r in refs if r not in ids)

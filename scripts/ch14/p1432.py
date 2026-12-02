@@ -266,7 +266,7 @@ SCRIPT = GEO_JS + r"""
         (onBis ? "。<b>PM＝PN，P 在平分线上。</b>" : "。<b>PM≠PN，P 不在平分线上。</b>");
     }
     G.drag(svg1, hit, function (p) {
-      var dx = p[0] - O[0], dy = p[1] - O[1];
+      var dx = p.x - O[0], dy = p.y - O[1];
       var r = Math.sqrt(dx * dx + dy * dy);
       var th = Math.atan2(-dy, dx) * 180 / Math.PI;
       rP = C6.clamp(r, 80, 300);
