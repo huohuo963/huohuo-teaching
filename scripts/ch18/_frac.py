@@ -16,6 +16,7 @@ FRAC_CSS = r"""
   .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .chipf { padding: 3px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-family: var(--serif); font-size: 17px; }
   .chipf.is-gone { opacity: .3; text-decoration: line-through; }
+  .chipdot { align-self: center; font-family: var(--serif); font-size: 18px; color: var(--brand); }
   .fracln { height: 2px; background: var(--brand-deep); margin: 8px auto; width: min(340px, 82%); }
   .exprbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
   .exprbox b { color: var(--brand-deep); }

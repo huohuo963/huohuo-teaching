@@ -194,22 +194,25 @@ SCRIPT = GEO_JS + ALG_JS + FRAC_JS + r"""
   });
   function renderRed() {
     var hn = "", hd = "", k;
+    var dot = '<span class="chipdot">·</span>';
     for (k = 0; k < numFactors.length; k++) {
+      if (k) hn += dot;
       hn += '<span class="chipf' + (numGone[k] ? " is-gone" : "") + '">' + numFactors[k] + "</span>";
     }
     for (k = 0; k < denFactors.length; k++) {
+      if (k) hd += dot;
       hd += '<span class="chipf' + (denGone[k] ? " is-gone" : "") + '">' + denFactors[k] + "</span>";
     }
     redNum.innerHTML = hn;
     redDen.innerHTML = hd;
     if (redDone) {
       $("redReadout").className = "readout";
-      $("redReadout").innerHTML = "<b>6x²/9x ＝ 2x/3</b><small>公因式 3x 已约去，结果是 2x/3（x≠0）</small>";
+      $("redReadout").innerHTML = "<b>6x²/9x ＝ (2·x)/3</b><small>公因式 3x 已约去，结果是 2x/3（x≠0）</small>";
       $("redBtn").disabled = true;
       redChain.go(2);
     } else {
       $("redReadout").className = "readout";
-      $("redReadout").innerHTML = "<b>6x²/9x</b><small>分子 2·3·x·x，分母 3·3·x；先找公因式</small>";
+      $("redReadout").innerHTML = "<b>6x²/9x ＝ (2·3·x·x)/(3·3·x)</b><small>分子 2·3·x·x，分母 3·3·x；先找公因式</small>";
       $("redBtn").disabled = false;
       redChain.go(0);
     }
