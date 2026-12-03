@@ -1441,23 +1441,23 @@
   var s1SqB = P.poly(s1Fig, [[0,0],[0,0],[0,0],[0,0]], { fill: "rgba(47,111,143,.14)", stroke: "#2f6f8f", "stroke-width": 1.5 });
   var s1SqC = P.poly(s1Fig, [[0,0],[0,0],[0,0],[0,0]], { fill: "rgba(79,107,58,.15)", stroke: "#4f6b3a", "stroke-width": 1.5 });
   var s1Tri = P.poly(s1Fig, [[0,0],[0,0],[0,0]], { fill: "#fffdf8", stroke: "#83401a", "stroke-width": 2.2 });
-  var s1LabA = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#a3541f" });
-  var s1LabB = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#2f6f8f" });
-  var s1LabC = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#4f6b3a" });
-  var s1AreaA = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#83401a" });
-  var s1AreaB = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#2f6f8f" });
-  var s1AreaC = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#4f6b3a" });
+  var s1LabA = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#a3541f", "text-anchor": "middle" });
+  var s1LabB = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#2f6f8f", "text-anchor": "middle" });
+  var s1LabC = G.txt(s1Fig, [0, 0], "", { "font-size": 20, "font-weight": 600, fill: "#4f6b3a", "text-anchor": "middle" });
+  var s1AreaA = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#83401a", "text-anchor": "middle" });
+  var s1AreaB = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#2f6f8f", "text-anchor": "middle" });
+  var s1AreaC = G.txt(s1Fig, [0, 0], "", { "font-size": 17, "font-weight": 600, fill: "#4f6b3a", "text-anchor": "middle" });
   var s1Right = C6.svg("path", { d: "", fill: "none", stroke: "#83401a", "stroke-width": 1.8 }, s1Fig);
-  var s1Name = G.txt(triSvg, [W / 2, 30], "", { "font-size": 18, "font-weight": 600, fill: "#83401a" });
+  var s1Name = G.txt(triSvg, [W / 2, 36], "", { "font-size": 24, "font-weight": 600, fill: "#83401a" });
 
   var ruler = $("triRuler");
-  C6.svg("text", { x: 250, y: 34, "text-anchor": "middle", "font-size": 15, fill: "#835f33" }, ruler).textContent = "拖动选择直角三角形";
+  C6.svg("text", { x: 250, y: 34, "text-anchor": "middle", "font-size": 18, fill: "#835f33" }, ruler).textContent = "拖动选择直角三角形";
   C6.svg("line", { x1: 100, y1: 100, x2: 400, y2: 100, stroke: "#d8c9ac", "stroke-width": 3 }, ruler);
   var ri, rn;
   for (ri = 0; ri < 4; ri++) {
     rn = 100 + ri * 100;
     C6.svg("line", { x1: rn, y1: 90, x2: rn, y2: 110, stroke: "#a3541f", "stroke-width": 2 }, ruler);
-    C6.svg("text", { x: rn, y: 134, "text-anchor": "middle", "font-size": 15, fill: "#5f5443" }, ruler).textContent = P.triples[ri].label;
+    C6.svg("text", { x: rn, y: 136, "text-anchor": "middle", "font-size": 20, fill: "#5f5443" }, ruler).textContent = P.triples[ri].label;
   }
   var s1Hit = G.circle(ruler, [100, 100], 22, { fill: "transparent", "data-snap": "100" });
   var s1Ring = G.circle(ruler, [100, 100], 12, { fill: "#fffdf8", stroke: "#a3541f", "stroke-width": 2.5 });
@@ -1482,11 +1482,22 @@
     var vBC = G.unit(G.sub(C, B)), nBC = [-vBC[1], vBC[0]];
     if (G.dot(nBC, G.sub(A, B)) > 0) nBC = [-nBC[0], -nBC[1]];
 
-    s1LabA.textContent = String(a); s1LabA.setAttribute("x", midAB[0]); s1LabA.setAttribute("y", midAB[1] + 22);
-    s1LabB.textContent = String(b); s1LabB.setAttribute("x", midAC[0] - 20); s1LabB.setAttribute("y", midAC[1] + 6);
+    /* 字号随缩放反比调整：无论三角形大小，屏幕上的字一样大；
+       边长标签放进三角形内部，面积标签留在正方形中心，彻底分开。 */
+    var fl = (24 / s).toFixed(2), fa = (22 / s).toFixed(2);
+    s1LabA.setAttribute("font-size", fl);
+    s1LabB.setAttribute("font-size", fl);
+    s1LabC.setAttribute("font-size", fl);
+    s1AreaA.setAttribute("font-size", fa);
+    s1AreaB.setAttribute("font-size", fa);
+    s1AreaC.setAttribute("font-size", fa);
+
+    s1LabA.textContent = String(a); s1LabA.setAttribute("x", midAB[0] + a * U * 0.06); s1LabA.setAttribute("y", midAB[1] - 13);
+    s1LabB.textContent = String(b); s1LabB.setAttribute("x", midAC[0] + 17); s1LabB.setAttribute("y", midAC[1] + 8);
     s1LabC.textContent = String(c);
-    s1LabC.setAttribute("x", midBC[0] + nBC[0] * 24);
-    s1LabC.setAttribute("y", midBC[1] + nBC[1] * 24 + 6);
+    var cOff = 8 + parseFloat(fl) * 0.6;
+    s1LabC.setAttribute("x", midBC[0] + nBC[0] * cOff);
+    s1LabC.setAttribute("y", midBC[1] + nBC[1] * cOff + 6);
 
     s1AreaA.textContent = String(a * a);
     s1AreaA.setAttribute("x", (A[0] + B[0]) / 2);
