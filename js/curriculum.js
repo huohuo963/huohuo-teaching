@@ -473,15 +473,13 @@ window.CURRICULUM = [
           {
             id: "22.1", title: "函数的概念",
             children: [
-              { id: "22.1.1", title: "变量与常量" },
-              { id: "22.1.2", title: "函数定义、自变量取值范围、函数值" }
+              { id: "22.1.1", title: "变量、常量与函数的概念", ready: true }
             ]
           },
           {
-            id: "22.2", title: "函数的图象",
+            id: "22.2", title: "函数的表示",
             children: [
-              { id: "22.2.1", title: "函数图像画法" },
-              { id: "22.2.2", title: "函数三种表示方法：解析式、列表、图像" }
+              { id: "22.2.1", title: "三种表示与描点法", ready: true }
             ]
           },
           { id: "22-rd", title: "函数概念的发展", type: "reading" },

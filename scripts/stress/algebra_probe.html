@@ -416,6 +416,40 @@
       }
     },
     {
+      name: "22.1.1 竖线 x＝2 两个交点 + 根号定义域",
+      page: "models/8b/22/22.1.1.html",
+      run: function (d) {
+        var b = d.querySelector('#relModes button[data-rel="not"]');
+        if (!b) return { ok: false, got: "没有关系②按钮" };
+        b.click();
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 210, 250);
+        var t = d.getElementById("relReadout").textContent;
+        var r = d.querySelector('#domainModes button[data-domain="ray"]');
+        if (!r) return { ok: false, got: "没有根号按钮" };
+        r.click();
+        var u = d.getElementById("domainReadout").textContent;
+        return { ok: t.indexOf("2 个交点") >= 0 && t.indexOf("(2,5)") >= 0 && u.indexOf("x≥1") >= 0, got: t + " → " + u };
+      }
+    },
+    {
+      name: "22.2.1 描点三步 + 读图休息段",
+      page: "models/8b/22/22.2.1.html",
+      run: function (d) {
+        var next = d.querySelector('#plotChain [data-chain="next"]');
+        if (!next) return { ok: false, got: "没有下一步" };
+        next.click();
+        next.click();
+        var c = d.getElementById("plotChain").querySelector(".chain__count").textContent;
+        var line = d.getElementById("plotLine");
+        var op = line ? (line.style.opacity || "1") : "0";
+        setRange(d, "readRange", 3);
+        var t = d.getElementById("readReadout").textContent;
+        return { ok: c.indexOf("第 3 / 3 步") >= 0 && op === "1" && t.indexOf("休息") >= 0, got: c + "；线透明度 " + op + "；" + t };
+      }
+    },
+    {
       name: "21.3.3 交集高亮 + 6√2 根号横线",
       page: "models/8b/21/21.3.3.html",
       run: function (d) {
