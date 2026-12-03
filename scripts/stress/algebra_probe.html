@@ -530,6 +530,66 @@
         var radOk = rad && ps && (parseFloat(ps.height) || 0) > 0 && ps.backgroundColor !== "rgba(0, 0, 0, 0)";
         return { ok: v.indexOf("正方形") >= 0 && v.indexOf("交集") >= 0 && t.indexOf("6√2") >= 0 && radOk, got: v + " → " + t + (radOk ? "；根号横线正常" : "；根号横线异常") };
       }
+    },
+    {
+      name: "24.1.1 平均数六步 30÷5＝6 + 加权 480÷5＝96",
+      page: "models/8b/24/24.1.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 6; i++) click(d, "meanNext");
+        var t1 = d.getElementById("meanReadout").textContent;
+        setRange(d, "wA", 90);
+        setRange(d, "wB", 100);
+        var t2 = d.getElementById("wReadout").textContent;
+        return { ok: t1.indexOf("30÷5＝6") >= 0 && t2.indexOf("480÷5＝96") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "24.1.2 奇数中位数 7 + 偶数中位数 5 + 工资三量",
+      page: "models/8b/24/24.1.2.html",
+      run: function (d) {
+        click(d, "medSort");
+        var t1 = d.getElementById("medReadout").textContent;
+        var even = d.querySelector('#medPick button[data-set="even"]');
+        if (!even) return { ok: false, got: "没有偶数组按钮" };
+        even.click();
+        click(d, "medSort");
+        var t2 = d.getElementById("medReadout").textContent;
+        d.querySelector('#statPick button[data-stat="median"]').click();
+        var t3 = d.getElementById("statReadout").textContent;
+        d.querySelector('#statPick button[data-stat="mode"]').click();
+        var t4 = d.getElementById("statReadout").textContent;
+        return { ok: t1.indexOf("中位数是 7") >= 0 && t2.indexOf("(4＋6)÷2＝5") >= 0 && t3.indexOf("中位数是 3") >= 0 && t4.indexOf("众数是 3") >= 0, got: t1 + " → " + t2 + " → " + t3 + " → " + t4 };
+      }
+    },
+    {
+      name: "24.2 滑杆 k＝3 方差 9 + A 组方差 2",
+      page: "models/8b/24/24.2.html",
+      run: function (d) {
+        setRange(d, "spreadRange", 3);
+        var t1 = d.getElementById("spreadReadout").textContent;
+        var a = d.querySelector('#varPick button[data-set="A"]');
+        if (!a) return { ok: false, got: "没有 A 组按钮" };
+        a.click();
+        var i;
+        for (i = 0; i < 5; i++) click(d, "varNext");
+        var t2 = d.getElementById("varReadout").textContent;
+        return { ok: t1.indexOf("方差 36÷4＝9") >= 0 && t2.indexOf("A 组方差＝2") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "24.3 五数概括 1、4、8、12、15 + 9 个数 Q3＝14",
+      page: "models/8b/24/24.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 5; i++) click(d, "qNext");
+        var t1 = d.getElementById("qReadout").textContent;
+        var nine = d.querySelector('#qPick button[data-n="9"]');
+        if (!nine) return { ok: false, got: "没有 9 个数按钮" };
+        nine.click();
+        var t2 = d.getElementById("qReadout2").textContent;
+        return { ok: t1.indexOf("五数概括：1、4、8、12、15") >= 0 && t2.indexOf("9 个数") >= 0 && t2.indexOf("1、4、9、14、17") >= 0, got: t1 + " → " + t2 };
+      }
     }
   ];
 

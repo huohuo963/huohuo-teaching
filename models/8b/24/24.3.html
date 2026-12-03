@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据的四分位数 · 第 24 章 数据的分析</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn.btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:active { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { background: var(--paper); border-color: var(--line); color: var(--ink2); cursor: default; }
+  .btn.btn--primary:disabled { background: #cbb994; border-color: #cbb994; color: #3f3526; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+
+  /* —— 第 10 章：方程面板、式子卡、分割条、解点 —— */
+  .eqbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .eqrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .eqrow + .eqrow { margin-top: 6px; }
+  .eqrow .eqno { flex: 0 0 26px; font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqrow .term { padding: 0 2px; border-radius: 4px; }
+  .eqrow .term.is-hot { background: #f3dfc0; color: var(--brand-deep); }
+  .eqrow .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqrow .term.is-target { outline: 2px dashed var(--ochre); outline-offset: 2px; cursor: pointer; }
+  .eqrow .eqtail { color: var(--brand-deep); font-weight: 600; }
+  .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 18px; cursor: pointer; min-height: 42px; }
+  .chip:hover { border-color: var(--ochre); }
+  .chip.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); box-shadow: 0 0 0 2px rgba(163,84,31,.12); }
+  .chip.is-used { opacity: .45; cursor: default; }
+  .steps10 { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+  .steps10 span { display: block; padding-left: 10px; border-left: 2px solid var(--line-soft); color: var(--ink2); }
+  .steps10 b { color: var(--brand-deep); }
+  .steps10 .is-key { border-left-color: var(--brand); color: var(--ink); }
+  .relgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .relcard { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; text-align: left; font-size: 14px; min-height: 44px; }
+  .relcard:hover { border-color: var(--ochre); }
+  .relcard .rc-no { flex: 0 0 22px; font-family: var(--serif); color: var(--brand); }
+  .relcard.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .relcard.is-off { opacity: .5; }
+  .relcard em { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; color: var(--ink2); }
+  .ratio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ratio-row .cell { flex: 1 1 110px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ratio-row .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ratio-row .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .ratio-row .cell.is-hit { border-color: var(--brand); background: #fbf5e8; }
+  .solve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .solve-slot { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; color: var(--ink3); min-height: 64px; }
+  .solve-slot.is-filled { border-style: solid; border-color: var(--brand); background: #fbf5e8; color: var(--ink); }
+  .tag-eq { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f3dfc0; color: var(--brand-deep); font-family: var(--serif); font-size: 15px; }
+  .readout span { display: block; }
+  .eqcols { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 10px; font-family: var(--serif); font-size: 20px; line-height: 2; }
+  .eqcols .eqno { font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqcols .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqcols .term.is-hit { background: #f3dfc0; color: var(--brand-deep); border-radius: 4px; }
+  .casegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .case { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .case svg { display: block; width: 100%; height: auto; max-height: 92px; }
+  .case b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 15px; }
+  .case small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  @media (max-width: 760px) {
+    .eqrow { font-size: 18px; }
+    .eqcols { font-size: 17px; }
+    .solve-grid { grid-template-columns: 1fr; }
+    .chip { font-size: 16px; }
+    .casegrid { grid-template-columns: 1fr; }
+  }
+
+  /* —— 第 11 章：数轴、区间带、试验记录、关系卡 —— */
+  .numstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .numstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-line { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-line span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-line i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--brand); }
+  .legend-line i.dash { border-top-style: dashed; border-top-color: var(--ochre); }
+  .signbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-family: var(--serif); font-size: 28px; flex-wrap: wrap; }
+  .signbox .num { min-width: 74px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .signbox .rel { display: inline-block; min-width: 34px; text-align: center; font-size: 32px; color: var(--brand-deep); transition: transform .18s ease; }
+  .signbox .rel.is-flip { transform: rotate(180deg); }
+  .log { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .log th, .log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .log th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .log td.on { background: #fbf5e8; font-weight: 600; color: var(--brand-deep); }
+  .log td.no { color: var(--ink3); }
+  .opt2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .opt2 button { flex: 1 1 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .opt2 button:hover { border-color: var(--ochre); }
+  .opt2 button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); }
+  .opt2 button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .opt2 button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .stepbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stepbtns .btn.is-done { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .bandkey { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink3); }
+  .bandkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .bandkey i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .signbox { font-size: 23px; gap: 8px; }
+    .signbox .num { min-width: 62px; }
+    .signbox .rel { font-size: 27px; }
+    .log { font-size: 12px; }
+    .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
+  }
+
+  /* —— 第 12 章：统计画布、频数表、扇形、抽样网格 —— */
+  .statstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .statstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridplot { display: grid; gap: 6px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .gridplot .dotrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gridplot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #d8c9ac; }
+  .gridplot i.is-in { background: var(--brand); box-shadow: 0 0 0 2px rgba(163,84,31,.18); }
+  .gridplot i.is-hit { background: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .dtable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .dtable th, .dtable td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .dtable th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.name { text-align: left; }
+  .dtable tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.num { font-family: var(--serif); font-size: 15px; }
+  .termstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .termstrip .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .termstrip small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .termstrip b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 17px; color: var(--brand-deep); }
+  .scalebar { margin-top: 10px; height: 10px; border-radius: 999px; background: #efe4cd; overflow: hidden; }
+  .scalebar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ochre), var(--brand)); transition: width .18s ease; }
+  .sec-sub, .groupline, .chartnote, .quiz__bar { color: var(--ink2); }
+  .termstrip small, .legend-row { color: var(--ink2); }
+  @media (max-width: 760px) {
+    .termstrip { grid-template-columns: repeat(2, 1fr); }
+    .dtable { font-size: 12px; }
+    .dtable th, .dtable td { padding: 5px 4px; }
+    .statstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statstage svg { min-width: 520px; }
+  }
+
+  /* —— 第 22/23 章：函数坐标纸、表达式、对应表 —— */
+  .plane-stage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .plane-stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .plane .grid-line { stroke: #e8ddc8; stroke-width: 1; }
+  .plane .axis { stroke: #8a7a60; stroke-width: 1.6; }
+  .plane .axis-label { fill: #96886f; font-size: 11.5px; font-family: var(--sans); }
+  .plane .axis-name { fill: #5f5443; font-size: 14px; font-family: var(--serif); font-style: italic; }
+  .curve { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .curve--muted { stroke: #cbb994; stroke-width: 2; }
+  .curve--hot { stroke: var(--brand); stroke-width: 3.4; }
+  .curve--dash { stroke: var(--ochre); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  .dot { fill: var(--brand); stroke: #fffdf8; stroke-width: 1.4; }
+  .dot--open { fill: #fffdf8; stroke: var(--brand); stroke-width: 2; }
+  .dot--soft { fill: var(--ochre); stroke: #fffdf8; stroke-width: 1.4; }
+  .guide { stroke: #2f6f8f; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .plane-label { fill: #83401a; font-size: 13px; font-family: var(--serif); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+  .plane-label--sm { font-size: 11.5px; fill: #5f5443; font-family: var(--sans); }
+  .fade { transition: opacity .18s ease; }
+
+  .rep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .rep { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; text-align: left; min-height: 44px; }
+  .rep:hover { border-color: var(--ochre); }
+  .rep.is-on { border-color: var(--brand); background: #fbf5e8; box-shadow: 0 0 0 2px rgba(163,84,31,.10); }
+  .rep h3 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: .06em; color: var(--brand); }
+  .rep p { margin: 0; text-align: center; font-family: var(--serif); font-size: 21px; color: var(--brand-deep); }
+  .rep .y-table { margin-top: 0; }
+  .rep svg { display: block; width: 100%; height: auto; }
+
+  .y-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  .y-table th, .y-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .y-table th { background: #f7efdd; font-size: 12.5px; color: var(--brand-deep); font-weight: 600; }
+  .y-table td { font-family: var(--serif); font-size: 16px; }
+  .y-table td.is-hot { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .scenario { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; min-height: 44px; }
+  .scenario:hover { border-color: var(--ochre); }
+  .scenario.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .scenario small { display: block; font-size: 12px; color: var(--ink3); }
+  .scenario b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+
+  .expr-card { margin-top: 12px; padding: 14px 16px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; text-align: center; font-family: var(--serif); font-size: 26px; color: var(--brand-deep); }
+  .expr-card small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; color: var(--ink2); }
+  .expr-line { font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .expr-line b { color: var(--brand-deep); }
+  .rule-list { margin: 10px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--ink2); }
+  .rule-list li { margin-top: 6px; }
+  .rule-list b { color: var(--brand-deep); }
+
+  .domain-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .domain-tabs button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 42px; }
+  .domain-tabs button:hover { border-color: var(--ochre); }
+  .domain-tabs button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .domain-note { margin-top: 8px; font-size: 12.5px; color: var(--ink3); }
+  .domain-note b { color: var(--brand); }
+
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .ineq-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ineq-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; cursor: pointer; min-height: 42px; }
+  .ineq-bar button:hover { border-color: var(--ochre); }
+  .ineq-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .line-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .line-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .line-bar button:hover { border-color: var(--ochre); }
+  .line-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .rep-grid, .scenario-grid, .split-grid { grid-template-columns: 1fr; }
+    .plane-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .plane-stage svg { min-width: 460px; }
+  }
+
+  /* —— 第 24 章：统计图、点图、箱线图、拆步 —— */
+  .chart-stage { margin-top: 12px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .chart-stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .chart-axis { stroke: #8a7a60; stroke-width: 1.5; }
+  .chart-grid { stroke: #e8ddc8; stroke-width: 1; }
+  .chart-bar { fill: #dcc4a0; stroke: #c2a67c; stroke-width: 1; transition: fill .15s ease; }
+  .chart-bar.is-hot { fill: var(--brand); stroke: var(--brand-deep); }
+  .chart-label { fill: #5f5443; font-size: 12px; font-family: var(--sans); }
+  .chart-value { fill: #83401a; font-size: 12.5px; font-family: var(--serif); }
+  .chart-dot { fill: var(--brand); stroke: #fffdf8; stroke-width: 1.2; transition: opacity .15s ease; }
+  .chart-dot.is-soft { fill: var(--ochre); }
+  .chart-guide { stroke: #2f6f8f; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .chart-box { fill: rgba(163,84,31,.12); stroke: var(--brand); stroke-width: 2; }
+  .chart-whisker { stroke: var(--brand); stroke-width: 2; }
+  .chart-median { stroke: var(--brand-deep); stroke-width: 3.4; }
+  .chart-cap { stroke: var(--brand); stroke-width: 2; }
+  .chart-key { fill: #83401a; font-size: 12.5px; font-family: var(--serif); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+
+  .data-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .data-card { min-width: 52px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; font-family: var(--serif); font-size: 20px; color: var(--ink2); transition: border-color .15s ease, background .15s ease, color .15s ease; }
+  .data-card.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .data-card small { display: block; margin-top: 2px; font-family: var(--sans); font-size: 11px; color: var(--ink3); font-weight: 400; }
+  .data-card.is-mid { outline: 2px dashed var(--ochre); outline-offset: 2px; }
+
+  .step-lines { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 17px; line-height: 1.9; }
+  .step-lines span { display: none; padding: 2px 0 2px 12px; border-left: 2px solid var(--brand); color: var(--ink); }
+  .step-lines span.is-on { display: block; }
+  .step-lines b { color: var(--brand-deep); }
+  .step-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .step-tools .step-count { font-size: 12.5px; color: var(--ink3); }
+
+  .statpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .statpick button { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 13.5px; cursor: pointer; min-height: 44px; }
+  .statpick button b { display: block; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .statpick button.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .statpick button:hover { border-color: var(--ochre); }
+
+  @media (max-width: 760px) {
+    .statpick { grid-template-columns: 1fr; }
+    .chart-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .chart-stage svg { min-width: 420px; }
+    .step-lines { font-size: 15.5px; }
+  }
+
+  @media print {
+    .step-lines span { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=24.3" target="_top">← 返回 24.3</a>
+  <span class="bar__crumb">八下 · 第 24 章 数据的分析 · 24.3</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">数据的分析 · 2024 人教版 · 八下第 24 章</p>
+    <h1>数据的四分位数<small>把排序后的数据分成四等份，Q₁、Q₂、Q₃ 就是第一、第二、第三四分位数。</small></h1>
+    <div class="badges"><span class="badge badge--brand">四分位数 · 两个屏</span>
+      <span class="badge">五数概括 · 箱线图</span>
+      <span class="badge">8/9 个数切换 · 5 题检测</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">先按「排序→求中位数→求下半部分和上半部分的中位数」四步算出 Q₁、Q₂、Q₃，再画箱线图，最后切换 8 个与 9 个数据看五数概括怎样变。对应课本 p176–181。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>四分位数：把数据分成四等份</h2></div>
+    <p class="sec-sub">数据 1、3、5、7、9、11、13、15；点「下一步」逐步求出 Q₁、Q₂、Q₃。</p>
+    <div class="card">
+      <div class="data-row" id="qRow">
+        <div class="data-card">1</div>
+        <div class="data-card">3</div>
+        <div class="data-card">5</div>
+        <div class="data-card">7</div>
+        <div class="data-card">9</div>
+        <div class="data-card">11</div>
+        <div class="data-card">13</div>
+        <div class="data-card">15</div>
+      </div>
+      <div class="chart-stage"><svg id="boxStage" viewBox="0 0 480 195" role="img" aria-label="八个数据的箱线图"></svg></div>
+      <div class="step-lines" id="qSteps">
+        <span>第 1 步：排序：1、3、5、7、9、11、13、15，共 <b>8</b> 个。</span>
+        <span>第 2 步：中间两个是 7 和 9，<b>Q₂＝(7＋9)÷2＝8</b>。</span>
+        <span>第 3 步：下半部分 1、3、5、7，<b>Q₁＝(3＋5)÷2＝4</b>。</span>
+        <span>第 4 步：上半部分 9、11、13、15，<b>Q₃＝(11＋13)÷2＝12</b>。</span>
+        <span>第 5 步：五数概括：最小值 1、Q₁ 4、Q₂ 8、Q₃ 12、最大值 15；画出箱线图。</span>
+      </div>
+      <div class="readout" id="qReadout"></div>
+      <div class="step-tools">
+        <button class="btn btn--primary" type="button" id="qNext">下一步</button>
+        <button class="btn" type="button" id="qReset">重来</button>
+        <span class="step-count" id="qCount">第 0 / 5 步</span>
+      </div>
+      <p class="domain-note"><b>记忆：</b>Q₂ 是全体数据的中位数；Q₁ 是下半部分的中位数；Q₃ 是上半部分的中位数。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>8 个数据与 9 个数据：箱线图怎么变</h2></div>
+    <p class="sec-sub">切换数据个数，观察中位数与 Q₁、Q₃ 的位置；奇数个时，中位数不算进上、下半部分。</p>
+    <div class="card">
+      <div class="chiprow" id="qPick">
+        <button class="chip is-on" type="button" data-n="8">8 个数</button>
+        <button class="chip" type="button" data-n="9">9 个数</button>
+      </div>
+      <div class="data-row" id="qRow2">
+        <div class="data-card">1</div>
+        <div class="data-card">3</div>
+        <div class="data-card">5</div>
+        <div class="data-card">7</div>
+        <div class="data-card">9</div>
+        <div class="data-card">11</div>
+        <div class="data-card">13</div>
+        <div class="data-card">15</div>
+        <div class="data-card">17</div>
+      </div>
+      <div class="chart-stage"><svg id="boxStage2" viewBox="0 0 480 195" role="img" aria-label="切换数据个数后的箱线图"></svg></div>
+      <div class="readout" id="qReadout2"></div>
+      <p class="domain-note"><b>五数概括：</b>最小值、Q₁、Q₂、Q₃、最大值。箱体长度＝Q₃−Q₁，不是最大值减最小值。</p>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>Q₁、Q₃ 当成全体中位数</h3><p>Q₂ 才是全体数据的中位数；Q₁ 是<b>下半部分</b>的中位数，Q₃ 是<b>上半部分</b>的中位数。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>奇数个时中位数算进一半</h3><p>数据有奇数个时，正中间的中位数<b>不属于</b>上半部分，也不属于下半部分，要把它排除后再求 Q₁、Q₃。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>须线只画到 Q₁、Q₃</h3><p>箱线图的须线从箱体两端一直连到<b>最小值</b>和<b>最大值</b>，不是只连到 Q₁、Q₃。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>箱体长度当成极差</h3><p>箱体长度是 <b>Q₃−Q₁</b>（四分位距）；最大值减最小值才是极差。</p></div>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      四分位数把排序后的数据分成四等份：<b>Q₁</b> 是下半部分的中位数，<b>Q₂</b> 是全体数据的中位数，<b>Q₃</b> 是上半部分的中位数。箱线图用五数概括展示数据的分布。
+      <p class="transfer"><b>最容易丢分：</b>把 Q₁、Q₃ 当成全体数据的中位数；奇数个时把中位数算进上、下半部分；须线只画到 Q₁、Q₃；把箱体长度当成极差。</p>
+      <div class="exam">
+        <b>长春落点：</b>四分位数与箱线图是 2024 版新增内容，长春近年的模拟题已开始出现「读箱线图比较两组数据分布」的选择题、填空题；要注意与中位数、方差结合判断。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">05</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 数据 1、3、5、7、9、11、13、15 的中位数 Q₂ 是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">8</button>
+          <button type="button" data-ok="0">7</button>
+          <button type="button" data-ok="0">9</button>
+          <button type="button" data-ok="0">12</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>共 8 个，中间两个是 7 和 9，(7＋9)÷2＝8。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 上组数据的 Q₁ 是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">4</button>
+          <button type="button" data-ok="0">3</button>
+          <button type="button" data-ok="0">5</button>
+          <button type="button" data-ok="0">7</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>下半部分是 1、3、5、7，中位数是 (3＋5)÷2＝4。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. 上组数据的 Q₃ 是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">12</button>
+          <button type="button" data-ok="0">11</button>
+          <button type="button" data-ok="0">13</button>
+          <button type="button" data-ok="0">15</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>上半部分是 9、11、13、15，中位数是 (11＋13)÷2＝12。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 数据 1、3、5、7、9、11、13、15、17 的中位数是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">9</button>
+          <button type="button" data-ok="0">8</button>
+          <button type="button" data-ok="0">11</button>
+          <button type="button" data-ok="0">17</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>共 9 个，正中间第 5 个是 9，所以中位数是 9。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. 箱线图中，箱体的左右两边分别表示（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">Q₁ 和 Q₃</button>
+          <button type="button" data-ok="0">最小值和最大值</button>
+          <button type="button" data-ok="0">平均数和众数</button>
+          <button type="button" data-ok="0">Q₂ 和最大值</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>箱体从 Q₁ 到 Q₃，箱体中间的竖线是 Q₂；须线才连到最小值和最大值。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版八年级下册 · 第 24 章 数据的分析 24.3 数据的四分位数</span>
+    <span>核对日期：2026-12-02（电子课本 p.176–181）</span>
+    <span>模型版本：1（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+  <p class="is-hidden" id="presetNote"></p>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 24.3 数据的四分位数</h2>
+  <p>2024 人教版八下第二十四章 24.3（p176–181）。核对日期 2026-12-03。</p>
+
+  <h3>本节目标</h3>
+  <p>了解百分位数与四分位数的意义；会求一组数据的 Q₁、Q₂、Q₃；知道五数概括，能读懂并画出箱线图。</p>
+
+  <h3>3 分钟开场</h3>
+  <p>先让学生求 1、3、5、7、9、11、13、15 的中位数，得到 8。再问「下半部分和上半部分各自的中位数是多少」，引导学生把数据分成四段。强调 Q₂ 就是中位数，Q₁、Q₃ 分别是两半的中位数。</p>
+
+  <h3>板书提纲</h3>
+  <ol>
+    <li>排序后，Q₂＝全体数据的中位数。</li>
+    <li>Q₁＝下半部分的中位数；Q₃＝上半部分的中位数。</li>
+    <li>五数概括：最小值、Q₁、Q₂、Q₃、最大值。</li>
+    <li>箱线图：箱体从 Q₁ 到 Q₃，中间竖线是 Q₂，须线连到最小值和最大值。</li>
+  </ol>
+
+  <h3>最容易错的地方</h3>
+  <p>学生常把 Q₁、Q₃ 也当成全体数据的中位数。屏幕上把下半部分、上半部分分开写，并让箱线图的箱体、竖线、须线按步出现。奇数个数据时，要强调中位数本身不算进任何一半。</p>
+
+  <h3>易错点</h3>
+  <ol>
+    <li>把 Q₁、Q₃ 当成全体数据的中位数。</li>
+    <li>奇数个时把中位数算进上半部分或下半部分。</li>
+    <li>箱线图的须线只画到 Q₁、Q₃。</li>
+    <li>把箱体长度当成极差。</li>
+  </ol>
+
+  <h3>与中考的衔接</h3>
+  <p>四分位数与箱线图是 2024 版新增内容，长春模拟卷已出现读箱线图比较两组数据的选择题、填空题。要求学生先写「排序」，再写「Q₁、Q₂、Q₃ 各是哪一段的中位数」，最后读图。</p>
+
+  <h3>课后 1 题</h3>
+  <p>数据 2、4、6、8、10、12、14、16，求 Q₁、Q₂、Q₃。答：Q₂＝(8＋10)÷2＝9，Q₁＝(4＋6)÷2＝5，Q₃＝(12＋14)÷2＝13。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 10) / 10).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var F = window.F = {};
+
+  F.clear = function (node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  };
+  /* 负号统一成数学减号 */
+  F.num = function (v) { return String(v).replace("-", "−"); };
+  F.signed = function (v) {
+    if (v > 0) return "＋" + v;
+    if (v < 0) return "−" + Math.abs(v);
+    return "";
+  };
+
+  /* 坐标纸：o = {x0,y0,ux,uy,xmin,xmax,ymin,ymax,labelStepX,labelStepY,noGrid}
+     x0/y0 是原点的像素位置，ux/uy 是每单位的像素数（y 向上为正）。
+     返回 {px,py,g}，像素坐标一律为整数。 */
+  F.plane = function (parent, o) {
+    var g = C6.svg("g", { class: "plane" }, parent);
+    var ux = o.ux, uy = o.uy, x0 = o.x0, y0 = o.y0;
+    var xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax;
+    var x, y;
+    function px(x) { return x0 + x * ux; }
+    function py(y) { return y0 - y * uy; }
+    if (!o.noGrid) {
+      for (x = xmin; x <= xmax; x += 1) {
+        if (x === 0) continue;
+        C6.svg("line", { x1: px(x), y1: py(ymin), x2: px(x), y2: py(ymax), class: "grid-line" }, g);
+      }
+      for (y = ymin; y <= ymax; y += 1) {
+        if (y === 0) continue;
+        C6.svg("line", { x1: px(xmin), y1: py(y), x2: px(xmax), y2: py(y), class: "grid-line" }, g);
+      }
+    }
+    C6.svg("line", { x1: px(xmin), y1: py(0), x2: px(xmax), y2: py(0), class: "axis" }, g);
+    C6.svg("line", { x1: px(0), y1: py(ymin), x2: px(0), y2: py(ymax), class: "axis" }, g);
+    var sx = o.labelStepX || 1, sy = o.labelStepY || 1;
+    for (x = xmin; x <= xmax; x += sx) {
+      if (x === 0) continue;
+      C6.svg("text", { x: px(x), y: py(0) + 15, class: "axis-label", "text-anchor": "middle" }, g).textContent = F.num(x);
+    }
+    for (y = ymin; y <= ymax; y += sy) {
+      if (y === 0) continue;
+      C6.svg("text", { x: px(0) - 6, y: py(y) + 4, class: "axis-label", "text-anchor": "end" }, g).textContent = F.num(y);
+    }
+    C6.svg("text", { x: px(0) - 7, y: py(0) + 15, class: "axis-label", "text-anchor": "end" }, g).textContent = "0";
+    C6.svg("text", { x: px(xmax) + 10, y: py(0) + 4, class: "axis-name" }, g).textContent = "x";
+    C6.svg("text", { x: px(0) + 8, y: py(ymax) - 8, class: "axis-name" }, g).textContent = "y";
+    return { g: g, px: px, py: py, x0: x0, y0: y0, ux: ux, uy: uy };
+  };
+
+  F.dot = function (parent, P, cls) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: 4.5, class: cls || "dot" }, parent);
+  };
+  F.openDot = function (parent, P, r) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: r || 5, class: "dot--open" }, parent);
+  };
+  F.seg = function (parent, A, B, cls) {
+    return C6.svg("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: cls || "curve" }, parent);
+  };
+  F.path = function (parent, list, cls) {
+    var d = "", i;
+    for (i = 0; i < list.length; i++) {
+      d += (i ? " L" : "M") + list[i][0] + " " + list[i][1];
+    }
+    return C6.svg("path", { d: d, class: cls || "curve" }, parent);
+  };
+  F.text = function (parent, P, str, cls, anchor) {
+    var lab = C6.svg("text", {
+      x: P[0], y: P[1], class: cls || "plane-label", "text-anchor": anchor || "middle"
+    }, parent);
+    lab.textContent = str;
+    return lab;
+  };
+  /* 滑杆：读取整数并即时回调 */
+  F.range = function (id, fn) {
+    var el = C6.$(id);
+    if (!el) return null;
+    el.addEventListener("input", function () { fn(parseInt(el.value, 10)); });
+    return el;
+  };
+  /* 一次函数表达式 y＝kx＋b，处理 k＝±1、b＝0 */
+  F.expr = function (k, b) {
+    if (k === 0) return "y＝" + F.num(b);
+    var kp;
+    if (k === 1) kp = "x";
+    else if (k === -1) kp = "−x";
+    else kp = F.num(k) + "x";
+    if (b === 0) return "y＝" + kp;
+    return "y＝" + kp + F.signed(b);
+  };
+})();
+
+(function () {
+  "use strict";
+  var S = window.S = {};
+
+  S.num = function (v) { return String(v).replace("-", "−"); };
+  S.clear = function (node) { while (node.firstChild) node.removeChild(node.firstChild); };
+  S.fmt = function (v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return S.num(String(Math.round(v)));
+    return S.num(String(v));
+  };
+
+  S.text = function (parent, x, y, str, cls, anchor) {
+    var t = document.createElementNS(C6.ns, "text");
+    t.setAttribute("x", x);
+    t.setAttribute("y", y);
+    t.setAttribute("class", cls || "chart-label");
+    if (anchor) t.setAttribute("text-anchor", anchor);
+    t.textContent = str;
+    parent.appendChild(t);
+    return t;
+  };
+  S.line = function (parent, x1, y1, x2, y2, cls) {
+    return C6.svg("line", { x1: x1, y1: y1, x2: x2, y2: y2, class: cls || "chart-axis" }, parent);
+  };
+  S.rect = function (parent, x, y, w, h, cls) {
+    return C6.svg("rect", { x: x, y: y, width: w, height: h, class: cls || "chart-bar" }, parent);
+  };
+  S.circle = function (parent, cx, cy, r, cls) {
+    return C6.svg("circle", { cx: cx, cy: cy, r: r || 6, class: cls || "chart-dot" }, parent);
+  };
+
+  /* 纵轴：o = {x0,y0,y1,ymax,step}，返回 v → 像素 y 的映射。 */
+  S.axis = function (parent, o) {
+    var k = (o.y0 - o.y1) / o.ymax;
+    var yFor = function (v) { return o.y0 - v * k; };
+    S.line(parent, o.x0, o.y0, o.x0 + (o.x1 - o.x0), o.y0, "chart-axis");
+    S.line(parent, o.x0, o.y0, o.x0, o.y1, "chart-axis");
+    for (var v = 0; v <= o.ymax; v += o.step) {
+      var y = yFor(v);
+      S.line(parent, o.x0 - 4, y, o.x0, y, "chart-axis");
+      S.text(parent, o.x0 - 8, y + 4, S.num(v), "chart-label", "end");
+    }
+    return yFor;
+  };
+
+  /* 条形图：o = {x0,x1,y0,y1,ymax,step,barW,gap,values,labels}
+     返回每根条的 rect 与数值文本，便于切换高亮。 */
+  S.bars = function (parent, o) {
+    var yFor = S.axis(parent, o);
+    var bars = [];
+    for (var i = 0; i < o.values.length; i++) {
+      var v = o.values[i];
+      var x = o.x0 + o.gap + i * (o.barW + o.gap);
+      var y = yFor(v);
+      var r = S.rect(parent, x, y, o.barW, o.y0 - y, "chart-bar");
+      var t = S.text(parent, x + o.barW / 2, y - 6, S.num(v), "chart-value", "middle");
+      S.text(parent, x + o.barW / 2, o.y0 + 18, o.labels[i], "chart-label", "middle");
+      bars.push({ rect: r, val: t });
+    }
+    return { bars: bars, yFor: yFor };
+  };
+
+  /* 分步显示：nodes 预置，按 upto 显示前 upto 个，不增删节点。 */
+  S.reveal = function (nodes, upto) {
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].classList.toggle("is-on", i < upto);
+    }
+  };
+
+  S.range = function (id, fn) {
+    var el = C6.$(id);
+    if (!el) return null;
+    el.addEventListener("input", function () { fn(parseInt(el.value, 10)); });
+    return el;
+  };
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var svg = $("boxStage");
+  if (!svg) return;
+  var x0 = 50, ux = 26, axisY = 150;
+  S.line(svg, x0, axisY, x0 + ux * 15 + 20, axisY, "chart-axis");
+  for (var v = 1; v <= 15; v += 2) {
+    S.line(svg, x0 + ux * v, axisY, x0 + ux * v, axisY + 4, "chart-axis");
+    S.text(svg, x0 + ux * v, axisY + 19, S.num(v), "chart-label", "middle");
+  }
+
+  var xMin = x0 + ux * 1, xMax = x0 + ux * 15;
+  var xQ1 = x0 + ux * 4, xQ2 = x0 + ux * 8, xQ3 = x0 + ux * 12;
+  var whisk = S.line(svg, xMin, 102, xMax, 102, "chart-whisker");
+  var capL = S.line(svg, xMin, 88, xMin, 116, "chart-cap");
+  var capR = S.line(svg, xMax, 88, xMax, 116, "chart-cap");
+  var box = S.rect(svg, xQ1, 80, xQ3 - xQ1, 44, "chart-box");
+  var med = S.line(svg, xQ2, 80, xQ2, 124, "chart-median");
+  var kids = [whisk, capL, capR, box, med];
+  var labels = [];
+  labels.push(S.text(svg, xMin, 145, "最小值 1", "chart-key", "middle"));
+  labels.push(S.text(svg, xQ1, 70, "Q₁ 4", "chart-key", "middle"));
+  labels.push(S.text(svg, xQ2, 70, "Q₂ 8", "chart-key", "middle"));
+  labels.push(S.text(svg, xQ3, 70, "Q₃ 12", "chart-key", "middle"));
+  labels.push(S.text(svg, xMax, 145, "最大值 15", "chart-key", "middle"));
+  kids = kids.concat(labels);
+  var hint = S.text(svg, 240, 85, "第 5 步出现箱线图", "chart-label", "middle");
+
+  var steps = document.querySelectorAll("#qSteps span");
+  var stage = 0, MAX = 5;
+
+  function qDraw() {
+    S.reveal(steps, stage);
+    kids.forEach(function (n) { n.style.opacity = stage >= MAX ? "1" : "0"; });
+    hint.style.opacity = stage >= MAX ? "0" : "1";
+    $("qCount").textContent = "第 " + stage + " / 5 步";
+    if (stage === 0) {
+      $("qReadout").innerHTML = "<b>先点「下一步」，从排序开始。</b><small>中位数 Q₂ 是第一步要找到的位置。</small>";
+    } else if (stage < MAX) {
+      $("qReadout").innerHTML = "<b>已走到第 " + stage + " 步。</b><small>继续点「下一步」，看 Q₁、Q₃ 和箱线图。</small>";
+    } else {
+      $("qReadout").innerHTML = "<b>五数概括：1、4、8、12、15。</b><small>箱体从 Q₁ 到 Q₃，中间的竖线是 Q₂；须线连到最小值和最大值。</small>";
+    }
+    $("qNext").disabled = stage >= MAX;
+  }
+
+  $("qNext").addEventListener("click", function () {
+    if (stage < MAX) stage += 1;
+    qDraw();
+  });
+  $("qReset").addEventListener("click", function () {
+    stage = 0;
+    qDraw();
+  });
+  qDraw();
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var svg = $("boxStage2");
+  if (!svg) return;
+  var x0 = 45, ux = 24, axisY = 160;
+  S.line(svg, x0, axisY, x0 + ux * 17 + 15, axisY, "chart-axis");
+  for (var v = 1; v <= 17; v += 2) {
+    S.line(svg, x0 + ux * v, axisY, x0 + ux * v, axisY + 4, "chart-axis");
+    S.text(svg, x0 + ux * v, axisY + 19, S.num(v), "chart-label", "middle");
+  }
+
+  var whisk = S.line(svg, 0, 102, 0, 102, "chart-whisker");
+  var capL = S.line(svg, 0, 88, 0, 116, "chart-cap");
+  var capR = S.line(svg, 0, 88, 0, 116, "chart-cap");
+  var box = S.rect(svg, 0, 80, 10, 44, "chart-box");
+  var med = S.line(svg, 0, 80, 0, 124, "chart-median");
+  var labs = [
+    S.text(svg, 0, 145, "", "chart-key", "middle"),
+    S.text(svg, 0, 70, "", "chart-key", "middle"),
+    S.text(svg, 0, 70, "", "chart-key", "middle"),
+    S.text(svg, 0, 70, "", "chart-key", "middle"),
+    S.text(svg, 0, 145, "", "chart-key", "middle")
+  ];
+  var cards = $("qRow2").querySelectorAll(".data-card");
+  var sets = {
+    "8": { vals: [1, 3, 5, 7, 9, 11, 13, 15], q1: 4, q2: 8, q3: 12, min: 1, max: 15 },
+    "9": { vals: [1, 3, 5, 7, 9, 11, 13, 15, 17], q1: 4, q2: 9, q3: 14, min: 1, max: 17 }
+  };
+
+  function qSet(key) {
+    var d = sets[key];
+    document.querySelectorAll("#qPick button").forEach(function (b) {
+      b.classList.toggle("is-on", b.getAttribute("data-n") === key);
+    });
+    cards.forEach(function (c, i) { c.classList.toggle("is-hidden", i >= d.vals.length); });
+    var xMin = x0 + ux * d.min, xMax = x0 + ux * d.max;
+    var xQ1 = x0 + ux * d.q1, xQ2 = x0 + ux * d.q2, xQ3 = x0 + ux * d.q3;
+    whisk.setAttribute("x1", xMin); whisk.setAttribute("x2", xMax);
+    capL.setAttribute("x1", xMin); capL.setAttribute("x2", xMin);
+    capR.setAttribute("x1", xMax); capR.setAttribute("x2", xMax);
+    box.setAttribute("x", xQ1);
+    box.setAttribute("width", xQ3 - xQ1);
+    med.setAttribute("x1", xQ2); med.setAttribute("x2", xQ2);
+    labs[0].setAttribute("x", xMin); labs[0].textContent = "最小值 " + d.min;
+    labs[1].setAttribute("x", xQ1); labs[1].textContent = "Q₁ " + d.q1;
+    labs[2].setAttribute("x", xQ2); labs[2].textContent = "Q₂ " + d.q2;
+    labs[3].setAttribute("x", xQ3); labs[3].textContent = "Q₃ " + d.q3;
+    labs[4].setAttribute("x", xMax); labs[4].textContent = "最大值 " + d.max;
+    $("qReadout2").innerHTML = "<b>" + d.vals.length + " 个数：五数概括 " + d.min + "、"
+      + d.q1 + "、" + d.q2 + "、" + d.q3 + "、" + d.max + "。</b>"
+      + "<small>Q₂ 是全体数据的中位数；Q₁、Q₃ 分别是下半部分、上半部分的中位数。</small>";
+  }
+
+  document.querySelectorAll("#qPick button").forEach(function (b) {
+    b.addEventListener("click", function () { qSet(b.getAttribute("data-n")); });
+  });
+  qSet("8");
+})();
+
+</script>
+</body>
+</html>

@@ -512,20 +512,16 @@ window.CURRICULUM = [
           {
             id: "24.1", title: "数据的集中趋势",
             children: [
-              { id: "24.1.1", title: "平均数、加权平均数" },
-              { id: "24.1.2", title: "中位数、众数" }
+              { id: "24.1.1", title: "平均数、加权平均数", ready: true },
+              { id: "24.1.2", title: "中位数和众数", ready: true }
             ]
           },
-          {
-            id: "24.2", title: "数据的离散程度",
-            children: [
-              { id: "24.2.1", title: "方差" },
-              { id: "24.2.2", title: "四分位数、数据分组（新版新增）" }
-            ]
-          },
+          { id: "24.2", title: "数据的离散程度", ready: true },
+          { id: "24.3", title: "数据的四分位数", ready: true },
+          { id: "24.4", title: "数据的分组" },
           { id: "24-rd", title: "数据的波动", type: "reading" },
           { id: "24-rv", title: "数学活动、小结、复习题24", type: "review" },
-          { id: "24-pj", title: "音乐与数学；学生体质健康调研与分析", type: "project" }
+          { id: "24-pj", title: "学生体质健康调查与分析", type: "project" }
         ]
       }
     ]
