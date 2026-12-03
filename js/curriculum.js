@@ -444,8 +444,8 @@ window.CURRICULUM = [
           {
             id: "21.1", title: "四边形及多边形",
             children: [
-              { id: "21.1.1", title: "四边形及其内角和" },
-              { id: "21.1.2", title: "多边形及其内角和" }
+              { id: "21.1.1", title: "四边形及其内角和", ready: true },
+              { id: "21.1.2", title: "多边形及其内角和", ready: true }
             ]
           },
           {
@@ -459,9 +459,9 @@ window.CURRICULUM = [
           {
             id: "21.3", title: "特殊的平行四边形",
             children: [
-              { id: "21.3.1", title: "矩形" },
-              { id: "21.3.2", title: "菱形" },
-              { id: "21.3.3", title: "正方形" }
+              { id: "21.3.1", title: "矩形", ready: true },
+              { id: "21.3.2", title: "菱形", ready: true },
+              { id: "21.3.3", title: "正方形", ready: true }
             ]
           },
           { id: "21-rv", title: "数学活动、小结、复习题21", type: "review" }

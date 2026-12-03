@@ -366,6 +366,72 @@
         var t2 = d.getElementById("pairReadout").textContent;
         return { ok: cond.indexOf("∠A＝∠C") >= 0 && chain.indexOf("同旁内角互补") >= 0 && chain.indexOf("两组对边分别平行") >= 0 && t1.indexOf("是平行四边形") >= 0 && t2.indexOf("等腰梯形") >= 0, got: cond + "；" + t2 };
       }
+    },
+    {
+      name: "21.1.1 对角线高亮 + 拖 D 内角和 360°",
+      page: "models/8b/21/21.1.1.html",
+      run: function (d) {
+        var b = d.querySelector('#quadParts button[data-part="2"]');
+        if (!b) return { ok: false, got: "没有两条对角线按钮" };
+        b.click();
+        var note = d.getElementById("quadPartNote").textContent;
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 180, 100);
+        var t = d.getElementById("quadSumReadout").textContent;
+        return { ok: note.indexOf("两条对角线") >= 0 && t.indexOf("360°") >= 0, got: note + " → " + t };
+      }
+    },
+    {
+      name: "21.1.2 六边形 720° + 外角和 360°",
+      page: "models/8b/21/21.1.2.html",
+      run: function (d) {
+        var b = d.querySelector('#polyModes button[data-n="6"]');
+        if (!b) return { ok: false, got: "没有六边形按钮" };
+        b.click();
+        var t1 = d.getElementById("polyReadout").textContent;
+        var e = d.querySelector('#extModes button[data-n="6"]');
+        if (!e) return { ok: false, got: "没有外角六边形按钮" };
+        e.click();
+        var t2 = d.getElementById("extReadout").textContent;
+        return { ok: t1.indexOf("720") >= 0 && t1.indexOf("4 个三角形") >= 0 && t2.indexOf("360°") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "21.3.1 角度拉到 90° 得矩形",
+      page: "models/8b/21/21.3.1.html",
+      run: function (d) {
+        setRange(d, "rectAngle", 90);
+        var t = d.getElementById("rectAngleReadout").textContent;
+        return { ok: t.indexOf("矩形") >= 0 && t.indexOf("AC＝BD") >= 0, got: t };
+      }
+    },
+    {
+      name: "21.3.2 邻边拉到 10 得菱形",
+      page: "models/8b/21/21.3.2.html",
+      run: function (d) {
+        setRange(d, "rhombusSide", 10);
+        var t = d.getElementById("rhombusSideReadout").textContent;
+        return { ok: t.indexOf("菱形") >= 0 && t.indexOf("AD＝10") >= 0, got: t };
+      }
+    },
+    {
+      name: "21.3.3 交集高亮 + 6√2 根号横线",
+      page: "models/8b/21/21.3.3.html",
+      run: function (d) {
+        var b = d.querySelector('#sqVennBar button[data-mode="both"]');
+        if (!b) return { ok: false, got: "没有交集按钮" };
+        b.click();
+        var v = d.getElementById("sqVennReadout").textContent;
+        var p = d.querySelector('#sqPropBar button[data-mode="2"]');
+        if (!p) return { ok: false, got: "没有对角线性质按钮" };
+        p.click();
+        var t = d.getElementById("sqPropReadout").textContent;
+        var rad = d.querySelector("#sqPropReadout .rad .body");
+        var ps = rad ? d.defaultView.getComputedStyle(rad, "::before") : null;
+        var radOk = rad && ps && (parseFloat(ps.height) || 0) > 0 && ps.backgroundColor !== "rgba(0, 0, 0, 0)";
+        return { ok: v.indexOf("正方形") >= 0 && v.indexOf("交集") >= 0 && t.indexOf("6√2") >= 0 && radOk, got: v + " → " + t + (radOk ? "；根号横线正常" : "；根号横线异常") };
+      }
     }
   ];
 
