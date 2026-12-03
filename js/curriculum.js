@@ -442,22 +442,28 @@ window.CURRICULUM = [
         no: 21, title: "四边形",
         sections: [
           {
-            id: "21.1", title: "平行四边形",
+            id: "21.1", title: "四边形及多边形",
             children: [
-              { id: "21.1.1", title: "平行四边形性质" },
-              { id: "21.1.2", title: "平行四边形判定" }
+              { id: "21.1.1", title: "四边形及其内角和" },
+              { id: "21.1.2", title: "多边形及其内角和" }
             ]
           },
           {
-            id: "21.2", title: "特殊的平行四边形",
+            id: "21.2", title: "平行四边形",
             children: [
-              { id: "21.2.1", title: "矩形" },
-              { id: "21.2.2", title: "菱形" },
-              { id: "21.2.3", title: "正方形" }
+              { id: "21.2.1", title: "平行四边形的性质", ready: true },
+              { id: "21.2.2", title: "平行四边形的判定", ready: true },
+              { id: "21.2.3", title: "三角形的中位线" }
             ]
           },
-          { id: "21.3", title: "梯形（拓展了解）" },
-          { id: "21.4", title: "三角形中位线定理" },
+          {
+            id: "21.3", title: "特殊的平行四边形",
+            children: [
+              { id: "21.3.1", title: "矩形" },
+              { id: "21.3.2", title: "菱形" },
+              { id: "21.3.3", title: "正方形" }
+            ]
+          },
           { id: "21-rv", title: "数学活动、小结、复习题21", type: "review" }
         ]
       },

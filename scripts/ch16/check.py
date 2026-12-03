@@ -131,8 +131,9 @@ for ch in ("16", "17", "18"):
     paths += sorted(glob.glob(os.path.join(ROOT, "models", "8a", ch, "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "8b", "19", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "8b", "20", "*.html")))
+paths += sorted(glob.glob(os.path.join(ROOT, "models", "8b", "21", "*.html")))
 if not paths:
-    print("FAIL 没有找到 models/8a/16、17、18 或 models/8b/19、20 下的页面")
+    print("FAIL 没有找到 models/8a/16、17、18 或 models/8b/19、20、21 下的页面")
     sys.exit(1)
 for p in paths:
     check_file(p)
