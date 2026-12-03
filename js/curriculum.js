@@ -532,19 +532,18 @@ window.CURRICULUM = [
       {
         no: 25, title: "一元二次方程",
         sections: [
-          { id: "25.1", title: "一元二次方程" },
+          { id: "25.1", title: "一元二次方程的概念", ready: true },
           {
-            id: "25.2", title: "解一元二次方程",
+            id: "25.2", title: "降次——解一元二次方程",
             children: [
-              { id: "25.2.1", title: "直接开平方法" },
-              { id: "25.2.2", title: "配方法" },
-              { id: "25.2.3", title: "公式法、判别式Δ" },
-              { id: "25.2.4", title: "因式分解法" }
+              { id: "25.2.1", title: "配方法", ready: true },
+              { id: "25.2.2", title: "公式法", ready: true },
+              { id: "25.2.3", title: "因式分解法", ready: true },
+              { id: "25.2.4", title: "根与系数的关系", ready: true }
             ]
           },
-          { id: "25.3", title: "一元二次方程根与系数的关系（韦达定理）" },
-          { id: "25.4", title: "实际问题与一元二次方程" },
-          { id: "25-rd", title: "黄金分割", type: "reading" },
+          { id: "25.3", title: "实际问题与一元二次方程", ready: true },
+          { id: "25-rd", title: "阅读与思考 一元二次方程与黄金分割数", type: "reading" },
           { id: "25-rv", title: "数学活动、小结、复习题25", type: "review" }
         ]
       },

@@ -605,6 +605,106 @@
         var t4 = d.getElementById("ssReadout").textContent;
         return { ok: t1.indexOf("0＋40＝40") >= 0 && t2.indexOf("8＋8＝16") >= 0 && t2.indexOf("最合理") >= 0 && t3.indexOf("54") >= 0 && t4.indexOf("70＝组内 16＋组间 54") >= 0, got: t1 + " → " + t2 + " → " + t3 + " → " + t4 };
       }
+    },
+    {
+      name: "25.1 定义四步 + 一般形式系数 + 化简判断",
+      page: "models/9a/25/25.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "defNext");
+        var t1 = d.getElementById("defReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "formNext");
+        var t2 = d.getElementById("formReadout").textContent;
+        var b = d.querySelector('#casePick button[data-case="2"]');
+        if (!b) return { ok: false, got: "没有化简判断按钮" };
+        b.click();
+        var t3 = d.getElementById("caseReadout").textContent;
+        return { ok: t1.indexOf("一元二次方程") >= 0 && t2.indexOf("a＝3") >= 0 && t2.indexOf("c＝−5") >= 0 && t3.indexOf("不是一元二次方程") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "25.2.1 开平方 −2、−8 + 配方 −1、−5 + 化 1 得 3、1",
+      page: "models/9a/25/25.2.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "sqNext");
+        var t1 = d.getElementById("sqReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "compNext");
+        var t2 = d.getElementById("compReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "twoNext");
+        var t3 = d.getElementById("twoReadout").textContent;
+        return { ok: t1.indexOf("x₁＝−2") >= 0 && t1.indexOf("x₂＝−8") >= 0 && t2.indexOf("x₁＝−1") >= 0 && t2.indexOf("x₂＝−5") >= 0 && t3.indexOf("x₁＝3") >= 0 && t3.indexOf("x₂＝1") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "25.2.2 公式推导 + Δ＝0 双根 3 + 公式法 2、1 + 分数条根号",
+      page: "models/9a/25/25.2.2.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 5; i++) click(d, "formulaNext");
+        var t1 = d.getElementById("formulaReadout").textContent;
+        var z = d.querySelector('#deltaPick button[data-case="zero"]');
+        if (!z) return { ok: false, got: "没有 Δ＝0 按钮" };
+        z.click();
+        var t2 = d.getElementById("deltaReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "fiveNext");
+        var t3 = d.getElementById("fiveReadout").textContent;
+        var fb = d.querySelector("#formulaSteps .frac .fracbar");
+        var fs = fb ? d.defaultView.getComputedStyle(fb) : null;
+        var fr = fb ? fb.getBoundingClientRect() : null;
+        var fracOk = fs && (parseFloat(fs.height) || 0) >= 1 && fr && fr.width > 0;
+        var rad = d.querySelector("#formulaSteps .rad .body");
+        var ps = rad ? d.defaultView.getComputedStyle(rad, "::before") : null;
+        var rr = rad ? rad.getBoundingClientRect() : null;
+        var radOk = rad && ps && (parseFloat(ps.height) || 0) > 0 && ps.backgroundColor !== "rgba(0, 0, 0, 0)" && rr && rr.width > 0;
+        return { ok: t1.indexOf("求根公式") >= 0 && t2.indexOf("36−36＝0") >= 0 && t2.indexOf("x₁＝x₂＝3") >= 0 && t3.indexOf("x₁＝2") >= 0 && fracOk && radOk, got: t1 + " → " + t2 + " → " + t3 + (fracOk ? "；分数条正常" : "；分数条异常") + (radOk ? "；根号横线正常" : "；根号横线异常") };
+      }
+    },
+    {
+      name: "25.2.3 提公因式 0、3 + 十字相乘 2、3 + 方法选择",
+      page: "models/9a/25/25.2.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "gcfNext");
+        var t1 = d.getElementById("gcfReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "crossNext");
+        var t2 = d.getElementById("crossReadout").textContent;
+        var m = d.querySelector('#methodPick button[data-m="3"]');
+        if (!m) return { ok: false, got: "没有方法选择按钮" };
+        m.click();
+        var t3 = d.getElementById("methodReadout").textContent;
+        return { ok: t1.indexOf("x₁＝0") >= 0 && t1.indexOf("x₂＝3") >= 0 && t2.indexOf("x₁＝2") >= 0 && t2.indexOf("x₂＝3") >= 0 && t3.indexOf("x₁＝3") >= 0 && t3.indexOf("x₂＝−1") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "25.2.4 两根和 5 + a＝2 时 6/2 + 已知一根 k＝6",
+      page: "models/9a/25/25.2.4.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "vietaNext");
+        var t1 = d.getElementById("vietaReadout").textContent;
+        var two = d.querySelector('#checkPick button[data-case="two"]');
+        if (!two) return { ok: false, got: "没有 a＝2 按钮" };
+        two.click();
+        var t2 = d.getElementById("checkReadout").textContent;
+        for (i = 0; i < 3; i++) click(d, "kNext");
+        var t3 = d.getElementById("kReadout").textContent;
+        return { ok: t1.indexOf("x₁＋x₂＝5") >= 0 && t2.indexOf("6/2") >= 0 && t3.indexOf("k＝6") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "25.3 降价率 10% + 面积宽 5 米 + 传播 121 人",
+      page: "models/9a/25/25.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 6; i++) click(d, "priceNext");
+        var t1 = d.getElementById("priceReadout").textContent;
+        for (i = 0; i < 6; i++) click(d, "areaNext");
+        var t2 = d.getElementById("areaReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "spreadNext");
+        var t3 = d.getElementById("spreadReadout").textContent;
+        return { ok: t1.indexOf("10%") >= 0 && t2.indexOf("宽 5 米") >= 0 && t2.indexOf("长 8 米") >= 0 && t3.indexOf("121 人") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
     }
   ];
 
