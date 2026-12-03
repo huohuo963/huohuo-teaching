@@ -1347,6 +1347,7 @@
   };
   /* 一次函数表达式 y＝kx＋b，处理 k＝±1、b＝0 */
   F.expr = function (k, b) {
+    if (k === 0) return "y＝" + F.num(b);
     var kp;
     if (k === 1) kp = "x";
     else if (k === -1) kp = "−x";
