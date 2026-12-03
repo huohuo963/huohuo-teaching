@@ -550,24 +550,18 @@ window.CURRICULUM = [
       {
         no: 26, title: "二次函数",
         sections: [
+          { id: "26.1", title: "二次函数的概念", ready: true },
           {
-            id: "26.1", title: "二次函数",
+            id: "26.2", title: "二次函数的图象和性质",
             children: [
-              { id: "26.1.1", title: "二次函数概念" },
-              { id: "26.1.2", title: "y=ax²图像与性质" }
+              { id: "26.2.1", title: "y＝ax² 的图象和性质", ready: true },
+              { id: "26.2.2", title: "y＝a(x−h)²＋k 的图象和性质", ready: true },
+              { id: "26.2.3", title: "y＝ax²＋bx＋c 的图象和性质", ready: true }
             ]
           },
-          { id: "26.2", title: "二次函数y=a(x-h)²+k的图像与性质" },
-          {
-            id: "26.3", title: "二次函数y=ax²+bx+c",
-            children: [
-              { id: "26.3.1", title: "配方法化成顶点式" },
-              { id: "26.3.2", title: "对称轴、顶点、最值" }
-            ]
-          },
-          { id: "26.4", title: "二次函数与一元二次方程" },
-          { id: "26.5", title: "实际问题与二次函数" },
-          { id: "26-tc", title: "探究二次函数图像", type: "tech" },
+          { id: "26.3", title: "二次函数与一元二次方程", ready: true },
+          { id: "26.4", title: "实际问题与二次函数", ready: true },
+          { id: "26-rd", title: "阅读与思考 生活中的抛物线", type: "reading" },
           { id: "26-rv", title: "数学活动、小结、复习题26", type: "review" }
         ]
       },

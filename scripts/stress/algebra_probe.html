@@ -705,6 +705,108 @@
         var t3 = d.getElementById("spreadReadout").textContent;
         return { ok: t1.indexOf("10%") >= 0 && t2.indexOf("宽 5 米") >= 0 && t2.indexOf("长 8 米") >= 0 && t3.indexOf("121 人") >= 0, got: t1 + " → " + t2 + " → " + t3 };
       }
+    },
+    {
+      name: "26.1 定义四步 + 一般式系数 + 化简判断",
+      page: "models/9a/26/26.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "defNext");
+        var t1 = d.getElementById("defReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "formNext");
+        var t2 = d.getElementById("formReadout").textContent;
+        var b = d.querySelector('#casePick button[data-case="3"]');
+        if (!b) return { ok: false, got: "没有化简判断按钮" };
+        b.click();
+        var t3 = d.getElementById("caseReadout").textContent;
+        return { ok: t1.indexOf("二次函数") >= 0 && t2.indexOf("a＝2") >= 0 && t2.indexOf("c＝1") >= 0 && t3.indexOf("不是二次函数") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "26.2.1 描点五步 + a＝−3 向下 + x＜0 递减",
+      page: "models/9a/26/26.2.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 5; i++) click(d, "plotNext");
+        var t1 = d.getElementById("plotReadout").textContent;
+        var neg = d.querySelector('#aPick button[data-case="-3"]');
+        if (!neg) return { ok: false, got: "没有 a＝−3 按钮" };
+        neg.click();
+        var t2 = d.getElementById("aReadout").textContent;
+        d.querySelector('#monoPick button[data-mode="left"]').click();
+        var t3 = d.getElementById("monoReadout").textContent;
+        return { ok: t1.indexOf("顶点") >= 0 && t1.indexOf("(0,0)") >= 0 && t2.indexOf("开口向下") >= 0 && t3.indexOf("减小") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "26.2.2 k＝2 + h＝2 右移 + 顶点拖动到 (4,4)",
+      page: "models/9a/26/26.2.2.html",
+      run: function (d) {
+        setRange(d, "kRange", 2);
+        var t1 = d.getElementById("kReadout").textContent;
+        setRange(d, "hRange", 2);
+        var t2 = d.getElementById("hReadout").textContent;
+        var p = d.querySelector('#vPick button[data-case="2"]');
+        if (!p) return { ok: false, got: "没有顶点式预设" };
+        p.click();
+        var t3 = d.getElementById("vReadout").textContent;
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有顶点手柄" };
+        drag(d, h[0], 508, 204);
+        var t4 = d.getElementById("vReadout").textContent;
+        return { ok: t1.indexOf("向上平移 2") >= 0 && t1.indexOf("(0,2)") >= 0 && t2.indexOf("向右平移 2") >= 0 && t2.indexOf("x＝2") >= 0 && t3.indexOf("开口向下") >= 0 && t3.indexOf("(−1,3)") >= 0 && t4.indexOf("(4,4)") >= 0, got: t1 + " → " + t2 + " → " + t3 + " → " + t4 };
+      }
+    },
+    {
+      name: "26.2.3 配方 (x−3)²−4 + 一般式顶点 + 三点路径",
+      page: "models/9a/26/26.2.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 6; i++) click(d, "compNext");
+        var t1 = d.getElementById("compReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "genNext");
+        var t2 = d.getElementById("genReadout").textContent;
+        var g = d.querySelector('#fitPick button[data-mode="general"]');
+        if (!g) return { ok: false, got: "没有一般式路径按钮" };
+        g.click();
+        var t3 = d.getElementById("fitReadout").textContent;
+        var bar = d.querySelector(".eq-main .fracbar");
+        var rr = bar ? bar.getBoundingClientRect() : null;
+        var barOk = bar && rr && rr.width >= 1 && rr.height >= 1;
+        return { ok: t1.indexOf("y＝(x−3)²−4") >= 0 && t2.indexOf("y＝2(x−2)²−5") >= 0 && t3.indexOf("a＝1") >= 0 && t3.indexOf("y＝x²−4x＋3") >= 0 && barOk, got: t1 + " → " + t2 + " → " + t3 + (barOk ? "；分数条正常" : "；分数条异常 " + (rr ? rr.width + "x" + rr.height : "无")) };
+      }
+    },
+    {
+      name: "26.3 Δ＝0 一个交点 + 方程 −1、3 + 不等式 −1＜x＜3",
+      page: "models/9a/26/26.3.html",
+      run: function (d) {
+        var i;
+        var z = d.querySelector('#dPick button[data-case="zero"]');
+        if (!z) return { ok: false, got: "没有 Δ＝0 按钮" };
+        z.click();
+        var t1 = d.getElementById("dReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "eqNext");
+        var t2 = d.getElementById("eqReadout").textContent;
+        var lt = d.querySelector('#ineqPick button[data-mode="lt"]');
+        if (!lt) return { ok: false, got: "没有不等式按钮" };
+        lt.click();
+        var t3 = d.getElementById("ineqReadout").textContent;
+        return { ok: t1.indexOf("只有一个交点") >= 0 && t1.indexOf("x₁＝x₂＝2") >= 0 && t2.indexOf("x₁＝−1") >= 0 && t2.indexOf("x₂＝3") >= 0 && t3.indexOf("−1＜x＜3") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "26.4 利润 2250 + 面积 50 + 限墙 48",
+      page: "models/9a/26/26.4.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 6; i++) click(d, "profitNext");
+        var t1 = d.getElementById("profitReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "areaNext");
+        var t2 = d.getElementById("areaReadout").textContent;
+        for (i = 0; i < 5; i++) click(d, "limitNext");
+        var t3 = d.getElementById("limitReadout").textContent;
+        return { ok: t1.indexOf("2250") >= 0 && t2.indexOf("50 m²") >= 0 && t3.indexOf("48 m²") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
     }
   ];
 
