@@ -590,6 +590,21 @@
         var t2 = d.getElementById("qReadout2").textContent;
         return { ok: t1.indexOf("五数概括：1、4、8、12、15") >= 0 && t2.indexOf("9 个数") >= 0 && t2.indexOf("1、4、9、14、17") >= 0, got: t1 + " → " + t2 };
       }
+    },
+    {
+      name: "24.4 切分 m＝1 平方和 40 + m＝3 最小 16 + 组间 54",
+      page: "models/8b/24/24.4.html",
+      run: function (d) {
+        setRange(d, "cutRange", 1);
+        var t1 = d.getElementById("grpReadout").textContent;
+        setRange(d, "cutRange", 3);
+        var t2 = d.getElementById("grpReadout").textContent;
+        d.querySelector('#ssPick button[data-ss="between"]').click();
+        var t3 = d.getElementById("ssReadout").textContent;
+        d.querySelector('#ssPick button[data-ss="total"]').click();
+        var t4 = d.getElementById("ssReadout").textContent;
+        return { ok: t1.indexOf("0＋40＝40") >= 0 && t2.indexOf("8＋8＝16") >= 0 && t2.indexOf("最合理") >= 0 && t3.indexOf("54") >= 0 && t4.indexOf("70＝组内 16＋组间 54") >= 0, got: t1 + " → " + t2 + " → " + t3 + " → " + t4 };
+      }
     }
   ];
 

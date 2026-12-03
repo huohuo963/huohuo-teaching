@@ -518,7 +518,7 @@ window.CURRICULUM = [
           },
           { id: "24.2", title: "数据的离散程度", ready: true },
           { id: "24.3", title: "数据的四分位数", ready: true },
-          { id: "24.4", title: "数据的分组" },
+          { id: "24.4", title: "数据的分组", ready: true },
           { id: "24-rd", title: "数据的波动", type: "reading" },
           { id: "24-rv", title: "数学活动、小结、复习题24", type: "review" },
           { id: "24-pj", title: "学生体质健康调查与分析", type: "project" }

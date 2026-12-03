@@ -130,9 +130,32 @@ check("24.3 9 个数五数概括", (min(q9), q1, q2, q3, max(q9)) == (1, 4, 9, 1
 check("24.3 箱体长度是 Q₃−Q₁", 12 - 4 == 8 and 14 - 4 == 10)
 check("24.3 极差不是箱体长度", (15 - 1) != (12 - 4))
 
+# ---------- 24.4 数据的分组 ----------
+grp = [-3, -1, 1, 3, 5, 7]
+check("24.4 数据已排序", grp == sorted(grp))
+
+
+def ss(xs):
+    m = mean(xs)
+    return sum((x - m) ** 2 for x in xs)
+
+
+cut_totals = []
+for m in range(1, 6):
+    t = ss(grp[:m]) + ss(grp[m:])
+    cut_totals.append(t)
+    check("24.4 m＝%d 组内离差平方和为整数" % m, t == int(t), "%d" % t)
+check("24.4 五种分法的组内平方和", cut_totals == [40, 22, 16, 22, 40], "%s" % cut_totals)
+check("24.4 最优切分在 m＝3", cut_totals.index(min(cut_totals)) == 2, "最小 16")
+check("24.4 最优分法两组平方和各为 8", ss(grp[:3]) == 8 and ss(grp[3:]) == 8)
+check("24.4 总离差平方和是 70", ss(grp) == 70)
+check("24.4 组间离差平方和是 54", ss(grp) - 16 == 54, "70−16＝54")
+check("24.4 组间平方和公式 3×9＋3×9", 3 * (mean(grp[:3]) - mean(grp)) ** 2 + 3 * (mean(grp[3:]) - mean(grp)) ** 2 == 54)
+check("24.4 1、3 与 5、7 的组内平方和为 4", ss([1, 3]) + ss([5, 7]) == 4)
+
 # ---------- 生成文件结构 ----------
 files = sorted(glob.glob(os.path.join(MODELS, "*.html")))
-check("24 章共生成 4 页", len(files) == 4, "、".join(os.path.basename(f) for f in files))
+check("24 章共生成 5 页", len(files) == 5, "、".join(os.path.basename(f) for f in files))
 for f in files:
     html = open(f, encoding="utf-8").read()
     name = os.path.basename(f)
