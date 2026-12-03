@@ -490,23 +490,19 @@ window.CURRICULUM = [
         no: 23, title: "一次函数",
         sections: [
           {
-            id: "23.1", title: "正比例函数",
+            id: "23.1", title: "一次函数的概念",
             children: [
-              { id: "23.1.1", title: "正比例函数概念" },
-              { id: "23.1.2", title: "正比例函数图像、性质" }
+              { id: "23.1.1", title: "一次函数的概念", ready: true }
             ]
           },
           {
-            id: "23.2", title: "一次函数",
+            id: "23.2", title: "一次函数的图象和性质",
             children: [
-              { id: "23.2.1", title: "一次函数概念" },
-              { id: "23.2.2", title: "一次函数图像、增减性" },
-              { id: "23.2.3", title: "待定系数法求解析式" }
+              { id: "23.2.1", title: "图象和性质", ready: true }
             ]
           },
-          { id: "23.3", title: "一次函数与方程、方程组、不等式" },
-          { id: "23.4", title: "实际问题与一次函数" },
-          { id: "23-pj", title: "选择方案", type: "project" },
+          { id: "23.3", title: "一次函数与方程(组)、不等式", ready: true },
+          { id: "23.4", title: "实际问题与一次函数", ready: true },
           { id: "23-rv", title: "数学活动、小结、复习题23", type: "review" }
         ]
       },

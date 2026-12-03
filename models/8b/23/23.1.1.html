@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一次函数的概念 · 第 23 章 一次函数</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn.btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:active { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { background: var(--paper); border-color: var(--line); color: var(--ink2); cursor: default; }
+  .btn.btn--primary:disabled { background: #cbb994; border-color: #cbb994; color: #3f3526; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+
+  /* —— 第 10 章：方程面板、式子卡、分割条、解点 —— */
+  .eqbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .eqrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .eqrow + .eqrow { margin-top: 6px; }
+  .eqrow .eqno { flex: 0 0 26px; font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqrow .term { padding: 0 2px; border-radius: 4px; }
+  .eqrow .term.is-hot { background: #f3dfc0; color: var(--brand-deep); }
+  .eqrow .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqrow .term.is-target { outline: 2px dashed var(--ochre); outline-offset: 2px; cursor: pointer; }
+  .eqrow .eqtail { color: var(--brand-deep); font-weight: 600; }
+  .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 18px; cursor: pointer; min-height: 42px; }
+  .chip:hover { border-color: var(--ochre); }
+  .chip.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); box-shadow: 0 0 0 2px rgba(163,84,31,.12); }
+  .chip.is-used { opacity: .45; cursor: default; }
+  .steps10 { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+  .steps10 span { display: block; padding-left: 10px; border-left: 2px solid var(--line-soft); color: var(--ink2); }
+  .steps10 b { color: var(--brand-deep); }
+  .steps10 .is-key { border-left-color: var(--brand); color: var(--ink); }
+  .relgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .relcard { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; text-align: left; font-size: 14px; min-height: 44px; }
+  .relcard:hover { border-color: var(--ochre); }
+  .relcard .rc-no { flex: 0 0 22px; font-family: var(--serif); color: var(--brand); }
+  .relcard.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .relcard.is-off { opacity: .5; }
+  .relcard em { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; color: var(--ink2); }
+  .ratio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ratio-row .cell { flex: 1 1 110px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ratio-row .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ratio-row .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .ratio-row .cell.is-hit { border-color: var(--brand); background: #fbf5e8; }
+  .solve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .solve-slot { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; color: var(--ink3); min-height: 64px; }
+  .solve-slot.is-filled { border-style: solid; border-color: var(--brand); background: #fbf5e8; color: var(--ink); }
+  .tag-eq { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f3dfc0; color: var(--brand-deep); font-family: var(--serif); font-size: 15px; }
+  .readout span { display: block; }
+  .eqcols { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 10px; font-family: var(--serif); font-size: 20px; line-height: 2; }
+  .eqcols .eqno { font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqcols .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqcols .term.is-hit { background: #f3dfc0; color: var(--brand-deep); border-radius: 4px; }
+  .casegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .case { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .case svg { display: block; width: 100%; height: auto; max-height: 92px; }
+  .case b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 15px; }
+  .case small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  @media (max-width: 760px) {
+    .eqrow { font-size: 18px; }
+    .eqcols { font-size: 17px; }
+    .solve-grid { grid-template-columns: 1fr; }
+    .chip { font-size: 16px; }
+    .casegrid { grid-template-columns: 1fr; }
+  }
+
+  /* —— 第 11 章：数轴、区间带、试验记录、关系卡 —— */
+  .numstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .numstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-line { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-line span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-line i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--brand); }
+  .legend-line i.dash { border-top-style: dashed; border-top-color: var(--ochre); }
+  .signbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-family: var(--serif); font-size: 28px; flex-wrap: wrap; }
+  .signbox .num { min-width: 74px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .signbox .rel { display: inline-block; min-width: 34px; text-align: center; font-size: 32px; color: var(--brand-deep); transition: transform .18s ease; }
+  .signbox .rel.is-flip { transform: rotate(180deg); }
+  .log { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .log th, .log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .log th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .log td.on { background: #fbf5e8; font-weight: 600; color: var(--brand-deep); }
+  .log td.no { color: var(--ink3); }
+  .opt2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .opt2 button { flex: 1 1 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .opt2 button:hover { border-color: var(--ochre); }
+  .opt2 button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); }
+  .opt2 button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .opt2 button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .stepbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stepbtns .btn.is-done { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .bandkey { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink3); }
+  .bandkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .bandkey i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .signbox { font-size: 23px; gap: 8px; }
+    .signbox .num { min-width: 62px; }
+    .signbox .rel { font-size: 27px; }
+    .log { font-size: 12px; }
+    .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
+  }
+
+  /* —— 第 12 章：统计画布、频数表、扇形、抽样网格 —— */
+  .statstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .statstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridplot { display: grid; gap: 6px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .gridplot .dotrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gridplot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #d8c9ac; }
+  .gridplot i.is-in { background: var(--brand); box-shadow: 0 0 0 2px rgba(163,84,31,.18); }
+  .gridplot i.is-hit { background: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .dtable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .dtable th, .dtable td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .dtable th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.name { text-align: left; }
+  .dtable tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.num { font-family: var(--serif); font-size: 15px; }
+  .termstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .termstrip .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .termstrip small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .termstrip b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 17px; color: var(--brand-deep); }
+  .scalebar { margin-top: 10px; height: 10px; border-radius: 999px; background: #efe4cd; overflow: hidden; }
+  .scalebar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ochre), var(--brand)); transition: width .18s ease; }
+  .sec-sub, .groupline, .chartnote, .quiz__bar { color: var(--ink2); }
+  .termstrip small, .legend-row { color: var(--ink2); }
+  @media (max-width: 760px) {
+    .termstrip { grid-template-columns: repeat(2, 1fr); }
+    .dtable { font-size: 12px; }
+    .dtable th, .dtable td { padding: 5px 4px; }
+    .statstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statstage svg { min-width: 520px; }
+  }
+
+  /* —— 第 13 章：几何画布、标签、读数 —— */
+  .stage .lab { paint-order: stroke; stroke: #fffdf8; stroke-width: 3.2px; stroke-linejoin: round; }
+  .stage .hit { fill: transparent; cursor: grab; }
+  .stage .hit:active { cursor: grabbing; }
+  .angle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .angle-grid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .angle-grid .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .angle-grid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 20px; color: var(--brand-deep); }
+  .angle-grid .cell.is-hot { border-color: var(--brand); background: #fbf5e8; }
+  .side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .side-grid .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .side-grid small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .side-grid b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 18px; color: var(--brand-deep); }
+  .venn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; color: var(--ink2); }
+  .venn .box { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 16px; }
+  .venn .box b { display: block; font-family: var(--sans); font-size: 11.5px; color: var(--ink3); }
+  .venn .box--in { border-color: var(--brand); background: #fbf5e8; }
+  .proofbox { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fffdf8; }
+  .proofbox .prow { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-family: var(--serif); font-size: 16.5px; line-height: 1.8; }
+  .proofbox .prow:last-child { border-bottom: 0; }
+  .proofbox .pno { flex: 0 0 34px; font-family: var(--sans); font-size: 12px; color: var(--brand); padding-top: 4px; }
+  .proofbox .pbody { flex: 1 1 auto; }
+  .proofbox .pbasis { display: block; font-family: var(--sans); font-size: 12.5px; color: var(--ink3); }
+  .proofbox .prow.is-dim { opacity: .35; }
+  .proofbox .prow.is-on { background: #fbf5e8; }
+  .proofbox .prow.is-on .pbody { color: var(--brand-deep); font-weight: 600; }
+  .numline { margin-top: 12px; padding: 4px 6px 0; }
+  .numline svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage svg circle[fill="transparent"] { cursor: grab; touch-action: none; }
+  .stage svg circle[fill="transparent"]:active { cursor: grabbing; }
+  .stability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 760px) {
+    .angle-grid, .side-grid { grid-template-columns: repeat(3, 1fr); }
+    .angle-grid .cell b { font-size: 17px; }
+    .side-grid b { font-size: 15px; }
+    .stability-grid { grid-template-columns: 1fr; }
+    .stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .stage svg { min-width: 520px; }
+    .proofbox .prow { font-size: 15px; }
+  }
+
+  /* —— 第 16/17 章：变形链、整数吸附手柄、面积模型 —— */
+  .chain { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; overflow: hidden; }
+  .chain__row { display: grid; grid-template-columns: 26px minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line-soft); opacity: .38; transition: opacity .18s; }
+  .chain__row:last-child { border-bottom: 0; }
+  .chain__row.is-on { opacity: 1; }
+  .chain__row.is-cur { background: #fbf5e8; }
+  .chain__no { padding-top: 4px; font-family: var(--sans); font-size: 12px; color: var(--brand); }
+  .chain__expr { font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .chain__expr b { color: var(--brand-deep); }
+  .chain__basis { padding-top: 5px; font-size: 12.5px; line-height: 1.6; color: var(--ink3); }
+  .chain__bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
+  .chain__bar .btn { min-height: 36px; padding: 6px 14px; font-size: 13px; }
+  .chain__count { margin-left: auto; font-size: 12.5px; color: var(--ink3); }
+  .snap-note { margin-top: 8px; font-size: 12.5px; color: var(--ink3); }
+  .snap-note b { color: var(--brand); }
+  .area-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .area-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(131,64,26,.25); }
+  .stackbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .stackbar .btn { min-height: 38px; padding: 7px 14px; }
+  @media (max-width: 760px) {
+    .chain__row { grid-template-columns: 22px 1fr; }
+    .chain__basis { grid-column: 2; padding-top: 0; }
+    /* 第 16/17 章的图里有拖动手柄，窄屏必须整图可见，不能让手柄藏在横向滚动外 */
+    .stage { overflow-x: visible; }
+    .stage svg { min-width: 0; width: 100%; }
+  }
+
+  /* —— 第 22/23 章：函数坐标纸、表达式、对应表 —— */
+  .plane-stage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .plane-stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .plane .grid-line { stroke: #e8ddc8; stroke-width: 1; }
+  .plane .axis { stroke: #8a7a60; stroke-width: 1.6; }
+  .plane .axis-label { fill: #96886f; font-size: 11.5px; font-family: var(--sans); }
+  .plane .axis-name { fill: #5f5443; font-size: 14px; font-family: var(--serif); font-style: italic; }
+  .curve { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .curve--muted { stroke: #cbb994; stroke-width: 2; }
+  .curve--hot { stroke: var(--brand); stroke-width: 3.4; }
+  .curve--dash { stroke: var(--ochre); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  .dot { fill: var(--brand); stroke: #fffdf8; stroke-width: 1.4; }
+  .dot--open { fill: #fffdf8; stroke: var(--brand); stroke-width: 2; }
+  .dot--soft { fill: var(--ochre); stroke: #fffdf8; stroke-width: 1.4; }
+  .guide { stroke: #2f6f8f; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .plane-label { fill: #83401a; font-size: 13px; font-family: var(--serif); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+  .plane-label--sm { font-size: 11.5px; fill: #5f5443; font-family: var(--sans); }
+  .fade { transition: opacity .18s ease; }
+
+  .rep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .rep { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; text-align: left; min-height: 44px; }
+  .rep:hover { border-color: var(--ochre); }
+  .rep.is-on { border-color: var(--brand); background: #fbf5e8; box-shadow: 0 0 0 2px rgba(163,84,31,.10); }
+  .rep h3 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: .06em; color: var(--brand); }
+  .rep p { margin: 0; text-align: center; font-family: var(--serif); font-size: 21px; color: var(--brand-deep); }
+  .rep .y-table { margin-top: 0; }
+  .rep svg { display: block; width: 100%; height: auto; }
+
+  .y-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  .y-table th, .y-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .y-table th { background: #f7efdd; font-size: 12.5px; color: var(--brand-deep); font-weight: 600; }
+  .y-table td { font-family: var(--serif); font-size: 16px; }
+  .y-table td.is-hot { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .scenario { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; min-height: 44px; }
+  .scenario:hover { border-color: var(--ochre); }
+  .scenario.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .scenario small { display: block; font-size: 12px; color: var(--ink3); }
+  .scenario b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+
+  .expr-card { margin-top: 12px; padding: 14px 16px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; text-align: center; font-family: var(--serif); font-size: 26px; color: var(--brand-deep); }
+  .expr-card small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; color: var(--ink2); }
+  .expr-line { font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .expr-line b { color: var(--brand-deep); }
+  .rule-list { margin: 10px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--ink2); }
+  .rule-list li { margin-top: 6px; }
+  .rule-list b { color: var(--brand-deep); }
+
+  .domain-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .domain-tabs button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 42px; }
+  .domain-tabs button:hover { border-color: var(--ochre); }
+  .domain-tabs button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .domain-note { margin-top: 8px; font-size: 12.5px; color: var(--ink3); }
+  .domain-note b { color: var(--brand); }
+
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .ineq-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ineq-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; cursor: pointer; min-height: 42px; }
+  .ineq-bar button:hover { border-color: var(--ochre); }
+  .ineq-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .line-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .line-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .line-bar button:hover { border-color: var(--ochre); }
+  .line-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .rep-grid, .scenario-grid, .split-grid { grid-template-columns: 1fr; }
+    .plane-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .plane-stage svg { min-width: 460px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=23.1.1" target="_top">← 返回 23.1.1</a>
+  <span class="bar__crumb">八下 · 第 23 章 一次函数 · 23.1.1</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">一次函数 · 2024 人教版 · 八下第 23 章</p>
+    <h1>一次函数的概念<small>形如 y＝kx＋b（k、b 是常数，k≠0）的函数叫一次函数；b＝0 时，y＝kx 是正比例函数。</small></h1>
+    <div class="badges"><span class="badge badge--brand">一次函数 · 三个屏</span>
+      <span class="badge">k、b 辨认 · 正比例</span>
+      <span class="badge">整数滑杆 · 5 题检测</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">先从三个实际情境抽象出 y＝kx＋b，再辨认哪些式子是一次函数、哪些是正比例函数，最后用整数滑杆看清 k、b 与函数值的变化。对应课本 p121–123。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>从三个情境抽象出同一个形式</h2></div>
+    <p class="sec-sub">点一张情境卡，看看它们的函数关系式有什么共同点。</p>
+    <div class="card">
+      <div class="scenario-grid" id="scGrid">
+        <button class="scenario is-on" type="button" data-sc="car">
+          <small>汽车以 60 km/h 匀速行驶</small><b>s＝60t</b>
+        </button>
+        <button class="scenario" type="button" data-sc="spring">
+          <small>弹簧原长 10 cm，每挂 1 kg 伸长 2 cm</small><b>l＝10＋2m</b>
+        </button>
+        <button class="scenario" type="button" data-sc="water">
+          <small>水池原有水 10 m³，每小时注水 2 m³</small><b>V＝10＋2t</b>
+        </button>
+      </div>
+      <div class="expr-card" id="scExpr">y＝kx＋b<small>k、b 是常数，k≠0</small></div>
+      <div class="readout" id="scReadout"></div>
+      <p class="domain-note"><b>共同点：</b>自变量的次数都是 1，都可以写成「常数×自变量＋常数」的形式。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>辨认：一次函数与正比例函数</h2></div>
+    <p class="sec-sub">先看能不能写成 y＝kx＋b，再看 k 是否为 0、b 是否为 0。</p>
+    <div class="card">
+      <table class="y-table">
+        <tr><th>函数</th><th>k</th><th>b</th><th>判断</th></tr>
+        <tr><td>y＝2x＋1</td><td>2</td><td>1</td><td>一次函数</td></tr>
+        <tr><td>y＝−3x</td><td>−3</td><td>0</td><td>正比例函数，也是一次函数</td></tr>
+        <tr><td>y＝3x−2</td><td>3</td><td>−2</td><td>一次函数</td></tr>
+        <tr><td>y＝5</td><td>0</td><td>5</td><td>不是一次函数（k＝0）</td></tr>
+        <tr><td>y＝x²＋1</td><td>—</td><td>—</td><td>不是一次函数（次数为 2）</td></tr>
+        <tr><td>y＝2/x</td><td>—</td><td>—</td><td>不是一次函数（x 在分母）</td></tr>
+      </table>
+      <div class="readout" id="typeReadout"><b>判断顺序：</b>先化成 y＝kx＋b 的形式，再检查 k≠0；b＝0 时是正比例函数。</div>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>k、b、x 三个滑杆：表达式与函数值</h2></div>
+    <p class="sec-sub">拖滑杆改变 k、b、x，观察表达式、类型和函数值怎样一起变。</p>
+    <div class="card">
+      <div class="expr-card" id="paramExpr">y＝2x＋1</div>
+      <div class="slider-row">
+        <label for="kRange">k 的值</label>
+        <input type="range" id="kRange" min="-4" max="4" step="1" value="2">
+        <span class="slider-val" id="kVal">2</span>
+      </div>
+      <div class="slider-row">
+        <label for="bRange">b 的值</label>
+        <input type="range" id="bRange" min="-5" max="5" step="1" value="1">
+        <span class="slider-val" id="bVal">1</span>
+      </div>
+      <div class="slider-row">
+        <label for="xRange">x 的值</label>
+        <input type="range" id="xRange" min="0" max="4" step="1" value="2">
+        <span class="slider-val" id="xVal">2</span>
+      </div>
+      <div class="readout" id="paramReadout"></div>
+      <div class="readout" id="paramValue"></div>
+      <p class="domain-note"><b>注意：</b>k＝0 时不是一次函数；b＝0 时是正比例函数。函数值要把 x 的值代入解析式再算。</p>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>忽略 k≠0</h3><p>y＝kx＋b 中必须 <b>k≠0</b>；k＝0 时 y＝b 是常数函数，不是一次函数。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>把正比例函数排除在外</h3><p>b＝0 时 y＝kx 是正比例函数，它<b>也是一次函数</b>。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>把二次、分式当一次函数</h3><p>自变量的次数必须是 1，且不能出现在分母里；y＝x²＋1、y＝2/x 都不是一次函数。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>求 k、b 时符号出错</h3><p>代入点的坐标时，横坐标是 x、纵坐标是 y；注意常数项的符号。</p></div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="sec-head"><span class="sec-no">05</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      一次函数的判定只看两点：<b>能化成 y＝kx＋b</b>，且 <b>k≠0</b>。b＝0 时是正比例函数，它也是一次函数；b≠0 时只是一次函数。
+      <p class="transfer"><b>最容易丢分：</b>忘记 k≠0；把 y＝5 当成一次函数；把正比例函数排除在一次函数外；代入点时把横纵坐标弄反。</p>
+      <div class="exam">
+        <b>长春落点：</b>长春近五年常在选择题、填空题中考查一次函数与正比例函数的辨认、k 与 b 的取值；解答题则先根据实际情境写 y＝kx＋b，再求参数。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">06</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 下列函数中，是一次函数的是（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">y＝−2x＋3</button>
+          <button type="button" data-ok="0">y＝x²＋1</button>
+          <button type="button" data-ok="0">y＝2/x</button>
+          <button type="button" data-ok="0">y＝5</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>一次函数必须能写成 y＝kx＋b，且 k≠0；y＝5 中 k＝0，y＝x²＋1 次数为 2，y＝2/x 中 x 在分母。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 正比例函数 y＝−3x 中，k＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">−3</button>
+          <button type="button" data-ok="0">3</button>
+          <button type="button" data-ok="0">0</button>
+          <button type="button" data-ok="0">−3x</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>正比例函数写成 y＝kx，对照得 k＝−3，b＝0。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. 一次函数 y＝2x−5 中，b＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">−5</button>
+          <button type="button" data-ok="0">5</button>
+          <button type="button" data-ok="0">2</button>
+          <button type="button" data-ok="0">−2</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>对照 y＝kx＋b，k＝2，b＝−5；注意常数项的符号。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 若 y＝(m−2)x＋1 是一次函数，则 m 满足（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">m≠2</button>
+          <button type="button" data-ok="0">m＝2</button>
+          <button type="button" data-ok="0">m＞2</button>
+          <button type="button" data-ok="0">m≠0</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>一次函数要求一次项系数不为 0，所以 m−2≠0，即 m≠2。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. 已知一次函数 y＝kx＋2 的图象经过点 (1,5)，则 k＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">3</button>
+          <button type="button" data-ok="0">2</button>
+          <button type="button" data-ok="0">5</button>
+          <button type="button" data-ok="0">−3</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>把 (1,5) 代入：5＝k×1＋2，所以 k＝3。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版八年级下册 · 第 23 章 一次函数 23.1.1 一次函数的概念</span>
+    <span>核对日期：2026-12-02（电子课本 p.121–123）</span>
+    <span>模型版本：1（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+  <p class="is-hidden" id="presetNote"></p>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 23.1.1 一次函数的概念</h2>
+  <p>2024 人教版八下第二十三章 23.1（p121–123）。核对日期 2026-12-03。</p>
+
+  <h3>本节目标</h3>
+  <p>理解一次函数 y＝kx＋b（k≠0）的定义；知道正比例函数是一次函数中 b＝0 的特殊情形；会判断一个式子是否为一次函数，并能指出 k、b。</p>
+
+  <h3>3 分钟开场</h3>
+  <p>先给三个情境，让学生各自写关系式，再把 s＝60t、l＝10＋2m、V＝10＋2t 并排，问「它们长得像不像」。引导学生说出「常数乘自变量再加常数」，自然给出 y＝kx＋b。</p>
+
+  <h3>板书提纲</h3>
+  <ol>
+    <li>一次函数：y＝kx＋b（k、b 是常数，k≠0）。</li>
+    <li>正比例函数：y＝kx（k≠0），是 b＝0 的一次函数。</li>
+    <li>判断：先化形式，再查 k≠0；x 的次数必须是 1，且不能在分母。</li>
+    <li>函数值：把 x 的值代入解析式。</li>
+  </ol>
+
+  <h3>最容易错的地方</h3>
+  <p>学生常把 y＝5 当成一次函数。屏幕上把 k＝0 的情形单独说清：一次函数要求 k≠0，所以 y＝5 是常数函数。另一个高频错误是把正比例函数排除在一次函数之外，要强调「b＝0 的特殊情形」。</p>
+
+  <h3>易错点</h3>
+  <ol>
+    <li>忽略 k≠0。</li>
+    <li>把正比例函数排除在一次函数外。</li>
+    <li>把 y＝x²＋1、y＝2/x 当成一次函数。</li>
+    <li>代入点时横纵坐标弄反，导致 k、b 符号出错。</li>
+  </ol>
+
+  <h3>与中考的衔接</h3>
+  <p>长春卷常在选择题、填空题中直接考辨认与 k、b 的取值；解答题先根据行程、计费、注水等情境写 y＝kx＋b，再用待定系数法求参数。要求学生先写「设 y＝kx＋b（k≠0）」。</p>
+
+  <h3>课后 1 题</h3>
+  <p>已知 y＝(m−1)x＋3 是一次函数，求 m 的取值范围；当 m＝3 时，写出解析式。答：m≠1；y＝2x＋3。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 10) / 10).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var G = window.G = {};
+  G.add = function (a, b) { return [a[0] + b[0], a[1] + b[1]]; };
+  G.sub = function (a, b) { return [a[0] - b[0], a[1] - b[1]]; };
+  G.mul = function (a, k) { return [a[0] * k, a[1] * k]; };
+  G.dot = function (a, b) { return a[0] * b[0] + a[1] * b[1]; };
+  G.cross = function (a, b) { return a[0] * b[1] - a[1] * b[0]; };
+  G.len = function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1]); };
+  G.dist = function (a, b) { return G.len(G.sub(a, b)); };
+  G.unit = function (a) { var l = G.len(a) || 1; return [a[0] / l, a[1] / l]; };
+  G.mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  G.lerp = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+
+  /* 从 V 沿 dir 方向延伸 len，遇到画布边界就缩短，避免线段穿出画布 */
+  G.ray = function (V, dir, len) {
+    var u = G.unit(dir), L = len;
+    var box = { x1: 28, x2: 652, y1: 28, y2: 372 };
+    if (u[0] > 1e-6) L = Math.min(L, (box.x2 - V[0]) / u[0]);
+    if (u[0] < -1e-6) L = Math.min(L, (box.x1 - V[0]) / u[0]);
+    if (u[1] > 1e-6) L = Math.min(L, (box.y2 - V[1]) / u[1]);
+    if (u[1] < -1e-6) L = Math.min(L, (box.y1 - V[1]) / u[1]);
+    return G.add(V, G.mul(u, Math.max(24, L)));
+  };
+
+  /* 角 ∠PVQ（顶点 V），返回 0–180 度 */
+  G.angle = function (V, P, Q) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var c = Math.max(-1, Math.min(1, G.dot(u, v)));
+    return Math.acos(c) * 180 / Math.PI;
+  };
+
+  /* P 到直线 AB 的垂足，t 为垂足在 AB 上的参数（0–1 在边内） */
+  G.foot = function (P, A, B) {
+    var ab = G.sub(B, A), d = G.dot(ab, ab) || 1;
+    var t = G.dot(G.sub(P, A), ab) / d;
+    return { p: G.add(A, G.mul(ab, t)), t: t };
+  };
+
+  /* 从 A 出发的内角平分线与 BC 的交点 */
+  G.bisFoot = function (A, B, C) {
+    var u = G.unit(G.sub(B, A)), v = G.unit(G.sub(C, A));
+    var d = [u[0] + v[0], u[1] + v[1]];
+    var e = G.sub(C, B);
+    var den = G.cross(d, e);
+    if (Math.abs(den) < 1e-9) return { p: G.mid(B, C), t: 0.5 };
+    var t = G.cross(G.sub(B, A), d) / den;
+    return { p: G.lerp(B, C, t), t: t };
+  };
+
+  /* 三条高的交点；返回 null 表示退化 */
+  G.ortho = function (A, B, C) {
+    var e1 = G.sub(C, B), e2 = G.sub(C, A);
+    var d1 = [-e1[1], e1[0]], d2 = [-e2[1], e2[0]];
+    var den = G.cross(d1, d2);
+    if (Math.abs(den) < 1e-9) return null;
+    var t = G.cross(G.sub(B, A), d1) / den;
+    return G.add(B, G.mul(d2, t));
+  };
+
+  /* 内心：按对边长度加权 */
+  G.incenter = function (A, B, C) {
+    var a = G.dist(B, C), b = G.dist(C, A), c = G.dist(A, B), s = a + b + c || 1;
+    return [(a * A[0] + b * B[0] + c * C[0]) / s, (a * A[1] + b * B[1] + c * C[1]) / s];
+  };
+
+  G.centroid = function (A, B, C) {
+    return [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  };
+
+  /* 顶点 V 处、夹在射线 VP、VQ 之间的圆弧（取小于 180° 的一侧） */
+  G.arc = function (V, P, Q, r) {
+    var u = G.sub(P, V), v = G.sub(Q, V);
+    var a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+    var p1 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)];
+    var p2 = [V[0] + r * Math.cos(a2), V[1] + r * Math.sin(a2)];
+    var sweep = G.cross(u, v) > 0 ? 1 : 0;
+    return "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 0 " + sweep + " " + p2[0] + " " + p2[1];
+  };
+
+  /* 角平分线方向上的标签位置 */
+  G.arcLabel = function (V, P, Q, r) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var b = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(b) < 1e-6) return G.add(V, [0, -r]);
+    b = G.unit(b);
+    return G.add(V, G.mul(b, r + 15));
+  };
+
+  /* 直角标记：F 为垂足，U 沿对边方向，V 指向顶点，均需单位向量 */
+  G.rightMark = function (F, U, V, s) {
+    var p1 = G.add(F, G.mul(U, s));
+    var p2 = G.add(p1, G.mul(V, s));
+    var p3 = G.add(F, G.mul(V, s));
+    return "M" + p1[0] + " " + p1[1] + " L" + p2[0] + " " + p2[1] + " L" + p3[0] + " " + p3[1];
+  };
+
+  /* 顶点标签位置：沿外角平分线向外，避开两条边与延长线 */
+  G.vertexSpot = function (V, P, Q, d) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var b = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(b) < 1e-6) return G.add(V, [0, -d]);
+    b = G.unit(b);
+    return G.add(V, G.mul(b, -d));
+  };
+
+  G.attrs = function (base, extra) {
+    var o = {}, k;
+    for (k in base) if (base.hasOwnProperty(k)) o[k] = base[k];
+    for (k in extra) if (extra.hasOwnProperty(k)) o[k] = extra[k];
+    return o;
+  };
+
+  G.line = function (parent, A, B, extra) {
+    return C6.svg("line", G.attrs({
+      x1: A[0], y1: A[1], x2: B[0], y2: B[1], stroke: "#a3541f", "stroke-width": 2
+    }, extra || {}), parent);
+  };
+
+  G.circle = function (parent, P, r, extra) {
+    return C6.svg("circle", G.attrs({ cx: P[0], cy: P[1], r: r }, extra || {}), parent);
+  };
+
+  G.txt = function (parent, P, str, extra) {
+    var t = C6.svg("text", G.attrs({
+      x: P[0], y: P[1], "font-size": 13, fill: "#83401a", "text-anchor": "middle", class: "lab"
+    }, extra || {}), parent);
+    t.textContent = str;
+    return t;
+  };
+
+  /* 顶点标签：沿“重心 → 顶点”方向外推 */
+  G.vertexLabel = function (parent, P, center, name, extra) {
+    var d = G.sub(P, center);
+    if (G.len(d) < 1e-6) d = [0, -1];
+    d = G.unit(d);
+    return G.txt(parent, G.add(P, G.mul(d, 20)), name, G.attrs({ "font-size": 16, "font-weight": 600 }, extra || {}));
+  };
+
+  /* 画一个角的弧与度数，返回文字节点 */
+  G.angleMark = function (parent, V, P, Q, r, label, color, size) {
+    var c = color || "#a3541f";
+    C6.svg("path", { d: G.arc(V, P, Q, r), fill: "none", stroke: c, "stroke-width": 1.8 }, parent);
+    return G.txt(parent, G.arcLabel(V, P, Q, r), label, { fill: c, "font-size": size || 12.5 });
+  };
+
+  /* 拖动：在 svg 上按下 hit 区域后，把指针位置交给 onMove；onUp 可选 */
+  G.drag = function (svg, hit, onMove, onUp, onStart) {
+    var active = false;
+    /* 拖动手柄统一置顶，避免被后画的点、线、标签挡住 */
+    if (hit.parentNode) hit.parentNode.appendChild(hit);
+    hit.style.cursor = "grab";
+    hit.addEventListener("pointerdown", function (ev) {
+      active = true;
+      hit.style.cursor = "grabbing";
+      ev.preventDefault();
+      if (hit.setPointerCapture) hit.setPointerCapture(ev.pointerId);
+      if (onStart) onStart(C6.pt(svg, ev));
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!active) return;
+      ev.preventDefault();
+      onMove(C6.pt(svg, ev));
+    });
+    function stop() {
+      if (!active) return;
+      active = false;
+      hit.style.cursor = "grab";
+      if (onUp) onUp();
+    }
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+  };
+
+  /* 三点共线判据：|叉积| / 2 即面积 */
+  G.area2 = function (A, B, C) { return Math.abs(G.cross(G.sub(B, A), G.sub(C, A))) / 2; };
+
+  /* —— 第 14 章：平移、旋转、翻折、点到直线距离 —— */
+  G.trans = function (P, v) { return [P[0] + v[0], P[1] + v[1]]; };
+  G.rot = function (P, O, deg) {
+    var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    var x = P[0] - O[0], y = P[1] - O[1];
+    return [O[0] + x * c - y * s, O[1] + x * s + y * c];
+  };
+  G.reflect = function (P, A, B) {
+    var f = G.foot(P, A, B).p;
+    return [2 * f[0] - P[0], 2 * f[1] - P[1]];
+  };
+  /* 点 P 到直线 AB 的距离 */
+  G.lineDist = function (P, A, B) {
+    var ab = G.sub(B, A), l = G.len(ab) || 1;
+    return Math.abs(G.cross(G.sub(P, A), ab)) / l;
+  };
+  /* 顶点 V 处内角平分线的单位方向 */
+  G.bisDir = function (V, P, Q) {
+    var u = G.unit(G.sub(P, V)), v = G.unit(G.sub(Q, V));
+    var d = [u[0] + v[0], u[1] + v[1]];
+    if (G.len(d) < 1e-9) return [0, -1];
+    return G.unit(d);
+  };
+  /* 两边 a、b 及其夹角 theta（度）对应的第三边 */
+  G.thirdSide = function (a, b, theta) {
+    var r = theta * Math.PI / 180;
+    return Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(r)));
+  };
+})();
+
+(function () {
+  "use strict";
+  var G = window.G;
+  /* 整数吸附：把 v 吸到 origin + k*step，默认 20px 一格 */
+  G.snap = function (v, step, origin) {
+    step = step || 20;
+    origin = origin || 0;
+    return origin + Math.round((v - origin) / step) * step;
+  };
+  G.snapXY = function (p, step, ox, oy) {
+    return { x: G.snap(p.x, step, ox || 0), y: G.snap(p.y, step, oy || 0) };
+  };
+  /* 变形链：步骤、依据、上一步/下一步/重置，每步回调 onStep(i, step) */
+  G.chain = function (cfg) {
+    var root = cfg.root, steps = cfg.steps || [], i = 0;
+    if (!root) return null;
+    root.classList.add("chain");
+    root.innerHTML = '<div class="chain__list"></div>' +
+      '<div class="chain__bar">' +
+      '<button class="btn" type="button" data-chain="prev">上一步</button>' +
+      '<button class="btn btn--primary" type="button" data-chain="next">下一步</button>' +
+      '<button class="btn" type="button" data-chain="reset">重置</button>' +
+      '<span class="chain__count"></span></div>';
+    var list = root.querySelector(".chain__list");
+    var prev = root.querySelector('[data-chain="prev"]');
+    var next = root.querySelector('[data-chain="next"]');
+    var reset = root.querySelector('[data-chain="reset"]');
+    var count = root.querySelector(".chain__count");
+    function render() {
+      var html = "", k;
+      for (k = 0; k < steps.length; k++) {
+        var on = k <= i ? " is-on" : "";
+        var cur = k === i ? " is-cur" : "";
+        html += '<div class="chain__row' + on + cur + '">' +
+          '<span class="chain__no">' + (k + 1) + '</span>' +
+          '<span class="chain__expr">' + steps[k].expr + '</span>' +
+          '<span class="chain__basis">' + (steps[k].basis || "") + '</span></div>';
+      }
+      list.innerHTML = html;
+      count.textContent = "第 " + (i + 1) + " / " + steps.length + " 步";
+      prev.disabled = i === 0;
+      next.disabled = i >= steps.length - 1;
+      if (cfg.onStep) cfg.onStep(i, steps[i]);
+    }
+    prev.addEventListener("click", function () { if (i > 0) { i--; render(); } });
+    next.addEventListener("click", function () { if (i < steps.length - 1) { i++; render(); } });
+    reset.addEventListener("click", function () { i = 0; render(); });
+    render();
+    return {
+      go: function (k) { i = Math.max(0, Math.min(steps.length - 1, k)); render(); },
+      index: function () { return i; }
+    };
+  };
+})();
+
+(function () {
+  "use strict";
+  var F = window.F = {};
+
+  F.clear = function (node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  };
+  /* 负号统一成数学减号 */
+  F.num = function (v) { return String(v).replace("-", "−"); };
+  F.signed = function (v) {
+    if (v > 0) return "＋" + v;
+    if (v < 0) return "−" + Math.abs(v);
+    return "";
+  };
+
+  /* 坐标纸：o = {x0,y0,ux,uy,xmin,xmax,ymin,ymax,labelStepX,labelStepY,noGrid}
+     x0/y0 是原点的像素位置，ux/uy 是每单位的像素数（y 向上为正）。
+     返回 {px,py,g}，像素坐标一律为整数。 */
+  F.plane = function (parent, o) {
+    var g = C6.svg("g", { class: "plane" }, parent);
+    var ux = o.ux, uy = o.uy, x0 = o.x0, y0 = o.y0;
+    var xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax;
+    var x, y;
+    function px(x) { return x0 + x * ux; }
+    function py(y) { return y0 - y * uy; }
+    if (!o.noGrid) {
+      for (x = xmin; x <= xmax; x += 1) {
+        if (x === 0) continue;
+        C6.svg("line", { x1: px(x), y1: py(ymin), x2: px(x), y2: py(ymax), class: "grid-line" }, g);
+      }
+      for (y = ymin; y <= ymax; y += 1) {
+        if (y === 0) continue;
+        C6.svg("line", { x1: px(xmin), y1: py(y), x2: px(xmax), y2: py(y), class: "grid-line" }, g);
+      }
+    }
+    C6.svg("line", { x1: px(xmin), y1: py(0), x2: px(xmax), y2: py(0), class: "axis" }, g);
+    C6.svg("line", { x1: px(0), y1: py(ymin), x2: px(0), y2: py(ymax), class: "axis" }, g);
+    var sx = o.labelStepX || 1, sy = o.labelStepY || 1;
+    for (x = xmin; x <= xmax; x += sx) {
+      if (x === 0) continue;
+      C6.svg("text", { x: px(x), y: py(0) + 15, class: "axis-label", "text-anchor": "middle" }, g).textContent = F.num(x);
+    }
+    for (y = ymin; y <= ymax; y += sy) {
+      if (y === 0) continue;
+      C6.svg("text", { x: px(0) - 6, y: py(y) + 4, class: "axis-label", "text-anchor": "end" }, g).textContent = F.num(y);
+    }
+    C6.svg("text", { x: px(0) - 7, y: py(0) + 15, class: "axis-label", "text-anchor": "end" }, g).textContent = "0";
+    C6.svg("text", { x: px(xmax) + 10, y: py(0) + 4, class: "axis-name" }, g).textContent = "x";
+    C6.svg("text", { x: px(0) + 8, y: py(ymax) - 8, class: "axis-name" }, g).textContent = "y";
+    return { g: g, px: px, py: py, x0: x0, y0: y0, ux: ux, uy: uy };
+  };
+
+  F.dot = function (parent, P, cls) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: 4.5, class: cls || "dot" }, parent);
+  };
+  F.openDot = function (parent, P, r) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: r || 5, class: "dot--open" }, parent);
+  };
+  F.seg = function (parent, A, B, cls) {
+    return C6.svg("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: cls || "curve" }, parent);
+  };
+  F.path = function (parent, list, cls) {
+    var d = "", i;
+    for (i = 0; i < list.length; i++) {
+      d += (i ? " L" : "M") + list[i][0] + " " + list[i][1];
+    }
+    return C6.svg("path", { d: d, class: cls || "curve" }, parent);
+  };
+  F.text = function (parent, P, str, cls, anchor) {
+    var lab = C6.svg("text", {
+      x: P[0], y: P[1], class: cls || "plane-label", "text-anchor": anchor || "middle"
+    }, parent);
+    lab.textContent = str;
+    return lab;
+  };
+  /* 滑杆：读取整数并即时回调 */
+  F.range = function (id, fn) {
+    var el = C6.$(id);
+    if (!el) return null;
+    el.addEventListener("input", function () { fn(parseInt(el.value, 10)); });
+    return el;
+  };
+  /* 一次函数表达式 y＝kx＋b，处理 k＝±1、b＝0 */
+  F.expr = function (k, b) {
+    var kp;
+    if (k === 1) kp = "x";
+    else if (k === -1) kp = "−x";
+    else kp = F.num(k) + "x";
+    if (b === 0) return "y＝" + kp;
+    return "y＝" + kp + F.signed(b);
+  };
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var grid = $("scGrid");
+  if (!grid) return;
+
+  var info = {
+    car: {
+      expr: "s＝60t",
+      note: "60 是常量，t、s 是变量；b＝0，是正比例函数。",
+      read: "<b>s＝60t：形如 y＝kx，k＝60，b＝0。</b><small>这是正比例函数，也是一次函数。</small>"
+    },
+    spring: {
+      expr: "l＝10＋2m",
+      note: "10 是原长，2 是每千克伸长量；m 是自变量。",
+      read: "<b>l＝10＋2m：形如 y＝kx＋b，k＝2，b＝10。</b><small>这是一次函数，b≠0，不是正比例函数。</small>"
+    },
+    water: {
+      expr: "V＝10＋2t",
+      note: "原有 10 m³，每小时增加 2 m³；t 是自变量。",
+      read: "<b>V＝10＋2t：形如 y＝kx＋b，k＝2，b＝10。</b><small>这是一次函数；b 表示初始水量。</small>"
+    }
+  };
+
+  var btns = grid.querySelectorAll("button");
+  function scShow(key) {
+    btns.forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-sc") === key); });
+    $("scExpr").innerHTML = info[key].expr + "<small>" + info[key].note + "</small>";
+    $("scReadout").innerHTML = info[key].read;
+  }
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () { scShow(b.getAttribute("data-sc")); });
+  });
+  scShow("car");
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var kEl = $("kRange");
+  if (!kEl) return;
+  var k = 2, b = 1, x = 2;
+
+  function paramDraw() {
+    var y = k * x + b;
+    $("kVal").textContent = F.num(k);
+    $("bVal").textContent = F.num(b);
+    $("xVal").textContent = String(x);
+    $("paramExpr").textContent = F.expr(k, b);
+    if (k === 0) {
+      $("paramReadout").innerHTML = "<b>k＝0：y＝" + F.num(b) + " 是常数函数，不是一次函数。</b><small>一次函数要求一次项系数 k≠0。</small>";
+    } else if (b === 0) {
+      $("paramReadout").innerHTML = "<b>k＝" + F.num(k) + "，b＝0：" + F.expr(k, 0) + " 是正比例函数。</b><small>正比例函数也是一次函数。</small>";
+    } else {
+      $("paramReadout").innerHTML = "<b>k＝" + F.num(k) + "，b＝" + F.num(b) + "：这是一次函数。</b><small>b≠0，所以不是正比例函数。</small>";
+    }
+    var kk = k < 0 ? "(" + F.num(k) + ")" : String(k);
+    $("paramValue").innerHTML = "<b>当 x＝" + x + " 时，y＝" + kk + "×" + x + F.signed(b) + "＝" + F.num(y) + "。</b>";
+  }
+
+  F.range("kRange", function (v) { k = v; paramDraw(); });
+  F.range("bRange", function (v) { b = v; paramDraw(); });
+  F.range("xRange", function (v) { x = v; paramDraw(); });
+  paramDraw();
+})();
+
+</script>
+</body>
+</html>

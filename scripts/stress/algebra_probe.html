@@ -450,6 +450,70 @@
       }
     },
     {
+      name: "23.1.1 k＝0 非一次函数 + b＝0 正比例",
+      page: "models/8b/23/23.1.1.html",
+      run: function (d) {
+        setRange(d, "kRange", 0);
+        var t1 = d.getElementById("paramReadout").textContent;
+        setRange(d, "kRange", 3);
+        setRange(d, "bRange", 0);
+        setRange(d, "xRange", 4);
+        var e = d.getElementById("paramExpr").textContent;
+        var t2 = d.getElementById("paramReadout").textContent;
+        var v = d.getElementById("paramValue").textContent;
+        return { ok: t1.indexOf("不是一次函数") >= 0 && e.indexOf("y＝3x") >= 0 && t2.indexOf("正比例函数") >= 0 && v.indexOf("12") >= 0, got: t1 + " → " + e + "，" + t2 + "，" + v };
+      }
+    },
+    {
+      name: "23.2.1 k＜0 下降 + b 平移 + 待定系数五步",
+      page: "models/8b/23/23.2.1.html",
+      run: function (d) {
+        setRange(d, "kRange", -2);
+        var t1 = d.getElementById("kReadout").textContent;
+        setRange(d, "bRange", -3);
+        var t2 = d.getElementById("bReadout").textContent;
+        var next = d.querySelector('#fitChain [data-chain="next"]');
+        if (!next) return { ok: false, got: "没有下一步" };
+        next.click(); next.click(); next.click(); next.click();
+        var c = d.getElementById("fitChain").querySelector(".chain__count").textContent;
+        var line = d.getElementById("fitLine");
+        var op = line ? (line.style.opacity || "1") : "0";
+        return { ok: t1.indexOf("减小") >= 0 && t2.indexOf("(0,−3)") >= 0 && c.indexOf("第 5 / 5 步") >= 0 && op === "1", got: t1 + " → " + t2 + " → " + c + "；线透明度 " + op };
+      }
+    },
+    {
+      name: "23.3 方程解 x＝2 + 不等式 x＜2 + 交点 (3,2)",
+      page: "models/8b/23/23.3.html",
+      run: function (d) {
+        setRange(d, "eqRange", 2);
+        var t1 = d.getElementById("eqReadout").textContent;
+        var lt = d.querySelector('#ineqModes button[data-ineq="lt"]');
+        if (!lt) return { ok: false, got: "没有不等式按钮" };
+        lt.click();
+        var t2 = d.getElementById("ineqReadout").textContent;
+        var one = d.querySelector('#sysModes button[data-line="1"]');
+        if (!one) return { ok: false, got: "没有直线按钮" };
+        one.click();
+        var t3 = d.getElementById("sysReadout").textContent;
+        d.querySelector('#sysModes button[data-line="both"]').click();
+        var t4 = d.getElementById("sysReadout").textContent;
+        return { ok: t1.indexOf("x＝2") >= 0 && t2.indexOf("x＜2") >= 0 && t3.indexOf("只看 l₁") >= 0 && t4.indexOf("(3,2)") >= 0, got: t1 + " → " + t2 + " → " + t3 + " → " + t4 };
+      }
+    },
+    {
+      name: "23.4 5 km 车费 12 元 + 两卡交点 x＝10",
+      page: "models/8b/23/23.4.html",
+      run: function (d) {
+        setRange(d, "fareRange", 5);
+        var t1 = d.getElementById("fareReadout").textContent;
+        setRange(d, "planRange", 10);
+        var t2 = d.getElementById("planReadout").textContent;
+        setRange(d, "planRange", 12);
+        var t3 = d.getElementById("planReadout").textContent;
+        return { ok: t1.indexOf("12") >= 0 && t2.indexOf("费用相同") >= 0 && t3.indexOf("A 卡更便宜") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
       name: "21.3.3 交集高亮 + 6√2 根号横线",
       page: "models/8b/21/21.3.3.html",
       run: function (d) {
