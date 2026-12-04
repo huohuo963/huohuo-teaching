@@ -1206,6 +1206,7 @@
   var R = window.R = {};
 
   R.num = function (v) { return String(v).replace("-", "−"); };
+  R.q9 = function (v) { return Math.round(v * 1e9) / 1e9; };
   R.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   R.round = function (v) { return Math.round(v); };
   R.pt = function (p) { return [Math.round(p[0]), Math.round(p[1])]; };
@@ -1215,8 +1216,8 @@
     var a = deg * Math.PI / 180;
     var dx = p[0] - c[0], dy = p[1] - c[1];
     return [
-      c[0] + dx * Math.cos(a) + dy * Math.sin(a),
-      c[1] - dx * Math.sin(a) + dy * Math.cos(a)
+      R.q9(c[0] + dx * Math.cos(a) + dy * Math.sin(a)),
+      R.q9(c[1] - dx * Math.sin(a) + dy * Math.cos(a))
     ];
   };
 
@@ -1225,8 +1226,8 @@
     var a = deg * Math.PI / 180;
     var dx = p[0] - c[0], dy = p[1] - c[1];
     return [
-      c[0] + dx * Math.cos(a) - dy * Math.sin(a),
-      c[1] + dx * Math.sin(a) + dy * Math.cos(a)
+      R.q9(c[0] + dx * Math.cos(a) - dy * Math.sin(a)),
+      R.q9(c[1] + dx * Math.sin(a) + dy * Math.cos(a))
     ];
   };
 

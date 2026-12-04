@@ -876,6 +876,10 @@
         if (!h[0]) return { ok: false, got: "没有坐标手柄" };
         drag(d, h[0], 440, 195);
         var t1 = d.getElementById("coordReadout").textContent;
+        var r90 = d.querySelector('#rotPick button[data-mode="r90"]');
+        if (!r90) return { ok: false, got: "没有 90° 按钮" };
+        r90.click();
+        var t1b = d.getElementById("coordReadout").textContent;
         var y = d.querySelector('#axisPick button[data-mode="y"]');
         if (!y) return { ok: false, got: "没有 y 轴按钮" };
         y.click();
@@ -883,7 +887,7 @@
         click(d, "paramNext");
         click(d, "paramNext");
         var t3 = d.getElementById("paramReadout").textContent;
-        return { ok: t1.indexOf("P(2,1)") >= 0 && t1.indexOf("P′(−2,−1)") >= 0 && t2.indexOf("(−3,2)") >= 0 && t3.indexOf("b＝−3") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+        return { ok: t1.indexOf("P(2,1)") >= 0 && t1.indexOf("P′(−2,−1)") >= 0 && t1b.indexOf("P′(−1,2)") >= 0 && t2.indexOf("(−3,2)") >= 0 && t3.indexOf("b＝−3") >= 0, got: t1 + " → " + t1b + " → " + t2 + " → " + t3 };
       }
     }
   ];
