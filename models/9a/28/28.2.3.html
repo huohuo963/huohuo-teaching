@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圆周角定理 · 第 28 章 圆</title>
+<script>
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.className += " embed";
+</script>
+<style>
+  :root {
+    --bg: #f5efe2; --paper: #efe6d1; --panel: #fffdf8;
+    --ink: #2b2419; --ink2: #5f5443; --ink3: #96886f;
+    --line: #e0d5be; --line-soft: #ece3d0;
+    --brand: #a3541f; --brand-deep: #83401a; --ochre: #b9863c; --orange: #cd6a2e;
+    --ok: #4f6b3a; --err: #a33b24;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 18px; background: rgba(245,239,226,.96); border-bottom: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
+  .bar__back { color: var(--brand); font-weight: 600; text-decoration: none; }
+  .bar__crumb { color: var(--ink3); }
+  .bar__tools { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tool-btn { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); cursor: pointer; }
+  .tool-btn:hover, .tool-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  .hero { padding: 8px 0 4px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; color: var(--brand); }
+  h1 { margin: 0; font-family: var(--serif); font-size: 36px; line-height: 1.3; letter-spacing: .02em; }
+  h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink2); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; color: var(--ink2); }
+  .badge--brand { border-color: rgba(163,84,31,.35); color: var(--brand); }
+  .goal { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--brand); background: #fbf5e8; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+
+  section { margin-top: 40px; scroll-margin-top: 74px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sec-no { font-family: var(--serif); font-size: 13px; letter-spacing: .12em; color: var(--brand); }
+  h2 { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.4; }
+  .sec-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink3); }
+  .card { margin-top: 16px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 10px; }
+  .card b { color: var(--brand-deep); }
+  .note { margin-top: 12px !important; font-size: 13.5px; color: var(--ink2); }
+  .note b { color: var(--brand-deep); }
+  .definition { font-family: var(--serif); font-size: 23px; line-height: 1.8; }
+  .definition mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 3px; }
+  .is-hidden { display: none !important; }
+
+  .btn { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13.5px; cursor: pointer; min-height: 40px; }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn.btn--primary { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .btn.btn--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:active { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff8ec; }
+  .btn.btn--primary:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { background: var(--paper); border-color: var(--line); color: var(--ink2); cursor: default; }
+  .btn.btn--primary:disabled { background: #cbb994; border-color: #cbb994; color: #3f3526; }
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .readout { margin-top: 10px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 20px; text-align: center; color: var(--brand-deep); }
+  .readout small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .readout.is-bad { background: #fbeee9; color: var(--err); }
+  .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .slider-row label { font-size: 13px; color: var(--ink2); min-width: 96px; }
+  .slider-row input[type="range"] { flex: 1 1 200px; min-width: 150px; accent-color: var(--brand); height: 32px; }
+  .slider-val { font-family: var(--serif); font-size: 17px; color: var(--brand-deep); min-width: 88px; text-align: right; }
+
+  .accordion { margin-top: 14px; border-top: 1px solid var(--line); }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 14px 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px; }
+  .acc-item > summary::-webkit-details-marker { display: none; }
+  .acc-item > summary::before { content: "+"; flex: 0 0 18px; font-family: var(--serif); font-size: 18px; color: var(--brand); }
+  .acc-item[open] > summary::before { content: "−"; }
+  .acc-body { padding: 0 0 16px 28px; font-size: 14px; color: var(--ink2); }
+  .acc-body p { margin: 0; }
+  .acc-body p + p { margin-top: 8px; }
+  .acc-body b { color: var(--brand-deep); }
+
+  .work { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 19px; line-height: 1.9; color: var(--ink); }
+  .work mark { background: #f3dfc0; color: var(--brand-deep); padding: 0 2px; }
+
+  .mis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .mis { padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 8px; background: var(--panel); }
+  .mis__wrong { font-size: 12px; color: var(--brand); letter-spacing: .06em; }
+  .mis h3 { margin: 4px 0 8px; font-family: var(--serif); font-size: 17px; }
+  .mis p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+  .mis p b { color: var(--ink); }
+
+  .quiz { margin-top: 16px; display: grid; gap: 12px; }
+  .q { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .q__stem { margin: 0; font-size: 15px; font-weight: 600; }
+  .q__opts { display: grid; gap: 8px; margin-top: 10px; }
+  .q__opts button { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: left; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .q__opts button:hover { border-color: var(--ochre); }
+  .q__opts button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .q__opts button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .q__opts button.is-locked { cursor: default; }
+  .q__fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .q__fb.is-open { display: block; }
+  .q__fb b { color: var(--brand-deep); }
+  .quiz__bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--ink3); }
+  .quiz__bar button { margin-left: auto; }
+
+  .conclusion { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; font-family: var(--serif); font-size: 18px; line-height: 1.8; }
+  .conclusion b { color: var(--brand-deep); }
+  .transfer { margin-top: 10px !important; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam { margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--ochre); border-radius: 8px; background: #fffdf8; font-family: var(--sans); font-size: 13.5px; color: var(--ink2); }
+  .exam b { color: var(--ink); }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 22px 42px; font-size: 12px; color: var(--ink3); line-height: 1.9; }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 14px; display: flex; gap: 8px 20px; flex-wrap: wrap; }
+
+  .teacher { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(420px, 92vw); padding: 22px 22px 40px; overflow-y: auto; background: #fffdf8; border-left: 1px solid var(--line); transform: translateX(104%); transition: transform .22s ease; }
+  .teacher.is-open { transform: translateX(0); }
+  .teacher h2 { font-size: 20px; }
+  .teacher h3 { margin: 22px 0 6px; font-size: 14px; letter-spacing: .08em; color: var(--brand); }
+  .teacher p, .teacher li { font-size: 13.5px; color: var(--ink2); }
+  .teacher ol { padding-left: 20px; margin: 6px 0 0; }
+  .teacher li { margin-top: 7px; }
+  .teacher .tool-btn { float: right; }
+
+  body.is-projector { font-size: 20px; }
+  body.is-projector main { max-width: 1240px; }
+  body.is-projector h1 { font-size: 46px; }
+  body.is-projector h2 { font-size: 30px; }
+  body.is-projector .goal { font-size: 24px; }
+  body.is-projector .definition { font-size: 32px; }
+  body.is-projector .readout { font-size: 26px; }
+  body.is-projector .card, body.is-projector .q { padding: 24px 26px; }
+  body.is-projector .mis p, body.is-projector .acc-body, body.is-projector .q__stem { font-size: 18px; }
+  body.is-projector .bar__crumb, body.is-projector .badge { display: none; }
+
+  .embed .bar { display: none; }
+  .embed main { padding-top: 20px; }
+  .embed .hero .eyebrow, .embed .hero h1 { display: none; }
+  .embed .hero .badges { margin-top: 0; }
+
+  /* —— 第 6 章新增：几何画布、镜像表、证明三列、分层、填空 —— */
+  .stage { margin-top: 14px; padding: 8px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .stage--tall svg { max-height: 420px; }
+  .stage-cap { margin: 4px 6px 2px; font-size: 12.5px; color: var(--ink3); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid2 > .card, .grid3 > .card { margin-top: 0; }
+  .mt { margin-top: 12px; }
+  .pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .pick button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .pick button:hover { border-color: var(--ochre); }
+  .pick button.is-ok { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .pick button.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .pick button.is-locked { cursor: default; }
+  .pick__fb { display: none; flex-basis: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 7px; background: #fbf5e8; font-size: 13px; color: var(--ink2); }
+  .pick__fb.is-open { display: block; }
+  .pick__fb b { color: var(--brand-deep); }
+  .qline { font-family: var(--serif); font-size: 16.5px; line-height: 1.9; }
+  .qline + .pick { margin-top: 6px; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff8ec; }
+  .chip:hover { border-color: var(--brand); }
+
+  .mirror { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .mirror th, .mirror td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .mirror th { background: #f7efdd; font-weight: 600; font-size: 12.5px; letter-spacing: .04em; }
+  .mirror td b { color: var(--brand-deep); }
+  .mirror td.dim { color: var(--ink3); }
+
+  .proof { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .proof__row { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; }
+  .proof__row > div { padding: 8px 10px; font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--line-soft); }
+  .proof__row:last-child > div { border-bottom: 0; }
+  .proof__row--head > div { font-family: var(--sans); font-size: 12px; letter-spacing: .1em; color: var(--brand); background: #f7efdd; }
+
+  .ladder { margin-top: 12px; }
+  .ladder__tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ladder__tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .ladder__tab.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; font-weight: 600; }
+  .ladder__panel { display: none; margin-top: 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 9px; background: #fffdf8; }
+  .ladder__panel.is-on { display: block; }
+  .ladder__panel > p:first-child { margin-top: 0; }
+  .ladder__panel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .ladder__panel p + p { margin-top: 8px; }
+
+  select.blank { display: inline-block; min-width: 96px; max-width: 210px; padding: 2px 6px; margin: 0 3px; border: 1px dashed var(--ochre); border-radius: 6px; background: #fffdf5; font-family: var(--sans); font-size: 13px; color: var(--brand-deep); }
+  select.blank.is-ok { border-style: solid; border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  select.blank.is-bad { border-style: solid; border-color: var(--err); background: #fbeee9; color: var(--err); }
+  .blankwrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .blankwrap button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12.5px; cursor: pointer; min-height: 36px; }
+  .blankwrap button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .blankwrap button.is-bad { border-color: var(--err); background: #fbeee9; }
+
+  textarea.write { width: 100%; min-height: 118px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: var(--serif); font-size: 15px; line-height: 1.85; resize: vertical; }
+  .checklist { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); }
+  .checklist li { margin-top: 4px; }
+  .checklist li.is-ok { color: var(--ok); }
+  .checklist li.is-miss { color: var(--err); }
+  .ref { display: none; margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); border-radius: 0 8px 8px 0; background: #fbf5e8; font-family: var(--serif); font-size: 15.5px; line-height: 1.95; }
+  .ref.is-open { display: block; }
+
+  .wrongproof { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--err); border-radius: 8px; background: #fff; margin-top: 10px; }
+  .wrongproof .wp-t { font-size: 12px; color: var(--ink3); letter-spacing: .05em; }
+  .wrongproof .wp-b { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 4px 0 2px; }
+
+  .net-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .net-cell { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 4px; }
+  .net-cell svg { display: block; width: 100%; height: auto; }
+  .net-cell small { display: block; text-align: center; font-size: 11px; color: var(--ink3); }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f3dfc0; color: var(--brand-deep); font-size: 12px; }
+  .tag--ok { background: #e4ecdb; color: var(--ok); }
+  .tag--bad { background: #f6e0d8; color: var(--err); }
+
+  .calc { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .calc label { display: block; font-size: 13px; color: var(--ink2); }
+  .calc input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .steps { margin-top: 10px; font-family: var(--serif); font-size: 16.5px; line-height: 2; }
+  .steps span { display: block; }
+  .steps .dim { color: var(--ink3); font-size: 14px; font-family: var(--sans); }
+
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { flex: 1 1 120px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .stat b { display: block; font-family: var(--serif); font-size: 24px; color: var(--brand-deep); }
+  .stat small { font-size: 12px; color: var(--ink3); }
+
+  .opt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .opt-row button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; min-height: 38px; }
+  .opt-row button.is-on { border-color: var(--brand); color: var(--brand); background: #fbf5e8; }
+
+  /* —— 第 7 章新增：三线八角、判定性质镜像、图例 —— */
+  .mirror--strong th { background: #f0e2c4; }
+  .mirror--strong td:first-child { font-weight: 600; color: var(--brand-deep); }
+  .tri-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .tri-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .svg-key { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .side-note { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .side-note b { color: var(--brand-deep); }
+  .cond { display: inline-block; padding: 0 6px; border-radius: 5px; background: #f3dfc0; color: var(--brand-deep); font-size: 13px; }
+
+  @media (max-width: 760px) {
+    main { padding: 22px 16px 60px; }
+    h1 { font-size: 29px; }
+    .definition { font-size: 21px; }
+    .mis-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .bar { padding: 8px 12px; }
+    .bar__crumb { display: none; }
+    .teacher { width: 100vw; }
+    .tool-btn, .btn { min-height: 44px; }
+    .proof__row { grid-template-columns: 1fr; }
+    .proof__row > div { border-bottom: 0; padding: 4px 10px; }
+    .proof__row--head { display: none; }
+    .proof__row { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .proof__row > div::before { content: attr(data-l); display: inline-block; width: 44px; color: var(--brand); font-family: var(--sans); font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .teacher { transition: none; }
+  }
+
+  @media print {
+    .bar, .teacher, .tool-btn, .btn, .preset-row, .quiz__bar, .ladder__tabs { display: none !important; }
+    body { background: #fff; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+    .card, .mis, .q, .conclusion, .stage { border-color: #bbb; background: #fff; }
+    .q__fb, .ladder__panel, .ref { display: block !important; }
+    .ladder__panel { border: 0; }
+    footer { padding: 0; }
+  }
+
+  /* —— 第 9 章：方格纸、坐标读数、地点标签 —— */
+  .stage svg { max-height: 520px; }
+  .stage--plane svg { max-height: 480px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .cards button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 40px; }
+  .cards button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .cards button:hover { border-color: var(--ochre); }
+  .readgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .readgrid .cell { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .readgrid .cell small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .readgrid .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .readgrid .cell.is-off b { color: var(--ink3); font-size: 15px; font-family: var(--sans); }
+  .coordlist { margin-top: 10px; font-family: var(--serif); font-size: 17px; line-height: 1.95; }
+  .coordlist span { display: inline-block; min-width: 128px; }
+  .coordlist b { color: var(--brand-deep); }
+  .toolgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-width: 380px; }
+  .toolgrid button { padding: 9px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .toolgrid button:hover { border-color: var(--brand); color: var(--brand); }
+  .task-line { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-family: var(--serif); font-size: 17px; }
+  .task-line b { color: var(--brand-deep); }
+  .dotlist { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dotlist .dot { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 14.5px; color: var(--ink3); }
+  .dotlist .dot.is-on { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .dotlist .dot.is-bad { border-color: var(--err); background: #fbeee9; color: var(--err); }
+  @media (max-width: 760px) {
+    .readgrid { grid-template-columns: repeat(2, 1fr); }
+    .toolgrid { grid-template-columns: repeat(2, 1fr); }
+    .stage svg, .stage--plane svg { max-height: 380px; }
+  }
+
+  /* —— 第 10 章：方程面板、式子卡、分割条、解点 —— */
+  .eqbox { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .eqrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .eqrow + .eqrow { margin-top: 6px; }
+  .eqrow .eqno { flex: 0 0 26px; font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqrow .term { padding: 0 2px; border-radius: 4px; }
+  .eqrow .term.is-hot { background: #f3dfc0; color: var(--brand-deep); }
+  .eqrow .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqrow .term.is-target { outline: 2px dashed var(--ochre); outline-offset: 2px; cursor: pointer; }
+  .eqrow .eqtail { color: var(--brand-deep); font-weight: 600; }
+  .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-family: var(--serif); font-size: 18px; cursor: pointer; min-height: 42px; }
+  .chip:hover { border-color: var(--ochre); }
+  .chip.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); box-shadow: 0 0 0 2px rgba(163,84,31,.12); }
+  .chip.is-used { opacity: .45; cursor: default; }
+  .steps10 { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+  .steps10 span { display: block; padding-left: 10px; border-left: 2px solid var(--line-soft); color: var(--ink2); }
+  .steps10 b { color: var(--brand-deep); }
+  .steps10 .is-key { border-left-color: var(--brand); color: var(--ink); }
+  .relgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .relcard { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; text-align: left; font-size: 14px; min-height: 44px; }
+  .relcard:hover { border-color: var(--ochre); }
+  .relcard .rc-no { flex: 0 0 22px; font-family: var(--serif); color: var(--brand); }
+  .relcard.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .relcard.is-off { opacity: .5; }
+  .relcard em { display: block; margin-top: 3px; font-style: normal; font-size: 12.5px; color: var(--ink2); }
+  .ratio-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ratio-row .cell { flex: 1 1 110px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ratio-row .cell small { display: block; font-size: 11.5px; color: var(--ink3); }
+  .ratio-row .cell b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+  .ratio-row .cell.is-hit { border-color: var(--brand); background: #fbf5e8; }
+  .solve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .solve-slot { padding: 12px; border: 1px dashed var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; color: var(--ink3); min-height: 64px; }
+  .solve-slot.is-filled { border-style: solid; border-color: var(--brand); background: #fbf5e8; color: var(--ink); }
+  .tag-eq { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #f3dfc0; color: var(--brand-deep); font-family: var(--serif); font-size: 15px; }
+  .readout span { display: block; }
+  .eqcols { display: grid; grid-template-columns: 26px 1fr 1fr 1fr; gap: 4px; align-items: center; margin-top: 10px; font-family: var(--serif); font-size: 20px; line-height: 2; }
+  .eqcols .eqno { font-family: var(--sans); font-size: 12px; color: var(--ink3); }
+  .eqcols .term.is-gone { text-decoration: line-through; color: var(--ink3); }
+  .eqcols .term.is-hit { background: #f3dfc0; color: var(--brand-deep); border-radius: 4px; }
+  .casegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .case { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .case svg { display: block; width: 100%; height: auto; max-height: 92px; }
+  .case b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 15px; }
+  .case small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.55; }
+  @media (max-width: 760px) {
+    .eqrow { font-size: 18px; }
+    .eqcols { font-size: 17px; }
+    .solve-grid { grid-template-columns: 1fr; }
+    .chip { font-size: 16px; }
+    .casegrid { grid-template-columns: 1fr; }
+  }
+
+  /* —— 第 11 章：数轴、区间带、试验记录、关系卡 —— */
+  .numstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .numstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-line { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-line span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-line i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--brand); }
+  .legend-line i.dash { border-top-style: dashed; border-top-color: var(--ochre); }
+  .signbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-family: var(--serif); font-size: 28px; flex-wrap: wrap; }
+  .signbox .num { min-width: 74px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-align: center; }
+  .signbox .rel { display: inline-block; min-width: 34px; text-align: center; font-size: 32px; color: var(--brand-deep); transition: transform .18s ease; }
+  .signbox .rel.is-flip { transform: rotate(180deg); }
+  .log { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .log th, .log td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .log th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .log td.on { background: #fbf5e8; font-weight: 600; color: var(--brand-deep); }
+  .log td.no { color: var(--ink3); }
+  .opt2 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .opt2 button { flex: 1 1 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .opt2 button:hover { border-color: var(--ochre); }
+  .opt2 button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); }
+  .opt2 button.is-ok { border-color: var(--ok); background: #f0f4ea; }
+  .opt2 button.is-bad { border-color: var(--err); background: #fbeee9; }
+  .stepbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .stepbtns .btn.is-done { border-color: var(--ok); background: #f0f4ea; color: var(--ok); }
+  .bandkey { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--ink3); }
+  .bandkey span { display: inline-flex; align-items: center; gap: 5px; }
+  .bandkey i { display: inline-block; width: 20px; height: 8px; border-radius: 4px; }
+  @media (max-width: 760px) {
+    .signbox { font-size: 23px; gap: 8px; }
+    .signbox .num { min-width: 62px; }
+    .signbox .rel { font-size: 27px; }
+    .log { font-size: 12px; }
+    .log th, .log td { padding: 5px 4px; }
+    .numstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .numstage svg { min-width: 560px; }
+  }
+
+  /* —— 第 12 章：统计画布、频数表、扇形、抽样网格 —— */
+  .statstage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .statstage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridplot { display: grid; gap: 6px; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf8; }
+  .gridplot .dotrow { display: flex; flex-wrap: wrap; gap: 4px; }
+  .gridplot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #d8c9ac; }
+  .gridplot i.is-in { background: var(--brand); box-shadow: 0 0 0 2px rgba(163,84,31,.18); }
+  .gridplot i.is-hit { background: var(--orange); }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--ink2); }
+  .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-row i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .dtable { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  .dtable th, .dtable td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .dtable th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.name { text-align: left; }
+  .dtable tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .dtable td.num { font-family: var(--serif); font-size: 15px; }
+  .termstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .termstrip .cell { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .termstrip small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .termstrip b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 17px; color: var(--brand-deep); }
+  .scalebar { margin-top: 10px; height: 10px; border-radius: 999px; background: #efe4cd; overflow: hidden; }
+  .scalebar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ochre), var(--brand)); transition: width .18s ease; }
+  .sec-sub, .groupline, .chartnote, .quiz__bar { color: var(--ink2); }
+  .termstrip small, .legend-row { color: var(--ink2); }
+  @media (max-width: 760px) {
+    .termstrip { grid-template-columns: repeat(2, 1fr); }
+    .dtable { font-size: 12px; }
+    .dtable th, .dtable td { padding: 5px 4px; }
+    .statstage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .statstage svg { min-width: 520px; }
+  }
+
+  /* —— 第 22/23 章：函数坐标纸、表达式、对应表 —— */
+  .plane-stage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .plane-stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .plane .grid-line { stroke: #e8ddc8; stroke-width: 1; }
+  .plane .axis { stroke: #8a7a60; stroke-width: 1.6; }
+  .plane .axis-label { fill: #96886f; font-size: 11.5px; font-family: var(--sans); }
+  .plane .axis-name { fill: #5f5443; font-size: 14px; font-family: var(--serif); font-style: italic; }
+  .curve { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .curve--muted { stroke: #cbb994; stroke-width: 2; }
+  .curve--hot { stroke: var(--brand); stroke-width: 3.4; }
+  .curve--dash { stroke: var(--ochre); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  .dot { fill: var(--brand); stroke: #fffdf8; stroke-width: 1.4; }
+  .dot--open { fill: #fffdf8; stroke: var(--brand); stroke-width: 2; }
+  .dot--soft { fill: var(--ochre); stroke: #fffdf8; stroke-width: 1.4; }
+  .guide { stroke: #2f6f8f; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .plane-label { fill: #83401a; font-size: 13px; font-family: var(--serif); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+  .plane-label--sm { font-size: 11.5px; fill: #5f5443; font-family: var(--sans); }
+  .fade { transition: opacity .18s ease; }
+
+  .rep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .rep { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; text-align: left; min-height: 44px; }
+  .rep:hover { border-color: var(--ochre); }
+  .rep.is-on { border-color: var(--brand); background: #fbf5e8; box-shadow: 0 0 0 2px rgba(163,84,31,.10); }
+  .rep h3 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: .06em; color: var(--brand); }
+  .rep p { margin: 0; text-align: center; font-family: var(--serif); font-size: 21px; color: var(--brand-deep); }
+  .rep .y-table { margin-top: 0; }
+  .rep svg { display: block; width: 100%; height: auto; }
+
+  .y-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  .y-table th, .y-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .y-table th { background: #f7efdd; font-size: 12.5px; color: var(--brand-deep); font-weight: 600; }
+  .y-table td { font-family: var(--serif); font-size: 16px; }
+  .y-table td.is-hot { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .scenario { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; min-height: 44px; }
+  .scenario:hover { border-color: var(--ochre); }
+  .scenario.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .scenario small { display: block; font-size: 12px; color: var(--ink3); }
+  .scenario b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 19px; color: var(--brand-deep); }
+
+  .expr-card { margin-top: 12px; padding: 14px 16px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; text-align: center; font-family: var(--serif); font-size: 26px; color: var(--brand-deep); }
+  .expr-card small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; color: var(--ink2); }
+  .expr-line { font-family: var(--serif); font-size: 21px; line-height: 2; }
+  .expr-line b { color: var(--brand-deep); }
+  .rule-list { margin: 10px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--ink2); }
+  .rule-list li { margin-top: 6px; }
+  .rule-list b { color: var(--brand-deep); }
+
+  .domain-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .domain-tabs button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16px; cursor: pointer; min-height: 42px; }
+  .domain-tabs button:hover { border-color: var(--ochre); }
+  .domain-tabs button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .domain-note { margin-top: 8px; font-size: 12.5px; color: var(--ink3); }
+  .domain-note b { color: var(--brand); }
+
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .ineq-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ineq-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 17px; cursor: pointer; min-height: 42px; }
+  .ineq-bar button:hover { border-color: var(--ochre); }
+  .ineq-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+  .line-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .line-bar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 14px; cursor: pointer; min-height: 42px; }
+  .line-bar button:hover { border-color: var(--ochre); }
+  .line-bar button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .rep-grid, .scenario-grid, .split-grid { grid-template-columns: 1fr; }
+    .plane-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .plane-stage svg { min-width: 460px; }
+  }
+
+  /* —— 第 25 章：方程主卡、系数条、分步链、方法选择 —— */
+  .eq-main { margin-top: 12px; padding: 16px 18px; border: 1px solid rgba(163,84,31,.28); border-radius: 10px; background: #fbf5e8; text-align: center; font-family: var(--serif); font-size: 26px; line-height: 1.75; color: var(--brand-deep); }
+  .eq-main small { display: block; margin-top: 5px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+  .eq-line { font-family: var(--serif); font-size: 22px; line-height: 2.1; }
+  .eq-line + .eq-line { margin-top: 2px; }
+  .eq-line b { color: var(--brand-deep); }
+
+  .coef-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .coef { padding: 10px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; transition: border-color .15s ease, background .15s ease; }
+  .coef small { display: block; font-family: var(--sans); font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .coef b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 22px; color: var(--brand-deep); }
+  .coef.is-hot { border-color: var(--brand); background: #fbf5e8; box-shadow: 0 0 0 2px rgba(163,84,31,.10); }
+
+  .qsteps { margin-top: 12px; display: grid; gap: 6px; font-family: var(--serif); font-size: 17.5px; line-height: 1.95; }
+  .qsteps > span { display: none; padding: 3px 0 3px 12px; border-left: 2px solid var(--brand); color: var(--ink); }
+  .qsteps > span.is-on { display: block; }
+  .qsteps b { color: var(--brand-deep); }
+  .qsteps em { font-style: normal; font-family: var(--sans); font-size: 12.5px; color: var(--ink3); }
+  .step-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .step-tools .step-count { font-size: 12.5px; color: var(--ink3); }
+
+  .qpick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .qpick button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-family: var(--serif); font-size: 16.5px; cursor: pointer; min-height: 42px; }
+  .qpick button:hover { border-color: var(--ochre); }
+  .qpick button.is-on { border-color: var(--brand); background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  .verdict { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fbf5e8; font-family: var(--serif); font-size: 18.5px; line-height: 1.8; color: var(--ink); }
+  .verdict b { color: var(--brand-deep); }
+  .verdict small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink2); }
+
+  .sign-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .sign-table th, .sign-table td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; }
+  .sign-table th { background: #f7efdd; font-size: 12px; color: var(--brand-deep); font-weight: 600; }
+  .sign-table td { font-family: var(--serif); font-size: 16px; }
+  .sign-table tr.is-hit td { background: #fbf5e8; color: var(--brand-deep); font-weight: 600; }
+
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .method { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: left; cursor: pointer; font-size: 13.5px; min-height: 44px; }
+  .method:hover { border-color: var(--ochre); }
+  .method.is-on { border-color: var(--brand); background: #fbf5e8; }
+  .method b { display: block; font-family: var(--serif); font-size: 16.5px; color: var(--brand-deep); }
+  .method em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; color: var(--ink2); }
+
+  .fracrow.qtight { gap: 4px; font-size: 21px; }
+  .frac.qfrac { min-width: 0; }
+  .frac.qfrac .num, .frac.qfrac .den { padding: 0 4px; }
+  .frac.qfrac .fracbar { margin: 2px 0; }
+  .eq-main .frac { vertical-align: middle; }
+
+  @media (max-width: 760px) {
+    .eq-main { font-size: 21px; padding: 14px; }
+    .eq-line { font-size: 18.5px; }
+    .qsteps { font-size: 15.5px; }
+    .coef-strip { grid-template-columns: repeat(3, 1fr); }
+    .method-grid { grid-template-columns: 1fr; }
+    .qpick button { font-size: 15px; }
+  }
+
+  @media print {
+    .qsteps > span { display: block; }
+  }
+
+  /* —— 第 28/29 章：圆、弦、切线、弧、扇形 —— */
+  .cir-stage { margin-top: 12px; padding: 6px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+  .cir-stage svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .cir { fill: rgba(163,84,31,.08); stroke: var(--brand); stroke-width: 2.2; }
+  .cir--ghost { fill: none; stroke: #2f6f8f; stroke-width: 2; stroke-dasharray: 7 5; }
+  .cir--hot { fill: rgba(163,84,31,.16); stroke-width: 3; }
+  .cir--soft { fill: rgba(185,134,60,.08); stroke: var(--ochre); stroke-width: 1.8; }
+  .chord { stroke: var(--brand); stroke-width: 2.2; stroke-linecap: round; }
+  .chord--hot { stroke: #a33b24; stroke-width: 3; }
+  .radius { stroke: #2f6f8f; stroke-width: 1.7; stroke-dasharray: 5 4; }
+  .diameter { stroke: #2f6f8f; stroke-width: 2; }
+  .tangent { stroke: var(--ochre); stroke-width: 2.6; stroke-linecap: round; }
+  .secant { stroke: #7a6a50; stroke-width: 1.8; }
+  .arc-hot { fill: none; stroke: var(--ochre); stroke-width: 4; stroke-linecap: round; }
+  .arc-soft { fill: none; stroke: #b9863c; stroke-width: 3; }
+  .sector { fill: rgba(185,134,60,.18); stroke: none; }
+  .cdash { fill: none; stroke: #2f6f8f; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .cdot { fill: var(--brand-deep); stroke: #fffdf8; stroke-width: 2; }
+  .clabel { fill: #83401a; font-size: 14px; font-family: var(--serif); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+  .clabel--sm { font-size: 12px; fill: #5f5443; font-family: var(--sans); }
+  .clabel--hot { fill: #a33b24; font-weight: 600; }
+  .cright { fill: none; stroke: #2f6f8f; stroke-width: 1.8; }
+  .chandle { fill: transparent; cursor: move; }
+  .cfade { transition: opacity .18s ease; }
+
+  .ckeyrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .ckey { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: center; }
+  .ckey small { display: block; font-size: 11.5px; color: var(--ink3); letter-spacing: .04em; }
+  .ckey b { display: block; margin-top: 2px; font-family: var(--serif); font-size: 18px; color: var(--brand-deep); }
+  .ckey.is-hit { border-color: var(--brand); background: #fbf5e8; box-shadow: 0 0 0 2px rgba(163,84,31,.10); }
+
+  .cformula { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--ochre); border-radius: 8px; background: #fffdf8; text-align: center; font-family: var(--serif); font-size: 18px; color: var(--brand-deep); }
+  .cformula small { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; color: var(--ink3); }
+  .cnote { margin-top: 10px; padding: 10px 12px; border-left: 2px solid var(--ochre); background: #fbf5e8; font-size: 13.5px; color: var(--ink2); }
+  .cnote b { color: var(--brand-deep); }
+  .ccompare { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .ccompare th, .ccompare td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .ccompare th { background: #f7efdd; font-size: 12.5px; color: var(--brand-deep); font-weight: 600; }
+  .ccompare td b { color: var(--brand-deep); }
+  .ccompare tr.is-hit td { background: #fbf5e8; }
+
+  @media (max-width: 760px) {
+    .cir-stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .cir-stage svg { min-width: 520px; }
+    .ckeyrow { grid-template-columns: repeat(2, 1fr); }
+    .ccompare { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__back" href="../../../index.html#s=28.2.3" target="_top">← 返回 28.2.3</a>
+  <span class="bar__crumb">九上 · 第 28 章 圆 · 28.2.3</span>
+  <div class="bar__tools">
+    <button class="tool-btn" id="projectorBtn" type="button" aria-pressed="false">投影模式</button>
+    <button class="tool-btn" id="fullBtn" type="button">全屏</button>
+    <button class="tool-btn" id="teacherBtn" type="button" aria-expanded="false">教师模式 T</button>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">圆 · 2024 人教版 · 九上第 28 章</p>
+    <h1>圆周角定理<small>同弧所对的圆周角等于圆心角的一半；直径所对的圆周角是直角。</small></h1>
+    <div class="badges"><span class="badge badge--brand">圆周角定理 · 三个屏</span>
+      <span class="badge">分类讨论 · 直径所对直角</span>
+      <span class="badge">可拖圆周角 · 5 题检测</span>
+      <span class="badge">单文件 · 断网可用</span></div>
+    <p class="goal">先按圆心在角上、角内、角外三种情形看清证明，再拖动圆上的点验证同弧圆周角不变，最后用直径所对的直角收口。对应课本 p86–89。</p>
+  </header>
+
+  <section id="s01">
+    <div class="sec-head"><span class="sec-no">01</span><h2>三种情形，同一个结论</h2></div>
+    <p class="sec-sub">点「下一步」，依次看圆心在角上、角内、角外；三种证完，结论才成立。</p>
+    <div class="card">
+      <div class="cir-stage"><svg id="caseStage" viewBox="0 0 680 480" role="img" aria-label="圆周角定理的三种情形"></svg></div>
+      <div class="chiprow" id="caseModes">
+        <button class="chip is-on" type="button" data-mode="1">圆心在角上</button>
+        <button class="chip" type="button" data-mode="2">圆心在角内</button>
+        <button class="chip" type="button" data-mode="3">圆心在角外</button>
+      </div>
+      <div class="qsteps" id="caseSteps">
+        <span><em>情形一</em>圆心 O 在∠APB 的一边上。PA 过 O，OP＝OB，所以∠PBO＝∠APB；又∠AOB 是△POB 的外角，∠AOB＝∠APB＋∠PBO＝2∠APB，即∠APB＝∠AOB 的一半。</span>
+        <span><em>情形二</em>圆心 O 在∠APB 的内部。过 P 作直径 PD，把∠APB 分成两个角，分别用情形一的结论，再相加，仍得∠APB＝∠AOB 的一半。</span>
+        <span><em>情形三</em>圆心 O 在∠APB 的外部。同样过 P 作直径 PD，两个角相减，仍得∠APB＝∠AOB 的一半。</span>
+      </div>
+      <div class="readout" id="caseReadout"></div>
+      <div class="step-tools">
+        <button class="btn btn--primary" type="button" id="caseNext">下一步</button>
+        <button class="btn" type="button" id="caseReset">重来</button>
+        <span class="step-count" id="caseCount">第 1 / 3 步</span>
+      </div>
+      <p class="cnote"><b>结论：</b>同弧所对的圆周角等于它所对圆心角的一半；三种情形都成立，所以定理对任意位置都成立。</p>
+    </div>
+  </section>
+
+  <section id="s02">
+    <div class="sec-head"><span class="sec-no">02</span><h2>拖动 P：同弧圆周角恒为 60°</h2></div>
+    <p class="sec-sub">A、B 固定，∠AOB＝120°；拖动圆周上的手柄改变 P，读数一直是 60°。</p>
+    <div class="card">
+      <div class="cir-stage"><svg id="apbStage" viewBox="0 0 680 480" role="img" aria-label="拖动点 P 验证同弧圆周角"></svg></div>
+      <div class="ckeyrow">
+        <div class="ckey"><small>圆心角</small><b>∠AOB＝120°</b></div>
+        <div class="ckey"><small>圆周角</small><b>∠APB＝60°</b></div>
+        <div class="ckey"><small>所对的弧</small><b>同弧 AB</b></div>
+      </div>
+      <div class="readout" id="apbReadout"></div>
+      <p class="cnote"><b>依据：</b>∠APB 与∠AOB 都对着弧 AB，所以∠APB＝∠AOB 的一半＝60°；P 在弧上怎么动都不变。</p>
+    </div>
+  </section>
+
+  <section id="s03">
+    <div class="sec-head"><span class="sec-no">03</span><h2>直径所对的圆周角是直角</h2></div>
+    <p class="sec-sub">AB 是直径，拖动圆上的 P，直角标记始终跟着 P，∠APB 恒为 90°。</p>
+    <div class="card">
+      <div class="cir-stage"><svg id="diaStage" viewBox="0 0 680 480" role="img" aria-label="直径所对的圆周角是直角"></svg></div>
+      <div class="ckeyrow">
+        <div class="ckey"><small>AB</small><b>直径</b></div>
+        <div class="ckey"><small>∠APB</small><b>90°</b></div>
+        <div class="ckey"><small>依据</small><b>圆周角定理</b></div>
+      </div>
+      <div class="readout" id="diaReadout"></div>
+      <p class="cnote"><b>记：</b>直径所对的圆周角是直角；反过来，圆周角是直角时，它所对的弦是直径。</p>
+    </div>
+  </section>
+
+  <section id="s04">
+    <div class="sec-head"><span class="sec-no">04</span><h2>四个常见错误</h2></div>
+    <div class="mis-grid">
+      <div class="mis"><div class="mis__wrong">错误 01</div><h3>把圆周角张错了弧</h3><p>∠APB 只对着不含 P 的那段弧 AB；换一条弦，对应关系就变了。只有同弧，才能用「圆周角等于圆心角的一半」。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 02</div><h3>忽略「同弧」这个条件</h3><p>两个圆周角相等，前提是它们对着同一条弧；弧不同，角不一定相等，不能见两个圆周角就写相等。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 03</div><h3>分类讨论漏掉「圆心在角外」</h3><p>圆心可能在∠APB 的一边上、内部或外部，三种都要证；只画圆心在角内一种图，证明就不完整。</p></div>
+      <div class="mis"><div class="mis__wrong">错误 04</div><h3>把「直径所对的圆周角」记成任意弦</h3><p>只有 AB 是直径时，∠APB 才是 90°；反过来，∠APB＝90° 也能推出 AB 是直径。</p></div>
+    </div>
+  </section>
+
+  <section id="s05">
+    <div class="sec-head"><span class="sec-no">05</span><h2>小结与中考连接</h2></div>
+    <div class="conclusion">
+      同弧所对的圆周角等于圆心角的一半；同弧所对的圆周角相等。直径所对的圆周角是直角，反过来也成立。证明时要按圆心在角的一边上、角内、角外三种情形分别讨论，不能只画一种图就下结论。
+      <p class="transfer"><b>最容易丢分：</b>把圆周角张错了弧；忘了「同弧」这个条件；分类讨论漏掉圆心在角外；把「直径所对的圆周角」记成任意弦。</p>
+      <div class="exam">
+        <b>长春落点：</b>吉林、长春近五年常在圆的选择、填空中用「同弧」与「直径」两句话求角，再进入切线与弧长；2024 年长春卷以半圆直径、垂径为背景。圆周角与圆心角的 2 倍关系是这一节的根。
+      </div>
+    </div>
+  </section>
+
+  <section id="quizSec">
+    <div class="sec-head"><span class="sec-no">06</span><h2>当堂检测：5 题</h2></div>
+    <p class="sec-sub">选中即判对错，下面有解析。做完可重做；不计入任何记录。</p>
+    <div class="quiz" id="quiz">
+      <div class="q">
+        <p class="q__stem">1. 圆 O 中，∠AOB＝120°，P 是另一段弧上一点，则∠APB＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">60°</button>
+          <button type="button" data-ok="0">120°</button>
+          <button type="button" data-ok="0">240°</button>
+          <button type="button" data-ok="0">90°</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>同弧所对的圆周角等于圆心角的一半：120°÷2＝60°。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">2. 圆 O 中，∠APB 与∠AQB 都对着弧 AB，若∠APB＝50°，则∠AQB＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">50°</button>
+          <button type="button" data-ok="0">100°</button>
+          <button type="button" data-ok="0">25°</button>
+          <button type="button" data-ok="0">130°</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>同弧所对的圆周角相等，所以∠AQB＝∠APB＝50°。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">3. AB 是圆 O 的直径，P 在圆上，则∠APB＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">90°</button>
+          <button type="button" data-ok="0">60°</button>
+          <button type="button" data-ok="0">45°</button>
+          <button type="button" data-ok="0">120°</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>直径所对的圆周角是直角，所以∠APB＝90°。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">4. 证明圆周角定理时，为什么要分三种情况？</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">顶点 P 在弧上的位置不同，圆心可能在角的一边上、内部或外部</button>
+          <button type="button" data-ok="0">因为圆的半径可能不同</button>
+          <button type="button" data-ok="0">因为弦有长有短</button>
+          <button type="button" data-ok="0">因为圆周角可能是锐角或钝角</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>圆心与∠APB 的位置关系有三种：在角的一边上、在角内、在角外；三种都要证明，结论才完整。</div>
+      </div>
+      <div class="q">
+        <p class="q__stem">5. AB 是圆 O 的直径，∠PAB＝35°，则∠PBA＝（　）</p>
+        <div class="q__opts">
+          <button type="button" data-ok="1">55°</button>
+          <button type="button" data-ok="0">35°</button>
+          <button type="button" data-ok="0">45°</button>
+          <button type="button" data-ok="0">65°</button>
+        </div>
+        <div class="q__fb"><b>解析：</b>直径所对圆周角∠APB＝90°，所以∠PBA＝90°−35°＝55°。</div>
+      </div>
+    </div>
+    <div class="quiz__bar">
+      <span id="quizStat">已答 0 / 5 · 答对 0</span>
+      <button class="btn" type="button" id="quizReset">重做</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>教材：2024 人教版九年级上册 · 第 28 章 圆 28.2.3 圆周角定理</span>
+    <span>核对日期：2026-12-02（电子课本 p.86–89）</span>
+    <span>模型版本：1（按 2024 版正文与例题制作）</span>
+    <span>无数据收集 · 断网可用</span>
+  </div>
+  <p class="is-hidden" id="presetNote"></p>
+</footer>
+
+<aside class="teacher" id="teacherPanel" aria-label="教师模式" aria-hidden="true">
+  <button class="tool-btn" type="button" id="teacherClose">关闭</button>
+
+  <h2>教师模式 · 28.2.3 圆周角定理</h2>
+  <p>2024 人教版九上第二十八章 28.2.3（p86–89）。核对日期 2026-12-04。</p>
+
+  <h3>本节目标</h3>
+  <p>理解圆周角定理；会用同弧圆周角与圆心角的 2 倍关系求角；记住直径所对的圆周角是直角；知道定理证明要分三种情形。</p>
+
+  <h3>3 分钟开场</h3>
+  <p>先画圆 O 与弦 AB，问「P 在弧上换位置，∠APB 变不变」。让学生先猜，再拖动屏幕上的 P，看到读数始终是 60°，再回头讲为什么。</p>
+
+  <h3>板书提纲</h3>
+  <ol>
+    <li>圆周角：顶点在圆上，两边都与圆相交的角。</li>
+    <li>同弧所对的圆周角等于圆心角的一半。</li>
+    <li>证明分三种：圆心在角的一边上、角内、角外，后两种都作直径转化。</li>
+    <li>直径所对的圆周角是直角；反过来，直角所对的弦是直径。</li>
+  </ol>
+
+  <h3>三种情形的处理</h3>
+  <p>第一种用等腰三角形与外角一步到位；第二、三种都过 P 作直径 PD，把大角拆成两个小角，分别用第一种的结论，再相加或相减。三种都讲，学生才不会只记一种图。</p>
+
+  <h3>最容易错的地方</h3>
+  <p>学生常把圆周角张错弧，也常忽略「同弧」条件。屏幕上先固定 A、B 只动 P，让「同弧」看得见；再用直径那一屏强调 90°。</p>
+
+  <h3>易错点</h3>
+  <ol>
+    <li>把圆周角张错了弧。</li>
+    <li>忽略「同弧」这个前提。</li>
+    <li>分类讨论漏掉圆心在角外。</li>
+    <li>把直径所对的圆周角误记成任意弦。</li>
+  </ol>
+
+  <h3>与中考的衔接</h3>
+  <p>吉林、长春近五年常在圆的选择、填空中用「同弧」与「直径」两句话求角，再进入切线与弧长；2024 年长春卷以半圆直径、垂径为背景。圆周角与圆心角的 2 倍关系是这一节的根。</p>
+
+  <h3>课后 1 题</h3>
+  <p>圆 O 中，∠AOB＝100°，P 在另一段弧上，求∠APB。答：∠APB＝100°÷2＝50°。</p>
+
+  <h3>离线使用</h3>
+  <p>本页单文件，无网络请求；手机竖屏可用，投影模式在右上角，按 T 开教师模式。</p>
+
+</aside>
+
+<script>
+
+(function () {
+  "use strict";
+  var C6 = window.C6 = {};
+  function fmt(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    return String(Math.round(v * 10) / 10).replace("-", "−");
+  }
+  C6.fmt = fmt;
+  C6.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  C6.$ = function (id) { return document.getElementById(id); };
+  C6.polar = function (cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+  };
+  C6.ns = "http://www.w3.org/2000/svg";
+  C6.svg = function (tag, attrs, parent) {
+    var n = document.createElementNS(C6.ns, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  /* 屏幕坐标 → viewBox 坐标：按 SVG 自己的 CTM 反算，
+     兼容 max-height 造成的留白与等比缩放。 */
+  C6.pt = function (svg, ev) {
+    var p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    var m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    var q = p.matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  };
+
+  function setFb(box, ok, msg) {
+    box.classList.add("is-open");
+    box.innerHTML = (ok ? "<b>对。</b>" : "<b>再想想。</b>") + msg;
+  }
+  C6.setFb = setFb;
+
+  /* 即时判断（二选一 / 多选一） */
+  document.querySelectorAll("[data-pick]").forEach(function (group) {
+    var fb = group.querySelector(".pick__fb");
+    var btns = group.querySelectorAll("button[data-ok]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (group.dataset.done) return;
+        group.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        btns.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        if (fb) setFb(fb, ok, fb.getAttribute("data-fb") || "");
+      });
+    });
+  });
+
+  /* L1 依据填空 */
+  document.querySelectorAll("select.blank").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var ok = sel.value === sel.getAttribute("data-ans");
+      sel.classList.remove("is-ok", "is-bad");
+      sel.classList.add(ok ? "is-ok" : "is-bad");
+    });
+  });
+
+  /* 分层选项卡（只处理直接子级，支持嵌套） */
+  document.querySelectorAll("[data-ladder]").forEach(function (box) {
+    var tabs = box.querySelectorAll(":scope > .ladder__tabs > .ladder__tab");
+    var panels = box.querySelectorAll(":scope > .ladder__panel");
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        var key = t.getAttribute("data-ltab");
+        tabs.forEach(function (x) { x.classList.toggle("is-on", x === t); });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-on", p.getAttribute("data-lpanel") === key);
+        });
+      });
+    });
+  });
+
+  /* 按钮组切换（非判分） */
+  document.querySelectorAll("[data-toggle-group]").forEach(function (box) {
+    var btns = box.querySelectorAll("button[data-tg]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        var ev = new CustomEvent("c6:toggle", { detail: { key: b.getAttribute("data-tg") } });
+        box.dispatchEvent(ev);
+      });
+    });
+  });
+
+  /* L3 自检：按关键词提示缺哪一项，不判分 */
+  document.querySelectorAll("[data-selfcheck]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ta = document.getElementById(btn.getAttribute("data-selfcheck"));
+      var ref = document.getElementById(btn.getAttribute("data-ref"));
+      var list = document.getElementById(btn.getAttribute("data-list"));
+      var text = (ta && ta.value ? ta.value : "").replace(/\s/g, "");
+      var keys = (btn.getAttribute("data-keys") || "").split("|");
+      var labels = (btn.getAttribute("data-labels") || "").split("|");
+      if (list) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var li = document.createElement("li");
+          var hit = text.indexOf(k) >= 0;
+          li.className = hit ? "is-ok" : "is-miss";
+          li.textContent = (hit ? "有：" : "缺：") + labels[i];
+          list.appendChild(li);
+        });
+      }
+      if (ref) ref.classList.add("is-open");
+    });
+  });
+
+  /* 检测 */
+  var qs = document.querySelectorAll("#quizSec .q");
+  var quizStat = document.getElementById("quizStat");
+  var quizReset = document.getElementById("quizReset");
+  var answered = 0, correct = 0;
+  function updateStat() {
+    if (quizStat) quizStat.textContent = "已答 " + answered + " / " + qs.length + " · 答对 " + correct;
+  }
+  qs.forEach(function (q) {
+    var opts = q.querySelectorAll(".q__opts button");
+    opts.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (q.dataset.done) return;
+        q.dataset.done = "1";
+        var ok = b.getAttribute("data-ok") === "1";
+        opts.forEach(function (x) {
+          x.classList.add("is-locked");
+          if (x.getAttribute("data-ok") === "1") x.classList.add("is-ok");
+        });
+        if (!ok) b.classList.add("is-bad");
+        q.querySelector(".q__fb").classList.add("is-open");
+        answered += 1;
+        if (ok) correct += 1;
+        updateStat();
+      });
+    });
+  });
+  if (quizReset) quizReset.addEventListener("click", function () {
+    answered = 0; correct = 0;
+    qs.forEach(function (q) {
+      delete q.dataset.done;
+      q.querySelectorAll(".q__opts button").forEach(function (b) {
+        b.classList.remove("is-ok", "is-bad", "is-locked");
+      });
+      q.querySelector(".q__fb").classList.remove("is-open");
+    });
+    updateStat();
+  });
+  updateStat();
+
+  /* 教师模式 */
+  var teacher = document.getElementById("teacherPanel");
+  var teacherBtn = document.getElementById("teacherBtn");
+  function setTeacher(open) {
+    if (!teacher) return;
+    teacher.classList.toggle("is-open", open);
+    teacher.setAttribute("aria-hidden", open ? "false" : "true");
+    if (teacherBtn) teacherBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (teacherBtn) teacherBtn.addEventListener("click", function () {
+    setTeacher(!teacher.classList.contains("is-open"));
+  });
+  var tc = document.getElementById("teacherClose");
+  if (tc) tc.addEventListener("click", function () { setTeacher(false); });
+
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = document.getElementById(b.getAttribute("data-target"));
+      var note = document.getElementById("presetNote");
+      if (note) note.textContent = b.getAttribute("data-note") || "";
+      if (target) target.scrollIntoView({ block: "start" });
+    });
+  });
+
+  /* 投影与全屏 */
+  var projectorBtn = document.getElementById("projectorBtn");
+  if (projectorBtn) projectorBtn.addEventListener("click", function () {
+    var on = !document.body.classList.contains("is-projector");
+    document.body.classList.toggle("is-projector", on);
+    projectorBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var fullBtn = document.getElementById("fullBtn");
+  if (fullBtn) {
+    fullBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", function () {
+      fullBtn.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) return;
+    if (e.key === "t" || e.key === "T") {
+      e.preventDefault();
+      setTeacher(!teacher.classList.contains("is-open"));
+    } else if (e.key === "Escape") {
+      setTeacher(false);
+    }
+  });
+})();
+
+
+(function () {
+  "use strict";
+  var F = window.F = {};
+
+  F.clear = function (node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  };
+  /* 负号统一成数学减号 */
+  F.num = function (v) { return String(v).replace("-", "−"); };
+  F.signed = function (v) {
+    if (v > 0) return "＋" + v;
+    if (v < 0) return "−" + Math.abs(v);
+    return "";
+  };
+
+  /* 坐标纸：o = {x0,y0,ux,uy,xmin,xmax,ymin,ymax,labelStepX,labelStepY,noGrid}
+     x0/y0 是原点的像素位置，ux/uy 是每单位的像素数（y 向上为正）。
+     返回 {px,py,g}，像素坐标一律为整数。 */
+  F.plane = function (parent, o) {
+    var g = C6.svg("g", { class: "plane" }, parent);
+    var ux = o.ux, uy = o.uy, x0 = o.x0, y0 = o.y0;
+    var xmin = o.xmin, xmax = o.xmax, ymin = o.ymin, ymax = o.ymax;
+    var x, y;
+    function px(x) { return x0 + x * ux; }
+    function py(y) { return y0 - y * uy; }
+    if (!o.noGrid) {
+      for (x = xmin; x <= xmax; x += 1) {
+        if (x === 0) continue;
+        C6.svg("line", { x1: px(x), y1: py(ymin), x2: px(x), y2: py(ymax), class: "grid-line" }, g);
+      }
+      for (y = ymin; y <= ymax; y += 1) {
+        if (y === 0) continue;
+        C6.svg("line", { x1: px(xmin), y1: py(y), x2: px(xmax), y2: py(y), class: "grid-line" }, g);
+      }
+    }
+    C6.svg("line", { x1: px(xmin), y1: py(0), x2: px(xmax), y2: py(0), class: "axis" }, g);
+    C6.svg("line", { x1: px(0), y1: py(ymin), x2: px(0), y2: py(ymax), class: "axis" }, g);
+    var sx = o.labelStepX || 1, sy = o.labelStepY || 1;
+    for (x = xmin; x <= xmax; x += sx) {
+      if (x === 0) continue;
+      C6.svg("text", { x: px(x), y: py(0) + 15, class: "axis-label", "text-anchor": "middle" }, g).textContent = F.num(x);
+    }
+    for (y = ymin; y <= ymax; y += sy) {
+      if (y === 0) continue;
+      C6.svg("text", { x: px(0) - 6, y: py(y) + 4, class: "axis-label", "text-anchor": "end" }, g).textContent = F.num(y);
+    }
+    C6.svg("text", { x: px(0) - 7, y: py(0) + 15, class: "axis-label", "text-anchor": "end" }, g).textContent = "0";
+    C6.svg("text", { x: px(xmax) + 10, y: py(0) + 4, class: "axis-name" }, g).textContent = "x";
+    C6.svg("text", { x: px(0) + 8, y: py(ymax) - 8, class: "axis-name" }, g).textContent = "y";
+    return { g: g, px: px, py: py, x0: x0, y0: y0, ux: ux, uy: uy };
+  };
+
+  F.dot = function (parent, P, cls) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: 4.5, class: cls || "dot" }, parent);
+  };
+  F.openDot = function (parent, P, r) {
+    return C6.svg("circle", { cx: P[0], cy: P[1], r: r || 5, class: "dot--open" }, parent);
+  };
+  F.seg = function (parent, A, B, cls) {
+    return C6.svg("line", { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: cls || "curve" }, parent);
+  };
+  F.path = function (parent, list, cls) {
+    var d = "", i;
+    for (i = 0; i < list.length; i++) {
+      d += (i ? " L" : "M") + list[i][0] + " " + list[i][1];
+    }
+    return C6.svg("path", { d: d, class: cls || "curve" }, parent);
+  };
+  F.text = function (parent, P, str, cls, anchor) {
+    var lab = C6.svg("text", {
+      x: P[0], y: P[1], class: cls || "plane-label", "text-anchor": anchor || "middle"
+    }, parent);
+    lab.textContent = str;
+    return lab;
+  };
+  /* 滑杆：读取整数并即时回调 */
+  F.range = function (id, fn) {
+    var el = C6.$(id);
+    if (!el) return null;
+    el.addEventListener("input", function () { fn(parseInt(el.value, 10)); });
+    return el;
+  };
+  /* 一次函数表达式 y＝kx＋b，处理 k＝±1、b＝0 */
+  F.expr = function (k, b) {
+    if (k === 0) return "y＝" + F.num(b);
+    var kp;
+    if (k === 1) kp = "x";
+    else if (k === -1) kp = "−x";
+    else kp = F.num(k) + "x";
+    if (b === 0) return "y＝" + kp;
+    return "y＝" + kp + F.signed(b);
+  };
+})();
+
+(function () {
+  "use strict";
+  var Q = window.Q = {};
+
+  Q.num = function (v) { return String(v).replace("-", "−"); };
+
+  Q.reveal = function (nodes, upto) {
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].classList.toggle("is-on", i < upto);
+    }
+  };
+
+  Q.setPick = function (box, attr, key) {
+    if (!box) return;
+    var btns = box.querySelectorAll("button[" + attr + "]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-on", btns[i].getAttribute(attr) === key);
+    }
+  };
+
+  /* 系数条高亮：ids 为 [a,b,c] 三个元素 */
+  Q.hot = function (nodes, n) {
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].classList.toggle("is-hot", i < n);
+    }
+  };
+
+  /* 分数条：a/b，分母为正 */
+  Q.frac = function (a, b) {
+    return '<span class="frac qfrac"><span class="num">' + Q.num(a)
+      + '</span><span class="fracbar"></span><span class="den">' + b + "</span></span>";
+  };
+
+  /* 一般形式 ax²+bx+c（未带 ＝0），系数为整数 */
+  Q.poly = function (a, b, c) {
+    var s = "";
+    if (a === 1) s = "x²";
+    else if (a === -1) s = "−x²";
+    else s = Q.num(a) + "x²";
+    if (b !== 0) {
+      s += (b > 0 ? "＋" : "−") + (Math.abs(b) === 1 ? "" : Math.abs(b)) + "x";
+    }
+    if (c !== 0) {
+      s += (c > 0 ? "＋" : "−") + Math.abs(c);
+    }
+    return s;
+  };
+})();
+
+(function () {
+  "use strict";
+  var CI = window.CI = {};
+
+  CI.num = function (v) { return String(v).replace("-", "−"); };
+  CI.q9 = function (v) { return Math.round(v * 1e9) / 1e9; };
+  CI.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  CI.round = function (v) { return Math.round(v); };
+  CI.pt = function (p) { return [Math.round(p[0]), Math.round(p[1])]; };
+
+  CI.circle = function (parent, c, r, cls) {
+    return C6.svg("circle", { cx: CI.round(c[0]), cy: CI.round(c[1]), r: CI.round(r), class: cls || "cir" }, parent);
+  };
+  CI.setCircle = function (el, c, r) {
+    el.setAttribute("cx", CI.round(c[0]));
+    el.setAttribute("cy", CI.round(c[1]));
+    el.setAttribute("r", CI.round(r));
+  };
+
+  CI.dot = function (parent, p, cls, r) {
+    var q = CI.pt(p);
+    return C6.svg("circle", { cx: q[0], cy: q[1], r: r || 5, class: cls || "cdot" }, parent);
+  };
+  CI.setDot = function (el, p) {
+    var q = CI.pt(p);
+    el.setAttribute("cx", q[0]);
+    el.setAttribute("cy", q[1]);
+  };
+
+  CI.line = function (parent, a, b, cls) {
+    var p = CI.pt(a), q = CI.pt(b);
+    return C6.svg("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: cls || "chord" }, parent);
+  };
+  CI.setLine = function (el, a, b) {
+    var p = CI.pt(a), q = CI.pt(b);
+    el.setAttribute("x1", p[0]); el.setAttribute("y1", p[1]);
+    el.setAttribute("x2", q[0]); el.setAttribute("y2", q[1]);
+  };
+
+  CI.label = function (parent, p, str, cls, anchor) {
+    var q = CI.pt(p);
+    var t = C6.svg("text", { x: q[0], y: q[1], class: cls || "clabel", "text-anchor": anchor || "middle" }, parent);
+    t.textContent = str;
+    return t;
+  };
+  CI.setLabel = function (el, p, str) {
+    var q = CI.pt(p);
+    el.setAttribute("x", q[0]);
+    el.setAttribute("y", q[1]);
+    if (str !== null && str !== undefined) el.textContent = str;
+  };
+
+  CI.onCircle = function (c, r, deg) {
+    var a = deg * Math.PI / 180;
+    return [c[0] + r * Math.cos(a), c[1] - r * Math.sin(a)];
+  };
+  CI.angle = function (c, p) {
+    var a = Math.atan2(c[1] - p[1], p[0] - c[0]) * 180 / Math.PI;
+    if (a < 0) a += 360;
+    return a;
+  };
+  CI.snapDeg = function (deg, step) {
+    var d = Math.round(deg / step) * step;
+    d = ((d % 360) + 360) % 360;
+    return d;
+  };
+
+  CI.arcPath = function (c, r, a0, a1) {
+    var p0 = CI.onCircle(c, r, a0);
+    var p1 = CI.onCircle(c, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    var sweep = a1 > a0 ? 0 : 1;
+    return "M" + CI.round(p0[0]) + " " + CI.round(p0[1])
+      + " A" + CI.round(r) + " " + CI.round(r) + " 0 " + large + " " + sweep
+      + " " + CI.round(p1[0]) + " " + CI.round(p1[1]);
+  };
+
+  CI.sectorPath = function (c, r, a0, a1) {
+    var p0 = CI.onCircle(c, r, a0);
+    var p1 = CI.onCircle(c, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    var sweep = a1 > a0 ? 0 : 1;
+    return "M" + CI.round(c[0]) + " " + CI.round(c[1])
+      + " L" + CI.round(p0[0]) + " " + CI.round(p0[1])
+      + " A" + CI.round(r) + " " + CI.round(r) + " 0 " + large + " " + sweep
+      + " " + CI.round(p1[0]) + " " + CI.round(p1[1]) + " Z";
+  };
+
+  CI.rightAngle = function (parent, c, a0, a1, s, cls) {
+    var u0 = [Math.cos(a0 * Math.PI / 180), -Math.sin(a0 * Math.PI / 180)];
+    var u1 = [Math.cos(a1 * Math.PI / 180), -Math.sin(a1 * Math.PI / 180)];
+    var p0 = [c[0] + s * u0[0], c[1] + s * u0[1]];
+    var p1 = [c[0] + s * u0[0] + s * u1[0], c[1] + s * u0[1] + s * u1[1]];
+    var p2 = [c[0] + s * u1[0], c[1] + s * u1[1]];
+    var d = "M" + CI.round(p0[0]) + " " + CI.round(p0[1])
+      + " L" + CI.round(p1[0]) + " " + CI.round(p1[1])
+      + " L" + CI.round(p2[0]) + " " + CI.round(p2[1]);
+    return C6.svg("path", { d: d, class: cls || "cright" }, parent);
+  };
+
+  CI.hit = function (parent, p, snap) {
+    var q = CI.pt(p);
+    return C6.svg("circle", {
+      cx: q[0], cy: q[1], r: 16, fill: "transparent",
+      "data-snap": String(snap || 1), style: "cursor:move"
+    }, parent);
+  };
+
+  CI.dist = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  CI.mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var svg = $("caseStage");
+  if (!svg) return;
+  var O = [340, 240], r = 130;
+  CI.circle(svg, O, r, "cir");
+  C6.svg("path", { d: CI.arcPath(O, r, 210, 330), class: "arc-soft" }, svg);
+  CI.label(svg, [340, 352], "弧 AB", "clabel--sm", "middle");
+  var A = CI.onCircle(O, r, 210), B = CI.onCircle(O, r, 330);
+  CI.dot(svg, A, "cdot", 6);
+  CI.dot(svg, B, "cdot", 6);
+  CI.label(svg, [A[0] - 12, A[1] + 22], "A", "clabel", "end");
+  CI.label(svg, [B[0] + 12, B[1] + 22], "B", "clabel", "start");
+  CI.dot(svg, O, "cdot", 6);
+  CI.label(svg, [O[0] - 12, O[1] + 20], "O", "clabel", "end");
+
+  var CASES = [
+    { deg: 30, labP: [487, 178], labO: [320, 282], cap: "圆心 O 在∠APB 的一边上" },
+    { deg: 90, labP: [340, 92], labO: [340, 294], cap: "圆心 O 在∠APB 的内部" },
+    { deg: 175, labP: [204, 200], labO: [340, 294], cap: "圆心 O 在∠APB 的外部" }
+  ];
+  var groups = [];
+  CASES.forEach(function (c) {
+    var P = CI.onCircle(O, r, c.deg);
+    var grp = C6.svg("g", { class: "cfade", opacity: "0" }, svg);
+    CI.line(grp, O, A, "radius");
+    CI.line(grp, O, B, "radius");
+    CI.line(grp, P, A, "chord--hot");
+    CI.line(grp, P, B, "chord--hot");
+    CI.dot(grp, P, "cdot", 7);
+    CI.label(grp, c.labP, "P", "clabel", "middle");
+    CI.label(grp, c.labO, "120°", "clabel--sm", "middle");
+    CI.label(grp, [660, 456], c.cap, "clabel--sm", "end");
+    groups.push(grp);
+  });
+
+  var steps = document.querySelectorAll("#caseSteps > span");
+  var chips = document.querySelectorAll("#caseModes button");
+  var stage = 1, MAX = 3;
+  function draw() {
+    Q.reveal(steps, stage);
+    for (var i = 0; i < groups.length; i++) {
+      groups[i].setAttribute("opacity", i < stage ? "1" : "0");
+    }
+    for (var j = 0; j < chips.length; j++) {
+      chips[j].classList.toggle("is-on", j === stage - 1);
+    }
+    if (stage === 1) {
+      $("caseReadout").innerHTML = "<b>情形一：圆心在角的一边上。</b><small>PA 过 O，OP＝OB，∠AOB 是△POB 的外角，∠APB＝∠AOB 的一半＝60°。</small>";
+    } else if (stage === 2) {
+      $("caseReadout").innerHTML = "<b>情形二：圆心在角内。</b><small>过 P 作直径 PD，把∠APB 拆成两个角，分别用情形一，再相加，仍是 60°。</small>";
+    } else {
+      $("caseReadout").innerHTML = "<b>情形三：圆心在角外。</b><small>同样作直径 PD，两个角相减，仍是 60°；三种情形都证完，定理才成立。</small>";
+    }
+    $("caseCount").textContent = "第 " + stage + " / 3 步";
+    $("caseNext").disabled = stage >= MAX;
+  }
+  $("caseNext").addEventListener("click", function () { if (stage < MAX) stage += 1; draw(); });
+  $("caseReset").addEventListener("click", function () { stage = 1; draw(); });
+  chips.forEach(function (b) {
+    b.addEventListener("click", function () {
+      stage = parseInt(b.getAttribute("data-mode"), 10);
+      draw();
+    });
+  });
+  draw();
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var svg = $("apbStage");
+  if (!svg) return;
+  var O = [340, 240], r = 130;
+  CI.circle(svg, O, r, "cir");
+  C6.svg("path", { d: CI.arcPath(O, r, 210, 330), class: "arc-soft" }, svg);
+  var A = CI.onCircle(O, r, 210), B = CI.onCircle(O, r, 330);
+  CI.line(svg, A, B, "chord");
+  CI.line(svg, O, A, "radius");
+  CI.line(svg, O, B, "radius");
+  CI.dot(svg, A, "cdot", 6);
+  CI.dot(svg, B, "cdot", 6);
+  CI.dot(svg, O, "cdot", 6);
+  CI.label(svg, [A[0] - 12, A[1] + 22], "A", "clabel", "end");
+  CI.label(svg, [B[0] + 12, B[1] + 22], "B", "clabel", "start");
+  CI.label(svg, [O[0] - 12, O[1] + 20], "O", "clabel", "end");
+  CI.label(svg, [340, 294], "120°", "clabel--sm", "middle");
+
+  var P0 = CI.onCircle(O, r, 60);
+  var linePA = CI.line(svg, P0, A, "chord--hot");
+  var linePB = CI.line(svg, P0, B, "chord--hot");
+  var dotP = CI.dot(svg, P0, "cdot", 7);
+  var labP = CI.label(svg, CI.onCircle(O, r + 24, 60), "P", "clabel", "middle");
+  var handle = CI.hit(svg, P0, 1);
+
+  function setDeg(d) {
+    var P = CI.onCircle(O, r, d);
+    CI.setLine(linePA, P, A);
+    CI.setLine(linePB, P, B);
+    CI.setDot(dotP, P);
+    CI.setLabel(labP, CI.onCircle(O, r + 24, d));
+    var hp = CI.pt(P);
+    handle.setAttribute("cx", hp[0]);
+    handle.setAttribute("cy", hp[1]);
+    $("apbReadout").innerHTML = "<b>P 在 " + d + "° 位置：∠APB＝60°。</b><small>∠AOB＝120° 不变，同弧 AB 所对的圆周角总是圆心角的一半。</small>";
+  }
+
+  var active = false;
+  handle.addEventListener("pointerdown", function (ev) {
+    active = true;
+    if (ev.preventDefault) ev.preventDefault();
+  });
+  svg.addEventListener("pointermove", function (ev) {
+    if (!active) return;
+    var p = C6.pt(svg, ev);
+    var d = CI.snapDeg(CI.angle(O, [p.x, p.y]), 15);
+    if (d < 20) d = 20;
+    if (d > 160) d = 160;
+    setDeg(d);
+  });
+  svg.addEventListener("pointerup", function () { active = false; });
+  svg.addEventListener("pointercancel", function () { active = false; });
+  setDeg(60);
+})();
+
+(function () {
+  "use strict";
+  var $ = C6.$;
+  var svg = $("diaStage");
+  if (!svg) return;
+  var O = [340, 240], r = 130;
+  CI.circle(svg, O, r, "cir");
+  var A = CI.onCircle(O, r, 180), B = CI.onCircle(O, r, 0);
+  CI.line(svg, A, B, "diameter");
+  CI.dot(svg, A, "cdot", 6);
+  CI.dot(svg, B, "cdot", 6);
+  CI.dot(svg, O, "cdot", 6);
+  CI.label(svg, [A[0] - 12, A[1] + 22], "A", "clabel", "end");
+  CI.label(svg, [B[0] + 12, B[1] + 22], "B", "clabel", "start");
+  CI.label(svg, [O[0] - 12, O[1] + 20], "O", "clabel", "end");
+
+  var P0 = CI.onCircle(O, r, 60);
+  var linePA = CI.line(svg, P0, A, "chord--hot");
+  var linePB = CI.line(svg, P0, B, "chord--hot");
+  var dotP = CI.dot(svg, P0, "cdot", 7);
+  var labP = CI.label(svg, CI.onCircle(O, r + 24, 60), "P", "clabel", "middle");
+
+  var marks = {};
+  for (var d = 15; d <= 165; d += 15) {
+    var Q = CI.onCircle(O, r, d);
+    var ra = CI.rightAngle(svg, Q, CI.angle(Q, A), CI.angle(Q, B), 18);
+    ra.setAttribute("opacity", "0");
+    marks[d] = ra;
+  }
+  var handle = CI.hit(svg, P0, 1);
+
+  function setDeg(deg) {
+    var P = CI.onCircle(O, r, deg);
+    CI.setLine(linePA, P, A);
+    CI.setLine(linePB, P, B);
+    CI.setDot(dotP, P);
+    CI.setLabel(labP, CI.onCircle(O, r + 24, deg));
+    for (var k = 15; k <= 165; k += 15) {
+      marks[k].setAttribute("opacity", k === deg ? "1" : "0");
+    }
+    var hp = CI.pt(P);
+    handle.setAttribute("cx", hp[0]);
+    handle.setAttribute("cy", hp[1]);
+    $("diaReadout").innerHTML = "<b>P 在 " + deg + "° 位置：∠APB＝90°。</b><small>AB 是直径，直径所对的圆周角是直角；直角标记始终贴合在 P 处。</small>";
+  }
+
+  var active = false;
+  handle.addEventListener("pointerdown", function (ev) {
+    active = true;
+    if (ev.preventDefault) ev.preventDefault();
+  });
+  svg.addEventListener("pointermove", function (ev) {
+    if (!active) return;
+    var p = C6.pt(svg, ev);
+    var deg = CI.snapDeg(CI.angle(O, [p.x, p.y]), 15);
+    if (deg < 15) deg = 15;
+    if (deg > 165) deg = 165;
+    setDeg(deg);
+  });
+  svg.addEventListener("pointerup", function () { active = false; });
+  svg.addEventListener("pointercancel", function () { active = false; });
+  setDeg(60);
+})();
+
+</script>
+</body>
+</html>

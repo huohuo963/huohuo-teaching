@@ -593,46 +593,30 @@ window.CURRICULUM = [
           {
             id: "28.1", title: "圆的有关概念",
             children: [
-              { id: "28.1.1", title: "圆、弦、直径、弧、等圆、等弧" }
+              { id: "28.1.1", title: "圆、弦、直径、弧、等圆、等弧", ready: true },
+              { id: "28.1.2", title: "过三点的圆（点与圆的位置关系、外接圆）", ready: true }
             ]
           },
           {
-            id: "28.2", title: "圆的基本性质",
+            id: "28.2", title: "圆的有关性质",
             children: [
-              { id: "28.2.1", title: "垂径定理" },
-              { id: "28.2.2", title: "弧、弦、圆心角关系" },
-              { id: "28.2.3", title: "圆周角定理、直径所对圆周角" }
+              { id: "28.2.1", title: "垂直于弦的直径（垂径定理）", ready: true },
+              { id: "28.2.2", title: "弧、弦、圆心角关系", ready: true },
+              { id: "28.2.3", title: "圆周角定理、直径所对圆周角", ready: true }
             ]
           },
-          {
-            id: "28.3", title: "点、直线、圆的位置关系",
-            children: [
-              { id: "28.3.1", title: "点和圆位置关系、外接圆、外心" },
-              { id: "28.3.2", title: "直线和圆位置关系、切线判定与性质" },
-              { id: "28.3.3", title: "切线长定理、内切圆、内心" }
-            ]
-          },
-          { id: "28.4", title: "正多边形和圆" },
-          { id: "28.5", title: "弧长和扇形面积" },
+          { id: "28.3", title: "弧长和扇形面积", ready: true },
           { id: "28-rd", title: "圆周率π", type: "reading" },
           { id: "28-rv", title: "数学活动、小结、复习题28", type: "review" }
         ]
       },
       {
-        no: 29, title: "概率初步",
+        no: 29, title: "直线与圆的位置关系",
         sections: [
-          { id: "29.1", title: "随机事件与概率" },
-          {
-            id: "29.2", title: "用列举法求概率",
-            children: [
-              { id: "29.2.1", title: "列表法" },
-              { id: "29.2.2", title: "树状图" }
-            ]
-          },
-          { id: "29.3", title: "用频率估计概率" },
-          { id: "29-rd", title: "键盘字母排列规律", type: "reading" },
-          { id: "29-rv", title: "数学活动、小结、复习题29", type: "review" },
-          { id: "29-pj", title: "高铁列车运行的数量关系；生活中的优化问题", type: "project" }
+          { id: "29.1", title: "直线和圆的位置关系、切线判定与性质", ready: true },
+          { id: "29.2", title: "切线长定理、三角形内切圆、内心", ready: true },
+          { id: "29.3", title: "正多边形和圆", ready: true },
+          { id: "29-rv", title: "数学活动、小结、复习题29", type: "review" }
         ]
       }
     ]
@@ -727,6 +711,22 @@ window.CURRICULUM = [
           { id: "33-rd", title: "视图的产生与应用", type: "reading" },
           { id: "33-rv", title: "数学活动、小结、复习题33", type: "review" },
           { id: "33-pj", title: "建筑中的数学；随机事件的概率", type: "project" }
+        ]
+      },
+      {
+        no: 34, title: "随机事件的概率",
+        sections: [
+          { id: "34.1", title: "随机事件与概率" },
+          {
+            id: "34.2", title: "用列举法求概率",
+            children: [
+              { id: "34.2.1", title: "列表法" },
+              { id: "34.2.2", title: "树状图" }
+            ]
+          },
+          { id: "34.3", title: "用频率估计概率" },
+          { id: "34-rd", title: "概率与中奖", type: "reading" },
+          { id: "34-rv", title: "数学活动、小结、复习题34", type: "review" }
         ]
       }
     ]

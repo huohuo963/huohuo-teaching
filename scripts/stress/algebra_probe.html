@@ -889,6 +889,134 @@
         var t3 = d.getElementById("paramReadout").textContent;
         return { ok: t1.indexOf("P(2,1)") >= 0 && t1.indexOf("P′(−2,−1)") >= 0 && t1b.indexOf("P′(−1,2)") >= 0 && t2.indexOf("(−3,2)") >= 0 && t3.indexOf("b＝−3") >= 0, got: t1 + " → " + t1b + " → " + t2 + " → " + t3 };
       }
+    },
+    {
+      name: "28.1.2 拖 P 到圆外 + 外接圆 + 斜边中点 R＝5",
+      page: "models/9a/28/28.1.2.html",
+      run: function (d) {
+        var i;
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 620, 250);
+        var t1 = d.getElementById("posReadout").textContent;
+        for (i = 0; i < 3; i++) click(d, "circumNext");
+        var t2 = d.getElementById("circumReadout").textContent;
+        for (i = 0; i < 1; i++) click(d, "rtNext");
+        var t3 = d.getElementById("rtReadout").textContent;
+        return { ok: t1.indexOf("圆外") >= 0 && t2.indexOf("外接圆") >= 0 && t3.indexOf("OA＝OB＝OC＝5") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "28.2.2 圆心角 180° 得直径 + 同圆或等圆前提",
+      page: "models/9a/28/28.2.2.html",
+      run: function (d) {
+        var i;
+        setRange(d, "angRange", 180);
+        var t1 = d.getElementById("sweepReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "angNext");
+        var t2 = d.getElementById("angReadout").textContent;
+        return { ok: t1.indexOf("弦 AB 是直径") >= 0 && t2.indexOf("同圆或等圆") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "28.1.1 概念四步 + 拖 P 验证 OP＝6",
+      page: "models/9a/28/28.1.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "conceptNext");
+        var t1 = d.getElementById("conceptReadout").textContent;
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 520, 160);
+        var t2 = d.getElementById("radiusReadout").textContent;
+        return { ok: t1.indexOf("弧 AB") >= 0 && t2.indexOf("OP＝6") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "28.2.1 弦心距 d＝0 得 10、d＝4 得 6 + 例题 OM＝3",
+      page: "models/9a/28/28.2.1.html",
+      run: function (d) {
+        var i;
+        setRange(d, "distRange", 0);
+        var t1 = d.getElementById("chordReadout").textContent;
+        setRange(d, "distRange", 4);
+        var t2 = d.getElementById("chordReadout").textContent;
+        for (i = 0; i < 3; i++) click(d, "exNext");
+        var t3 = d.getElementById("exReadout").textContent;
+        return { ok: t1.indexOf("AB＝10") >= 0 && t2.indexOf("AB＝6") >= 0 && t3.indexOf("OM＝3") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "28.2.3 三种情形 + 拖 P 仍 60° + 直径 90°",
+      page: "models/9a/28/28.2.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 3; i++) click(d, "caseNext");
+        var t1 = d.getElementById("caseReadout").textContent;
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        drag(d, h[0], 260, 120);
+        var t2 = d.getElementById("apbReadout").textContent;
+        var t3 = d.getElementById("diaReadout").textContent;
+        return { ok: t1.indexOf("圆心在角外") >= 0 && t2.indexOf("60°") >= 0 && t3.indexOf("90°") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "28.3 弧长 90°＝3π + 扇形 120°＝12π",
+      page: "models/9a/28/28.3.html",
+      run: function (d) {
+        setRange(d, "arcRange", 90);
+        var t1 = d.getElementById("arcReadout").textContent;
+        setRange(d, "sectorRange", 120);
+        var t2 = d.getElementById("sectorReadout").textContent;
+        setRange(d, "sectorRange", 60);
+        var t3 = d.getElementById("sectorReadout").textContent;
+        return { ok: t1.indexOf("3π") >= 0 && t2.indexOf("12π") >= 0 && t3.indexOf("6π") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "29.1 d＝5 相切 + d＝6 相离",
+      page: "models/9a/29/29.1.html",
+      run: function (d) {
+        setRange(d, "posRange", 5);
+        var t1 = d.getElementById("posReadout").textContent;
+        setRange(d, "posRange", 6);
+        var t2 = d.getElementById("posReadout").textContent;
+        setRange(d, "posRange", 4);
+        var t3 = d.getElementById("posReadout").textContent;
+        return { ok: t1.indexOf("相切") >= 0 && t2.indexOf("相离") >= 0 && t3.indexOf("相交") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "29.2 内切圆 r＝2 + 内外心对比",
+      page: "models/9a/29/29.2.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "inNext");
+        var t1 = d.getElementById("inReadout").textContent;
+        var inBtn = d.querySelector('#cmpPick button[data-mode="in"]');
+        var outBtn = d.querySelector('#cmpPick button[data-mode="out"]');
+        if (!inBtn || !outBtn) return { ok: false, got: "没有内外切圆按钮" };
+        inBtn.click();
+        var t2 = d.getElementById("cmpReadout").textContent;
+        outBtn.click();
+        var t3 = d.getElementById("cmpReadout").textContent;
+        return { ok: t1.indexOf("r＝2S÷C＝2×24÷24＝2") >= 0 && t2.indexOf("内切圆") >= 0 && t2.indexOf("r＝2") >= 0 && t3.indexOf("外接圆") >= 0 && t3.indexOf("R＝5") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "29.3 正八边形 45° + 正六边形 a＝6",
+      page: "models/9a/29/29.3.html",
+      run: function (d) {
+        var i;
+        d.querySelector('#polyPick button[data-mode="8"]').click();
+        var t1 = d.getElementById("polyReadout").textContent;
+        d.querySelector('#polyPick button[data-mode="6"]').click();
+        var t2 = d.getElementById("polyReadout").textContent;
+        for (i = 0; i < 3; i++) click(d, "hexNext");
+        var t3 = d.getElementById("hexReadout").textContent;
+        return { ok: t1.indexOf("45°") >= 0 && t2.indexOf("60°") >= 0 && t3.indexOf("a＝2AM＝6") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
     }
   ];
 
