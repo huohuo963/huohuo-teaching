@@ -71,6 +71,43 @@ check("31.2.2 SSS：3,4,5 与 6,8,10 三边比都是 2", near(6 / 3, 2) and near
 h = 4 * math.sin(math.radians(30))
 check("31.2.2 SSA：AB＝6、AC＝4、∠B＝30° 有两个解", h < 6 and 6 * math.sin(math.radians(30)) < 4)
 
+# SSA 反例图：两个交点、两个非退化三角形（与页面作图同一套解析计算）
+ssa_ab, ssa_ac, ssa_ang = 6.0, 4.0, math.radians(30)
+ssa_t0 = ssa_ab * math.cos(ssa_ang)
+ssa_h = ssa_ab * math.sin(ssa_ang)
+ssa_dx = math.sqrt(ssa_ac ** 2 - ssa_h ** 2)
+ssa_t1, ssa_t2 = ssa_t0 - ssa_dx, ssa_t0 + ssa_dx
+ssa_c1 = (ssa_t1, 0.0)
+ssa_c2 = (ssa_t2, 0.0)
+ssa_a = (ssa_ab * math.cos(ssa_ang), ssa_ab * math.sin(ssa_ang))
+ssa_area1 = 0.5 * ssa_t1 * ssa_h
+ssa_area2 = 0.5 * ssa_t2 * ssa_h
+
+
+def ssa_angle_b(c):
+    ux, uy = ssa_a[0] - 0, ssa_a[1] - 0
+    vx, vy = c[0] - 0, c[1] - 0
+    cosv = (ux * vx + uy * vy) / (math.hypot(ux, uy) * math.hypot(vx, vy))
+    return math.degrees(math.acos(max(-1.0, min(1.0, cosv))))
+
+
+def ssa_dist_to_ab(c):
+    return abs(ssa_a[0] * c[1] - ssa_a[1] * c[0]) / ssa_ab
+
+
+check("31.2.2 SSA 两个交点坐标不同", abs(ssa_t1 - ssa_t2) > 1e-6, "t=%.3f, %.3f" % (ssa_t1, ssa_t2))
+check("31.2.2 SSA 两个三角形面积都大于 3", ssa_area1 > 3 and ssa_area2 > 3,
+      "%.3f, %.3f" % (ssa_area1, ssa_area2))
+check("31.2.2 SSA ∠B 实际为 30°",
+      abs(ssa_angle_b(ssa_c1) - 30) < 1e-9 and abs(ssa_angle_b(ssa_c2) - 30) < 1e-9,
+      "%.6f, %.6f" % (ssa_angle_b(ssa_c1), ssa_angle_b(ssa_c2)))
+check("31.2.2 SSA AC₁＝AC₂＝4",
+      close(math.hypot(ssa_c1[0] - ssa_a[0], ssa_c1[1] - ssa_a[1]), 4) and
+      close(math.hypot(ssa_c2[0] - ssa_a[0], ssa_c2[1] - ssa_a[1]), 4))
+check("31.2.2 SSA 两个交点都不在直线 AB 上",
+      ssa_dist_to_ab(ssa_c1) > 0.1 and ssa_dist_to_ab(ssa_c2) > 0.1,
+      "%.3f, %.3f" % (ssa_dist_to_ab(ssa_c1), ssa_dist_to_ab(ssa_c2)))
+
 # ---------- 31.2.3 性质 ----------
 s = (13 + 14 + 15) / 2
 area1 = math.sqrt(s * (s - 13) * (s - 14) * (s - 15))
@@ -123,6 +160,12 @@ p3122 = open(os.path.join(MODELS, "31.2.2.html"), encoding="utf-8").read()
 check("31.2.2 含 AA、SAS、SSS", all(x in p3122 for x in ("AA", "SAS", "SSS")))
 check("31.2.2 含 SSA 反例", "SSA" in p3122 and "不相似" in p3122)
 check("31.2.2 拖动手柄带吸附", "S.handle(dragStage, 380, 180, 10)" in p3122)
+check("31.2.2 SSA 图按圆与射线两解重画",
+      "Math.sqrt(r * r - h * h)" in p3122 and "ANG * Math.PI / 180" in p3122)
+check("31.2.2 SSA 两三角形虚实区分且标钝角/锐角",
+      "sim-tri--line" in p3122 and "C₁（∠C 钝角）" in p3122 and "C₂（∠C 锐角）" in p3122)
+check("31.2.2 SSA 标出 AB＝6、AC₁＝4、AC₂＝4",
+      "AB＝6" in p3122 and "AC₁＝4" in p3122 and "AC₂＝4" in p3122)
 
 p3123 = open(os.path.join(MODELS, "31.2.3.html"), encoding="utf-8").read()
 check("31.2.3 含周长比与面积比", "周长比" in p3123 and "面积比" in p3123)

@@ -49,7 +49,7 @@ SECTION_04 = r"""
   <div class="sim-card" style="margin-top:12px">
     <h3>SSA 为什么不能判相似</h3>
     <p>固定 AB＝6、AC＝4、∠B＝30°。满足这三个条件的 C 有两个位置，得到两个形状不同的三角形；它们不相似。</p>
-    <div class="stage sim-stage"><svg id="ssaStage" viewBox="0 0 680 340" role="img" aria-label="SSA 的两个不同三角形"></svg></div>
+    <div class="stage sim-stage"><svg id="ssaStage" viewBox="0 60 680 340" role="img" aria-label="SSA 的两个不同三角形"></svg></div>
     <p class="note">两个三角形都满足「两边和其中一边的对角」，但第三个角不同、三边比也不同，所以 SSA 不是相似判定。</p>
   </div>
 </section>
@@ -117,7 +117,7 @@ SCRIPT = r"""
   var aa = document.getElementById("aaStage");
   (function drawAA() {
     var g = S.el("g", {}, aa);
-    var A = [80, 320], B = [200, 320], C = [80, 200];
+    var A = [80, 320], B = [200, 320], C = [80, 230];
     var D = [380, 320], E = [620, 320], F = [380, 140];
     S.tri(g, [A, B, C], "sim-tri--soft");
     S.tri(g, [D, E, F], "sim-tri--ghost");
@@ -158,7 +158,7 @@ SCRIPT = r"""
   (function drawSSS() {
     var g = S.el("g", {}, sss);
     var A = [80, 330], B = [200, 330], C = [80, 240];
-    var D = [380, 330], E = [620, 330], F = [380, 180];
+    var D = [380, 330], E = [620, 330], F = [380, 150];
     S.tri(g, [A, B, C], "sim-tri--soft");
     S.tri(g, [D, E, F], "sim-tri--ghost");
     S.right(g, A, B, C, 14);
@@ -209,17 +209,30 @@ SCRIPT = r"""
   var ssa = document.getElementById("ssaStage");
   (function drawSSA() {
     var g = S.el("g", {}, ssa);
-    var A = [204, 260], B = [100, 320], C1 = [135, 300], C2 = [273, 220];
-    S.tri(g, [A, B, C1], "sim-tri--soft");
-    S.tri(g, [A, B, C2], "sim-tri--ghost");
-    S.arc(g, B, A, C2, 26, "30°");
-    S.names(g, [A, B], ["A", "B"], -8, -12);
-    S.txt(g, C1[0] - 12, C1[1] + 18, "C₁", "sim-vertex");
-    S.txt(g, C2[0] + 10, C2[1] - 10, "C₂", "sim-vertex");
-    S.side(g, A, B, "6", "sim-side--big", -14);
-    S.side(g, A, C1, "4", "sim-side--big", 12);
-    S.side(g, A, C2, "4", "sim-side--big", -12);
-    S.txt(g, 400, 80, "同一个 ∠B，同一条射线，两个位置都使 AC＝4", "sim-arc-txt", "middle");
+    var U = 44, AB = 6, AC = 4, ANG = 30;
+    var B = [120, 300];
+    var rad = ANG * Math.PI / 180;
+    var A = [B[0] + AB * U * Math.cos(rad), B[1] - AB * U * Math.sin(rad)];
+    var h = AB * U * Math.sin(rad);
+    var r = AC * U;
+    var dx = Math.sqrt(r * r - h * h);
+    var t0 = AB * U * Math.cos(rad);
+    var C1 = [B[0] + t0 - dx, B[1]];
+    var C2 = [B[0] + t0 + dx, B[1]];
+    S.seg(g, [B[0], B[1]], [C2[0] + 40, B[1]], "sim-seg--dash");
+    S.tri(g, [B, A, C2], "sim-tri--line");
+    S.tri(g, [B, A, C1], "sim-tri--soft");
+    S.arc(g, B, A, C1, 46, "30°");
+    S.dot(g, B[0], B[1], "sim-dot");
+    S.dot(g, C1[0], C1[1], "sim-dot--soft");
+    S.dot(g, C2[0], C2[1], "sim-dot--alt");
+    S.txt(g, B[0] - 14, B[1] + 20, "B", "sim-vertex", "end");
+    S.txt(g, A[0] + 12, A[1] - 8, "A", "sim-vertex", "start");
+    S.txt(g, C1[0], C1[1] + 28, "C₁（∠C 钝角）", "sim-vertex");
+    S.txt(g, C2[0], C2[1] + 28, "C₂（∠C 锐角）", "sim-vertex");
+    S.txt(g, 168, 244, "AB＝6", "sim-side sim-side--big");
+    S.txt(g, 304, 248, "AC₁＝4", "sim-side sim-side--big");
+    S.txt(g, 424, 220, "AC₂＝4", "sim-side sim-side--big sim-side--alt");
   })();
 })();
 """

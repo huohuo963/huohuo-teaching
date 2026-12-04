@@ -11,6 +11,7 @@ SIM_CSS = r"""
   .sim-tri { fill: rgba(163,84,31,.12); stroke: var(--brand); stroke-width: 2.2; stroke-linejoin: round; }
   .sim-tri--ghost { fill: rgba(47,111,143,.10); stroke: #2f6f8f; stroke-width: 2; stroke-dasharray: 6 5; }
   .sim-tri--soft { fill: rgba(185,134,60,.10); stroke: var(--ochre); stroke-width: 1.8; }
+  .sim-tri--line { fill: none; stroke: #2f6f8f; stroke-width: 2.4; stroke-dasharray: 7 5; }
   .sim-side { fill: #83401a; font: 600 12.5px var(--mono); paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
   .sim-side--alt { fill: #2f6f8f; }
   .sim-side--big { font-size: 14px; fill: var(--brand-deep); }
