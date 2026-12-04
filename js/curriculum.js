@@ -685,18 +685,18 @@ window.CURRICULUM = [
           {
             id: "33.1", title: "投影",
             children: [
-              { id: "33.1.1", title: "平行投影、中心投影" },
-              { id: "33.1.2", title: "正投影" }
+              { id: "33.1.1", title: "平行投影、中心投影", ready: true },
+              { id: "33.1.2", title: "正投影", ready: true }
             ]
           },
           {
             id: "33.2", title: "三视图",
             children: [
-              { id: "33.2.1", title: "主视图、俯视图、左视图画法" },
-              { id: "33.2.2", title: "由三视图还原几何体、计算" }
+              { id: "33.2.1", title: "主视图、俯视图、左视图画法", ready: true },
+              { id: "33.2.2", title: "由三视图还原几何体、计算", ready: true }
             ]
           },
-          { id: "33.3", title: "课题学习：制作立体模型", type: "project" },
+          { id: "33.3", title: "课题学习：制作立体模型", type: "project", ready: true },
           { id: "33-rd", title: "视图的产生与应用", type: "reading" },
           { id: "33-rv", title: "数学活动、小结、复习题33", type: "review" },
           { id: "33-pj", title: "建筑中的数学；随机事件的概率", type: "project" }

@@ -75,6 +75,14 @@
     return { p: p, ab: segLen(p[0], p[1]), bc: segLen(p[1], p[2]), ca: segLen(p[2], p[0]) };
   }
 
+  function lineLen(el) {
+    if (!el) return NaN;
+    return segLen(
+      [parseFloat(el.getAttribute("x1")), parseFloat(el.getAttribute("y1"))],
+      [parseFloat(el.getAttribute("x2")), parseFloat(el.getAttribute("y2"))]
+    );
+  }
+
   var cases = [
     {
       name: "16.1.1 拼成一摞", page: "models/8a/16/16.1.1.html",
@@ -1446,6 +1454,127 @@
             last && last.textContent.indexOf("检验") >= 0,
           got: "仰角 " + (el.bc / el.ca).toFixed(4) + "；坡度 " + (s1.bc / s1.ca).toFixed(3) + "/" + (s2.bc / s2.ca).toFixed(3) +
             "；方位 " + (ab ? (ab[0] / ab[1]).toFixed(4) : "无") + "；步骤 " + (last ? last.textContent.slice(0, 10) : "无")
+        };
+      }
+    },
+    {
+      name: "33.1.1 拖影子端点 8 m/1 m + 太阳 30°/60° 影长",
+      page: "models/9b/33/33.1.1.html",
+      run: function (d) {
+        var hit = d.querySelector("#centralStage circle[data-snap]");
+        if (!hit) return { ok: false, got: "没有影子手柄" };
+        drag(d, hit, 520, 320);
+        var l8 = lineLen(d.querySelector("#centralStage line.sim-shadow"));
+        var r8 = d.getElementById("centralRead").textContent;
+        drag(d, hit, 240, 320);
+        var l1 = lineLen(d.querySelector("#centralStage line.sim-shadow"));
+        setRange(d, "sunAngle", 30);
+        var s30 = d.getElementById("sunRead").textContent;
+        var p30 = lineLen(d.querySelector("#parallelStage line.sim-shadow"));
+        setRange(d, "sunAngle", 60);
+        var p60 = lineLen(d.querySelector("#parallelStage line.sim-shadow"));
+        return {
+          ok: Math.abs(l8 - 320) < 0.5 && r8.indexOf("8 m") >= 0 && Math.abs(l1 - 40) < 0.5 &&
+            s30.indexOf("3√3") >= 0 && Math.abs(p30 - 120 / Math.tan(Math.PI / 6)) < 0.5 &&
+            Math.abs(p60 - 120 / Math.tan(Math.PI / 3)) < 0.5,
+          got: "影子 " + l8.toFixed(1) + "/" + l1.toFixed(1) + " px；30° " + s30.slice(0, 22) +
+            "，影长 " + p30.toFixed(1) + " px；60° 影长 " + p60.toFixed(1) + " px"
+        };
+      }
+    },
+    {
+      name: "33.1.2 60° 正投影 80 px + 90° 缩成一点 + 30° 2√3",
+      page: "models/9b/33/33.1.2.html",
+      run: function (d) {
+        setRange(d, "projAngle", 60);
+        var l60 = lineLen(d.querySelector("#projStage line.proj-proj"));
+        var r60 = d.getElementById("projRead").textContent;
+        setRange(d, "projAngle", 90);
+        var l90 = lineLen(d.querySelector("#projStage line.proj-proj"));
+        var r90 = d.getElementById("projRead").textContent;
+        clickSel(d, '#projPresets [data-preset="30"]');
+        var l30 = lineLen(d.querySelector("#projStage line.proj-proj"));
+        var r30 = d.getElementById("projRead").textContent;
+        return {
+          ok: Math.abs(l60 - 80) < 0.5 && r60.indexOf("2 m") >= 0 && l90 < 0.5 && r90.indexOf("点 A") >= 0 &&
+            Math.abs(l30 - 160 * Math.cos(Math.PI / 6)) < 0.5 && r30.indexOf("2√3") >= 0,
+          got: "60° " + l60.toFixed(1) + " px；90° " + l90.toFixed(2) + " px；30° " + l30.toFixed(1) + " px，" + r30.slice(0, 26)
+        };
+      }
+    },
+    {
+      name: "33.2.1 三视图分步 + 长对正/高平齐/宽相等像素",
+      page: "models/9b/33/33.2.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 3; i++) click(d, "viewNext");
+        var on = d.querySelectorAll("#viewsStage .proj-g.is-on").length;
+        var front = d.querySelector("#viewsStage rect.proj-view");
+        var softs = d.querySelectorAll("#viewsStage rect.proj-view--soft");
+        var top = null, left = null, k;
+        for (k = 0; k < softs.length; k++) {
+          var y = parseFloat(softs[k].getAttribute("y"));
+          if (y > 150) top = softs[k]; else left = softs[k];
+        }
+        var isoFront = polyPts(d.querySelector("#isoStage polygon.proj-face-front"));
+        var isoTop = polyPts(d.querySelector("#isoStage polygon.proj-face-top"));
+        var fx = segLen(isoFront[0], isoFront[1]), fz = segLen(isoFront[1], isoFront[2]);
+        var ty = segLen(isoTop[0], isoTop[3]);
+        var fw = parseFloat(front.getAttribute("width")), fh = parseFloat(front.getAttribute("height"));
+        var th = parseFloat(top.getAttribute("height")), lw = parseFloat(left.getAttribute("width"));
+        return {
+          ok: on === 4 && Math.abs(fw - 136) < 0.5 && Math.abs(fh - 68) < 0.5 &&
+            Math.abs(th - 102) < 0.5 && Math.abs(lw - 102) < 0.5 &&
+            Math.abs(fx - 136) < 0.5 && Math.abs(fz - 68) < 0.5 && Math.abs(ty - 102) < 0.5,
+          got: "主视图 " + fw + "×" + fh + "，俯视高 " + th + "，左视宽 " + lw + "，等轴测棱 " + fx.toFixed(1) + "/" + ty.toFixed(1) + "/" + fz.toFixed(1) + " px，已显 " + on + " 组"
+        };
+      }
+    },
+    {
+      name: "33.2.2 点格子还原目标，4 个立方体 + 三视图",
+      page: "models/9b/33/33.2.2.html",
+      run: function (d) {
+        function tap(el) {
+          el.dispatchEvent(new d.defaultView.MouseEvent("click", { bubbles: true, cancelable: true }));
+        }
+        tap(d.querySelector('[data-cell="0,0"]'));
+        tap(d.querySelector('[data-cell="1,1"]'));
+        tap(d.querySelector('[data-cell="1,1"]'));
+        var read = d.getElementById("buildRead").textContent;
+        var cells = d.querySelectorAll("#buildStage polygon[data-cell]").length;
+        var ts = d.querySelectorAll("#targetStage rect.proj-target"), ms = d.querySelectorAll("#mineStage rect.proj-view--soft");
+        var i, bad = [];
+        for (i = 0; i < ts.length; i++) {
+          var tw = parseFloat(ts[i].getAttribute("width")), th = parseFloat(ts[i].getAttribute("height"));
+          if (Math.abs(tw - 34) > 0.5 || (Math.abs(th - 34) > 0.5 && Math.abs(th - 68) > 0.5)) bad.push("目标");
+        }
+        for (i = 0; i < ms.length; i++) {
+          if (Math.abs(parseFloat(ms[i].getAttribute("width")) - 30) > 0.5) bad.push("我的");
+        }
+        var tops = d.querySelectorAll("#buildStage polygon.proj-face-top").length;
+        return {
+          ok: read.indexOf("都对上了") >= 0 && read.indexOf("4 个") >= 0 && cells === 4 &&
+            ts.length === 7 && ms.length === 7 && bad.length === 0 && tops === 3,
+          got: read.slice(0, 42) + "；格子 " + cells + "，目标视图 " + ts.length + " 块，我的 " + ms.length + " 块，列 " + tops + "，异常 " + bad.length
+        };
+      }
+    },
+    {
+      name: "33.3 展开图 6 个 80 px 正方形 + 正方体棱长一致",
+      page: "models/9b/33/33.3.html",
+      run: function (d) {
+        var rs = d.querySelectorAll("#netStage rect.proj-view");
+        var bad = 0, i;
+        for (i = 0; i < rs.length; i++) {
+          if (Math.abs(parseFloat(rs[i].getAttribute("width")) - 80) > 0.5 ||
+              Math.abs(parseFloat(rs[i].getAttribute("height")) - 80) > 0.5) bad++;
+        }
+        var f = polyPts(d.querySelector("#netStage polygon.proj-face-front"));
+        var e1 = segLen(f[0], f[1]), e2 = segLen(f[1], f[2]);
+        var read = d.getElementById("netRead").textContent;
+        return {
+          ok: rs.length === 6 && bad === 0 && Math.abs(e1 - 80) < 0.5 && Math.abs(e2 - 80) < 0.5 && read.indexOf("24 cm²") >= 0,
+          got: "正方形 " + rs.length + " 个，异常 " + bad + "，正方体棱 " + e1.toFixed(1) + "/" + e2.toFixed(1) + " px，" + read
         };
       }
     }
