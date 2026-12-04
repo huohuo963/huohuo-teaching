@@ -630,11 +630,11 @@ window.CURRICULUM = [
           {
             id: "30.1", title: "反比例函数",
             children: [
-              { id: "30.1.1", title: "反比例函数概念" },
-              { id: "30.1.2", title: "反比例函数图像、性质" }
+              { id: "30.1.1", title: "反比例函数的概念", ready: true },
+              { id: "30.1.2", title: "反比例函数的图象和性质", ready: true }
             ]
           },
-          { id: "30.2", title: "实际问题与反比例函数" },
+          { id: "30.2", title: "实际问题与反比例函数", ready: true },
           { id: "30-rd", title: "生活中的反比例关系", type: "reading" },
           { id: "30-rv", title: "数学活动、小结、复习题30", type: "review" }
         ]

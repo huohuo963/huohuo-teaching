@@ -140,6 +140,7 @@ paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "26", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "27", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "28", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "29", "*.html")))
+paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "30", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "34", "*.html")))
 if not paths:
     print("FAIL 没有找到 models/8a/16、17、18、models/8b/19、20、21、22、23、24 或 models/9a/25、26、27、28、29 下的页面")

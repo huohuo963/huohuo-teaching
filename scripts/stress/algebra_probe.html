@@ -50,6 +50,7 @@
   }
 
   function click(d, id) { var el = d.getElementById(id); if (el) el.click(); }
+  function clickSel(d, sel) { var el = d.querySelector(sel); if (el) el.click(); }
 
   function setRange(d, id, v) {
     var el = d.getElementById(id);
@@ -1016,6 +1017,68 @@
         for (i = 0; i < 3; i++) click(d, "hexNext");
         var t3 = d.getElementById("hexReadout").textContent;
         return { ok: t1.indexOf("45°") >= 0 && t2.indexOf("60°") >= 0 && t3.indexOf("a＝2AM＝6") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "30.1.1 三种写法 + 矩形 3×2",
+      page: "models/9b/30/30.1.1.html",
+      run: function (d) {
+        click(d, "formulaNext"); click(d, "formulaNext");
+        clickSel(d, '#rectChoices button[data-x="3"]');
+        clickSel(d, '#zeroChoices button[data-ok="1"]');
+        var f = d.getElementById("formulaMain").textContent;
+        var r = d.getElementById("rectNote").textContent;
+        var z = d.getElementById("zeroNote").textContent;
+        return { ok: f.indexOf("3/x") >= 0 && r.indexOf("3×2＝6") >= 0 && z.indexOf("对") >= 0, got: f + " → " + r + " → " + z };
+      }
+    },
+    {
+      name: "30.1.2 k=-3 象限 + 跨支反例 + 面积 6,1",
+      page: "models/9b/30/30.1.2.html",
+      run: function (d) {
+        setRange(d, "kSlider", 0);
+        var snap = d.getElementById("kBadge").textContent;
+        setRange(d, "kSlider", -3);
+        var k = d.getElementById("kNote").textContent;
+        clickSel(d, '#branchChoices button[data-mode="cross"]');
+        var b = d.getElementById("branchNote").textContent;
+        clickSel(d, '#areaChoices button[data-x="6"]');
+        var a = d.getElementById("areaNote").textContent;
+        var i;
+        for (i = 0; i < 3; i++) click(d, "crossStepNext");
+        var sc = d.getElementById("crossStepCount").textContent;
+        return { ok: snap.indexOf("k＝1") >= 0 && k.indexOf("第二、四象限") >= 0 && b.indexOf("反而增大") >= 0 && a.indexOf("P(6,1)") >= 0 && a.indexOf("6×1＝6") >= 0 && sc.indexOf("4 / 4") >= 0, got: "k=0→" + snap + "；" + k + " → " + b + " → " + a + " → " + sc };
+      }
+    },
+    {
+      name: "30.1.2 拖点吸附到 x=6，面积仍为 6",
+      page: "models/9b/30/30.1.2.html",
+      run: function (d) {
+        var p = d.getElementById("areaP"), svg = d.getElementById("areaStage");
+        if (!p || !svg || !d.defaultView.PointerEvent) return { ok: false, got: "缺少拖点或 PointerEvent" };
+        var r = svg.getBoundingClientRect();
+        var x = r.left + r.width * (60 + 6 * 42) / 440;
+        var y = r.top + r.height * 0.55;
+        p.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: x, clientY: y }));
+        svg.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, clientX: x, clientY: y }));
+        var note = d.getElementById("areaNote").textContent;
+        return { ok: note.indexOf("P(6,1)") >= 0 && note.indexOf("矩形面积＝6×1＝6") >= 0, got: note };
+      }
+    },
+    {
+      name: "30.2 工程情境 + 另一支 + 建模四步",
+      page: "models/9b/30/30.2.html",
+      run: function (d) {
+        clickSel(d, '#sceneChoices button[data-scene="work"]');
+        var f = d.getElementById("sceneFormula").textContent;
+        var row = d.querySelector("#appTable tbody tr");
+        click(d, "showNeg");
+        var n = d.getElementById("negNote").textContent;
+        var i;
+        for (i = 0; i < 3; i++) click(d, "modelStepNext");
+        var sc = d.getElementById("modelStepCount").textContent;
+        var ghost = d.querySelectorAll("#appStage .graph-curve.ghost").length;
+        return { ok: f.indexOf("1200") >= 0 && row && row.textContent.indexOf("1200") >= 0 && n.indexOf("虚线") >= 0 && sc.indexOf("4 / 4") >= 0 && ghost === 1, got: f + " → " + (row ? row.textContent : "无行") + " → " + n + " → " + sc + " → 虚线 " + ghost };
       }
     },
     {
