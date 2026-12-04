@@ -92,13 +92,36 @@ check("27.3 A(a,3)、B(4,b) 关于原点对称：a＝−4、b＝−3",
 check("27.3 关于原点对称横纵都变号", sym_origin((3, 2)) == (-3, -2))
 
 # ---------- 中心对称图形 ----------
+def ngon(n, r, start):
+    arr = []
+    for i in range(n):
+        a = math.radians(start + 360 * i / n)
+        arr.append((r * math.cos(a), -r * math.sin(a)))
+    return arr
+
+
+def side_lengths(pts):
+    return [dist(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+
+
 para = [(-100, -60), (20, -60), (100, 60), (-20, 60)]
 check("27.2.2 平行四边形对顶点关于中心对称",
       all(para[i][0] + para[(i + 2) % 4][0] == 0 and para[i][1] + para[(i + 2) % 4][1] == 0 for i in range(4)))
-tri = [(0, -90), (-78, 45), (78, 45)]
+check("27.2.2 平行四边形对边相等",
+      abs(dist(para[0], para[1]) - dist(para[2], para[3])) < 1e-9
+      and abs(dist(para[1], para[2]) - dist(para[3], para[0])) < 1e-9)
+square = [(-70, -70), (70, -70), (70, 70), (-70, 70)]
+check("27.2.2 正方形四边相等", max(side_lengths(square)) - min(side_lengths(square)) < 1e-9)
+tri = ngon(3, 90, 90)
+check("27.2.2 等边三角形三边相等", max(side_lengths(tri)) - min(side_lengths(tri)) < 1e-9)
+check("27.2.2 等边三角形顶点在外接圆 r＝90 上",
+      all(abs(dist(p, (0, 0)) - 90) < 1e-9 for p in tri))
 check("27.2.2 等边三角形旋转 180° 不与自身重合",
       all((round(-p[0]), round(-p[1])) not in [(round(q[0]), round(q[1])) for q in tri] for p in tri))
-pent = [(0, -90), (-86, -28), (-53, 73), (53, 73), (86, -28)]
+pent = ngon(5, 90, 90)
+check("27.2.2 正五边形五边相等", max(side_lengths(pent)) - min(side_lengths(pent)) < 1e-9)
+check("27.2.2 正五边形顶点在外接圆 r＝90 上",
+      all(abs(dist(p, (0, 0)) - 90) < 1e-9 for p in pent))
 check("27.2.2 正五边形旋转 180° 不与自身重合",
       all((round(-p[0]), round(-p[1])) not in [(round(q[0]), round(q[1])) for q in pent] for p in pent))
 
@@ -137,6 +160,10 @@ check("27.2.1 有 180° 与中点", "180°" in p2703 and "中点" in p2703)
 p2704 = open(os.path.join(MODELS, "27.2.2.html"), encoding="utf-8").read()
 check("27.2.2 有中心对称图形滑杆", 'id="shapeRange"' in p2704 and 'type="range"' in p2704)
 check("27.2.2 有正五边形判定", "正五边形" in p2704 and "不是中心对称图形" in p2704)
+check("27.2.2 圆用真正 SVG circle，半径 90", 'C6.svg("circle"' in p2704 and "r: 90" in p2704)
+check("27.2.2 圆不再用十二边形近似", "ngon(12" not in p2704)
+check("27.2.2 正三角形、正五边形用 r＝90 外接圆",
+      "ngon(3, 90, 90)" in p2704 and "ngon(5, 90, 90)" in p2704)
 p2705 = open(os.path.join(MODELS, "27.2.3.html"), encoding="utf-8").read()
 check("27.2.3 有 90° 与 180° 坐标规律", "(−y,x)" in p2705 and "(−x,−y)" in p2705)
 check("27.2.3 有三种对称坐标", "(x,−y)" in p2705 and "(−x,y)" in p2705 and "(−x,−y)" in p2705)

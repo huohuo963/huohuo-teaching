@@ -1349,7 +1349,7 @@
   var shapes = {
     para: { name: "平行四边形", sym: true, pts: [[-100, -60], [20, -60], [100, 60], [-20, 60]] },
     square: { name: "正方形", sym: true, pts: [[-70, -70], [70, -70], [70, 70], [-70, 70]] },
-    circle: { name: "圆", sym: true, pts: ngon(12, 80, 90) },
+    circle: { name: "圆", sym: true, pts: [] },
     tri: { name: "等边三角形", sym: false, pts: ngon(3, 90, 90) },
     pent: { name: "正五边形", sym: false, pts: ngon(5, 90, 90) }
   };
@@ -1368,6 +1368,11 @@
   }
   var poly = R.polyEl(svg, abs(shapes.para.pts), "rpoly");
   var ghost = R.polyEl(svg, abs(shapes.para.pts), "rpoly rpoly--ghost");
+  /* 圆必须用真正的 SVG 圆：半径与正三角形、正五边形的外接圆半径一致。 */
+  var circBase = C6.svg("circle", { cx: C[0], cy: C[1], r: 90, class: "rpoly" }, svg);
+  var circGhost = C6.svg("circle", { cx: C[0], cy: C[1], r: 90, class: "rpoly rpoly--ghost" }, svg);
+  circBase.setAttribute("opacity", "0");
+  circGhost.setAttribute("opacity", "0");
   R.dot(svg, C, "rcenter", 6);
   R.label(svg, [C[0] - 12, C[1] + 20], "O", "rlabel", "end");
   R.label(svg, [C[0], 60], "旋转前（实线）· 旋转后（虚线）", "rlabel--sm", "middle");
@@ -1378,13 +1383,19 @@
   function setShape(key) {
     cur = key;
     var sp = shapes[key];
+    var isCircle = key === "circle";
     R.setPoly(poly, abs(sp.pts));
     R.setPoly(ghost, rotPts(sp.pts, parseInt(range.value, 10)));
+    poly.setAttribute("opacity", isCircle ? "0" : "1");
+    ghost.setAttribute("opacity", isCircle ? "0" : "1");
+    circBase.setAttribute("opacity", isCircle ? "1" : "0");
+    circGhost.setAttribute("opacity", isCircle ? "1" : "0");
     Q.setPick(box, "data-case", key);
     drawReadout(parseInt(range.value, 10));
   }
   function drawReadout(deg) {
     var sp = shapes[cur];
+    if (cur === "circle") circGhost.setAttribute("opacity", deg > 0 ? "1" : "0");
     $("shapeVal").textContent = deg + "°";
     if (deg < 180) {
       $("shapeReadout").innerHTML = "<b>" + sp.name + "绕 O 旋转 " + deg + "°。</b><small>继续把滑杆拖到 180°，看虚线图形能否与实线图形完全重合。</small>";
