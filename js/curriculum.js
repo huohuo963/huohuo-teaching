@@ -716,15 +716,21 @@ window.CURRICULUM = [
       {
         no: 34, title: "随机事件的概率",
         sections: [
-          { id: "34.1", title: "随机事件与概率" },
+          {
+            id: "34.1", title: "随机事件与概率",
+            children: [
+              { id: "34.1.1", title: "随机事件", ready: true },
+              { id: "34.1.2", title: "概率", ready: true }
+            ]
+          },
           {
             id: "34.2", title: "用列举法求概率",
             children: [
-              { id: "34.2.1", title: "列表法" },
-              { id: "34.2.2", title: "树状图" }
+              { id: "34.2.1", title: "列表法", ready: true },
+              { id: "34.2.2", title: "树状图", ready: true }
             ]
           },
-          { id: "34.3", title: "用频率估计概率" },
+          { id: "34.3", title: "用频率估计概率", ready: true },
           { id: "34-rd", title: "概率与中奖", type: "reading" },
           { id: "34-rv", title: "数学活动、小结、复习题34", type: "review" }
         ]

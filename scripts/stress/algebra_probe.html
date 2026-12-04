@@ -1017,8 +1017,76 @@
         var t3 = d.getElementById("hexReadout").textContent;
         return { ok: t1.indexOf("45°") >= 0 && t2.indexOf("60°") >= 0 && t3.indexOf("a＝2AM＝6") >= 0, got: t1 + " → " + t2 + " → " + t3 };
       }
+    },
+    {
+      name: "34.1.1 固定序列摸 3 次 2 红 1 白 + 重置",
+      page: "models/9b/34/34.1.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 3; i++) click(d, "drawBtn");
+        var t1 = d.getElementById("drawReadout").textContent;
+        var c1 = d.getElementById("drawCount").textContent;
+        click(d, "drawReset");
+        var c2 = d.getElementById("drawCount").textContent;
+        return { ok: t1.indexOf("红 2 次，白 1 次") >= 0 && c1.indexOf("3 / 12") >= 0 && c2.indexOf("0 / 12") >= 0, got: t1 + " → " + c1 + " → " + c2 };
+      }
+    },
+    {
+      name: "34.1.2 转盘第一次红色 + 重置",
+      page: "models/9b/34/34.1.2.html",
+      run: function (d) {
+        click(d, "spinBtn");
+        var t1 = d.getElementById("spinReadout").textContent;
+        var c1 = d.getElementById("spinCount").textContent;
+        click(d, "spinReset");
+        var c2 = d.getElementById("spinCount").textContent;
+        return { ok: t1.indexOf("红色区域") >= 0 && c1.indexOf("1 / 40") >= 0 && c2.indexOf("0 / 40") >= 0, got: t1 + " → " + c1 + " → " + c2 };
+      }
+    },
+    {
+      name: "34.2.1 有放回 5/9 + 不放回 1/3",
+      page: "models/9b/34/34.2.1.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 3; i++) {
+          click(d, "repNext");
+          click(d, "noRepNext");
+        }
+        var t1 = d.getElementById("repReadout").textContent;
+        var t2 = d.getElementById("noRepReadout").textContent;
+        return { ok: t1.indexOf("5/9") >= 0 && t1.indexOf("4/9") >= 0 && t2.indexOf("1/3") >= 0 && t2.indexOf("2/3") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "34.2.2 树状图三层 8 支 + P＝3/8",
+      page: "models/9b/34/34.2.2.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 3; i++) click(d, "treeNext");
+        var t = d.getElementById("treeReadout").textContent;
+        var c = d.getElementById("treeCount").textContent;
+        var okNodes = d.querySelectorAll("#treeStage .tree-node.is-ok").length;
+        return { ok: t.indexOf("8 支") >= 0 && t.indexOf("P＝3/8") >= 0 && c.indexOf("3 / 3") >= 0 && okNodes === 3, got: t + " → " + c + " → 高亮 " + okNodes };
+      }
+    },
+    {
+      name: "34.3 2000 次固定序列 968 次正面 48.4%",
+      page: "models/9b/34/34.3.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "add500");
+        var t = d.getElementById("freqReadout").textContent;
+        var rows = d.querySelectorAll("#freqBody tr");
+        var last = rows.length ? rows[rows.length - 1].textContent : "";
+        return { ok: t.indexOf("968") >= 0 && t.indexOf("48.4%") >= 0 && last.indexOf("2000") >= 0 && last.indexOf("968") >= 0, got: t + " → " + last };
+      }
     }
   ];
+
+  var only = (location.search.match(/only=([^&]+)/) || [])[1] || "";
+  if (only) {
+    cases = cases.filter(function (c) { return c.page.indexOf("/" + only + "/") >= 0; });
+  }
 
   function next(i) {
     if (i >= cases.length) { finish(); return; }

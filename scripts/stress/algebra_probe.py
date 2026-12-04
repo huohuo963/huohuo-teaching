@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -39,12 +40,16 @@ def main():
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     port = httpd.server_address[1]
+    url = "http://127.0.0.1:%d/%s" % (port, RUNNER)
+    if len(sys.argv) > 1:
+        url += "?only=" + sys.argv[1]
     prof = tempfile.mkdtemp(prefix="edge_alg_")
     cmd = [
         edge_path(), "--headless=new", "--no-sandbox", "--disable-gpu",
+        "--force-prefers-reduced-motion",
         "--hide-scrollbars", "--user-data-dir=" + prof,
         "--virtual-time-budget=30000", "--dump-dom",
-        "http://127.0.0.1:%d/%s" % (port, RUNNER),
+        url,
     ]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     dom = r.stdout or ""
