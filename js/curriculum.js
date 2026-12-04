@@ -568,12 +568,19 @@ window.CURRICULUM = [
       {
         no: 27, title: "旋转",
         sections: [
-          { id: "27.1", title: "图形的旋转" },
+          {
+            id: "27.1", title: "图形的旋转",
+            children: [
+              { id: "27.1.1", title: "旋转的概念与三要素", ready: true },
+              { id: "27.1.2", title: "旋转的性质与作图", ready: true }
+            ]
+          },
           {
             id: "27.2", title: "中心对称",
             children: [
-              { id: "27.2.1", title: "中心对称、中心对称图形" },
-              { id: "27.2.2", title: "平面直角坐标系中关于原点对称点坐标" }
+              { id: "27.2.1", title: "中心对称", ready: true },
+              { id: "27.2.2", title: "中心对称图形", ready: true },
+              { id: "27.2.3", title: "关于原点对称的点的坐标", ready: true }
             ]
           },
           { id: "27-rd", title: "旋转对称图形", type: "reading" },

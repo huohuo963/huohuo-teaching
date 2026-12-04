@@ -807,6 +807,84 @@
         var t3 = d.getElementById("limitReadout").textContent;
         return { ok: t1.indexOf("2250") >= 0 && t2.indexOf("50 m²") >= 0 && t3.indexOf("48 m²") >= 0, got: t1 + " → " + t2 + " → " + t3 };
       }
+    },
+    {
+      name: "27.1.1 拖中心 (2,2) + 角度 0° + 顺时针 180°",
+      page: "models/9a/27/27.1.1.html",
+      run: function (d) {
+        var h = handles(d);
+        if (h.length < 2) return { ok: false, got: "手柄不足" };
+        drag(d, h[0], 440, 180);
+        var t1 = d.getElementById("centerReadout").textContent;
+        drag(d, h[1], 460, 260);
+        var t2 = d.getElementById("angleReadout").textContent;
+        var cw = d.querySelector('#dirPick button[data-mode="cw"]');
+        if (!cw) return { ok: false, got: "没有顺时针按钮" };
+        cw.click();
+        drag(d, h[1], 220, 260);
+        var t3 = d.getElementById("angleReadout").textContent;
+        return { ok: t1.indexOf("(2,2)") >= 0 && t2.indexOf("0°") >= 0 && t3.indexOf("180°") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "27.1.2 正方形旋转证明链到 45°",
+      page: "models/9a/27/27.1.2.html",
+      run: function (d) {
+        var i;
+        for (i = 0; i < 4; i++) click(d, "sqNext");
+        var t = d.getElementById("sqReadout").textContent;
+        return { ok: t.indexOf("45°") >= 0 && t.indexOf("BE＝DF") >= 0, got: t };
+      }
+    },
+    {
+      name: "27.2.1 旋转 180° + 中点 + 概念判断",
+      page: "models/9a/27/27.2.1.html",
+      run: function (d) {
+        var i;
+        click(d, "csToggle");
+        var t1 = d.getElementById("csReadout").textContent;
+        for (i = 0; i < 4; i++) click(d, "csNext");
+        var t2 = d.getElementById("csPropReadout").textContent;
+        var b = d.querySelector('#csPick button[data-case="2"]');
+        if (!b) return { ok: false, got: "没有概念判断按钮" };
+        b.click();
+        var t3 = d.getElementById("csPickReadout").textContent;
+        return { ok: t1.indexOf("中点") >= 0 && t2.indexOf("平分") >= 0 && t3.indexOf("中心对称图形") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
+    },
+    {
+      name: "27.2.2 三角形 180° 不重合 + 平行四边形重合",
+      page: "models/9a/27/27.2.2.html",
+      run: function (d) {
+        var tri = d.querySelector('#shapePick button[data-case="tri"]');
+        var para = d.querySelector('#shapePick button[data-case="para"]');
+        if (!tri || !para) return { ok: false, got: "没有图形按钮" };
+        tri.click();
+        setRange(d, "shapeRange", 180);
+        var t1 = d.getElementById("shapeReadout").textContent;
+        para.click();
+        setRange(d, "shapeRange", 180);
+        var t2 = d.getElementById("shapeReadout").textContent;
+        return { ok: t1.indexOf("不是中心对称图形") >= 0 && t2.indexOf("是中心对称图形") >= 0, got: t1 + " → " + t2 };
+      }
+    },
+    {
+      name: "27.2.3 拖 P 到 (2,1) + y 轴对称 + 含参 b",
+      page: "models/9a/27/27.2.3.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有坐标手柄" };
+        drag(d, h[0], 440, 195);
+        var t1 = d.getElementById("coordReadout").textContent;
+        var y = d.querySelector('#axisPick button[data-mode="y"]');
+        if (!y) return { ok: false, got: "没有 y 轴按钮" };
+        y.click();
+        var t2 = d.getElementById("axisReadout").textContent;
+        click(d, "paramNext");
+        click(d, "paramNext");
+        var t3 = d.getElementById("paramReadout").textContent;
+        return { ok: t1.indexOf("P(2,1)") >= 0 && t1.indexOf("P′(−2,−1)") >= 0 && t2.indexOf("(−3,2)") >= 0 && t3.indexOf("b＝−3") >= 0, got: t1 + " → " + t2 + " → " + t3 };
+      }
     }
   ];
 
