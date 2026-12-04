@@ -661,21 +661,21 @@ window.CURRICULUM = [
         no: 32, title: "锐角三角函数",
         sections: [
           {
-            id: "32.1", title: "锐角三角函数",
+            id: "32.1", title: "正弦、余弦与正切",
             children: [
-              { id: "32.1.1", title: "正弦sinA" },
-              { id: "32.1.2", title: "余弦cosA、正切tanA" },
-              { id: "32.1.3", title: "特殊角三角函数值（30°、45°、60°）" }
+              { id: "32.1.1", title: "正弦 sin A", ready: true },
+              { id: "32.1.2", title: "余弦 cos A、正切 tan A", ready: true },
+              { id: "32.1.3", title: "特殊角的三角函数值", ready: true }
             ]
           },
           {
-            id: "32.2", title: "解直角三角形",
+            id: "32.2", title: "解直角三角形及其应用",
             children: [
-              { id: "32.2.1", title: "解直角三角形" },
-              { id: "32.2.2", title: "解直角三角形应用：仰角俯角、坡度坡角、方位角" }
+              { id: "32.2.1", title: "解直角三角形", ready: true },
+              { id: "32.2.2", title: "应用：仰角俯角、坡度坡角、方位角", ready: true }
             ]
           },
-          { id: "32-rd", title: "山坡的高度", type: "reading" },
+          { id: "32-rd", title: "阅读与思考 山坡的高度", type: "reading" },
           { id: "32-rv", title: "数学活动、小结、复习题32", type: "review" }
         ]
       },

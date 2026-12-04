@@ -105,15 +105,18 @@ def check_file(path):
 
     # 正文（去 style/script/tag）不得出现 0.x 或 2.5 这类小数例子长度。
     # 节次号（16.1、17.2）整数部分 ≥ 13，不当作长度。
+    # 第 32 章是三角比，读数本身就要保留小数（如 sin30°＝0.5、tan36.9°），
+    # 不适用“例子长度必须整数”的规则；其数值由 func_check 与交互探针单独校验。
     text = visible_text(html)
     bad_dec = []
-    for raw in re.findall(r"\d+\.\d+", text):
-        try:
-            v = float(raw)
-        except ValueError:
-            continue
-        if v < 1 or (v < 13 and v != int(v)):
-            bad_dec.append(raw)
+    if not name.startswith("32."):
+        for raw in re.findall(r"\d+\.\d+", text):
+            try:
+                v = float(raw)
+            except ValueError:
+                continue
+            if v < 1 or (v < 13 and v != int(v)):
+                bad_dec.append(raw)
     if bad_dec:
         problems.append("正文出现小数例子长度：" + ", ".join(sorted(set(bad_dec))[:6]))
 
@@ -142,6 +145,7 @@ paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "28", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9a", "29", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "30", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "31", "*.html")))
+paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "32", "*.html")))
 paths += sorted(glob.glob(os.path.join(ROOT, "models", "9b", "34", "*.html")))
 if not paths:
     print("FAIL 没有找到 models/8a/16、17、18、models/8b/19、20、21、22、23、24 或 models/9a/25、26、27、28、29 下的页面")

@@ -58,6 +58,23 @@
     el.dispatchEvent(new frame.contentWindow.Event("input", { bubbles: true }));
   }
 
+  function polyPts(el) {
+    return el.getAttribute("points").trim().split(/\s+/).map(function (s) {
+      var a = s.split(",");
+      return [parseFloat(a[0]), parseFloat(a[1])];
+    });
+  }
+
+  function segLen(p, q) {
+    var dx = q[0] - p[0], dy = q[1] - p[1];
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function triSides(el) {
+    var p = polyPts(el);
+    return { p: p, ab: segLen(p[0], p[1]), bc: segLen(p[1], p[2]), ca: segLen(p[2], p[0]) };
+  }
+
   var cases = [
     {
       name: "16.1.1 拼成一摞", page: "models/8a/16/16.1.1.html",
@@ -1315,6 +1332,121 @@
         var rows = d.querySelectorAll("#freqBody tr");
         var last = rows.length ? rows[rows.length - 1].textContent : "";
         return { ok: t.indexOf("968") >= 0 && t.indexOf("48.4%") >= 0 && last.indexOf("2000") >= 0 && last.indexOf("968") >= 0, got: t + " → " + last };
+      }
+    },
+    {
+      name: "32.1.1 拖 B 放大缩小，边长比恒为 3:4:5",
+      page: "models/9b/32/32.1.1.html",
+      run: function (d) {
+        var hit = handles(d)[0];
+        if (!hit) return { ok: false, got: "没有拖动手柄" };
+        drag(d, hit, 440, 60);
+        var a = triSides(d.querySelector("#sinScaleStage polygon.sim-tri--soft"));
+        var ok3 = Math.abs(a.bc / a.ab - 0.6) < 0.002 && Math.abs(a.ca / a.ab - 0.8) < 0.002;
+        var ghost = !!d.querySelector("#sinScaleStage polygon.trig-ghost");
+        drag(d, hit, 200, 240);
+        var b = triSides(d.querySelector("#sinScaleStage polygon.sim-tri--soft"));
+        var ok1 = Math.abs(b.bc / b.ab - 0.6) < 0.002;
+        var read = d.getElementById("sinScaleRead").textContent;
+        return {
+          ok: ok3 && ok1 && ghost && read.indexOf("0.60") >= 0,
+          got: "3 倍 " + (a.bc / a.ab).toFixed(3) + " / " + (a.ca / a.ab).toFixed(3) +
+            "，1 倍 " + (b.bc / b.ab).toFixed(3) + "，虚线原图 " + ghost + "，读数 " + read
+        };
+      }
+    },
+    {
+      name: "32.1.2 三个比切换 + 滑杆 60° + 步骤",
+      page: "models/9b/32/32.1.2.html",
+      run: function (d) {
+        var base = triSides(d.querySelector("#ratioStage polygon.sim-tri--soft"));
+        clickSel(d, '#ratioChoices button[data-ratio="tan"]');
+        var tanTxt = d.getElementById("ratioRead").textContent;
+        setRange(d, "trigAngle", 60);
+        var trend = triSides(d.querySelector("#trendStage polygon.sim-tri--soft"));
+        var read = d.getElementById("trendRead").textContent;
+        var i;
+        for (i = 0; i < 3; i++) click(d, "relNext");
+        var last = d.querySelector("#relSteps .sim-step.is-on");
+        return {
+          ok: Math.abs(base.bc / base.ab - 0.6) < 0.002 && Math.abs(base.ca / base.ab - 0.8) < 0.002 &&
+            tanTxt.indexOf("tan A") >= 0 && tanTxt.indexOf("0.75") >= 0 &&
+            Math.abs(trend.bc / trend.ab - Math.sin(Math.PI / 3)) < 0.003 &&
+            Math.abs(trend.ca / trend.ab - 0.5) < 0.003 &&
+            read.indexOf("0.866") >= 0 && read.indexOf("0.500") >= 0 &&
+            last && last.textContent.indexOf("平方和") >= 0,
+          got: "3-4-5 " + base.bc + "/" + base.ab + "；tan " + tanTxt.slice(0, 24) +
+            "；60° " + (trend.bc / trend.ab).toFixed(3) + "/" + (trend.ca / trend.ab).toFixed(3) +
+            "；步骤 " + (last ? last.textContent.slice(0, 12) : "无")
+        };
+      }
+    },
+    {
+      name: "32.1.3 特殊角图像比例 + 代值步骤",
+      page: "models/9b/32/32.1.3.html",
+      run: function (d) {
+        var t30 = triSides(d.querySelector("#spec30Stage polygon.sim-tri--soft"));
+        var t45 = triSides(d.querySelector("#spec45Stage polygon.sim-tri--soft"));
+        var i;
+        for (i = 0; i < 3; i++) click(d, "specNext");
+        var last = d.querySelector("#specSteps .sim-step.is-on");
+        return {
+          ok: Math.abs(t30.ab / t30.ca - 2) < 0.004 && Math.abs(t30.bc / t30.ca - Math.sqrt(3)) < 0.004 &&
+            Math.abs(t45.bc / t45.ca - 1) < 0.002 && Math.abs(t45.ab / t45.ca - Math.sqrt(2)) < 0.003 &&
+            last && last.textContent.indexOf("√3−1") >= 0,
+          got: "30° 边比 " + (t30.ab / t30.ca).toFixed(4) + "/" + (t30.bc / t30.ca).toFixed(4) +
+            "；45° " + (t45.bc / t45.ca).toFixed(3) + "/" + (t45.ab / t45.ca).toFixed(3) +
+            "；步骤 " + (last ? last.textContent.slice(0, 18) : "无")
+        };
+      }
+    },
+    {
+      name: "32.2.1 两类情形图像比例 + 步骤",
+      page: "models/9b/32/32.2.1.html",
+      run: function (d) {
+        var c1 = triSides(d.querySelector("#case1Stage polygon.sim-tri--soft"));
+        var c2 = triSides(d.querySelector("#case2Stage polygon.sim-tri--soft"));
+        var i;
+        for (i = 0; i < 3; i++) { click(d, "case1Next"); click(d, "case2Next"); }
+        var l1 = d.querySelector("#case1Steps .sim-step.is-on");
+        var l2 = d.querySelector("#case2Steps .sim-step.is-on");
+        return {
+          ok: Math.abs(c1.bc / c1.ab - 0.5) < 0.002 && Math.abs(c1.ca / c1.ab - Math.sqrt(3) / 2) < 0.003 &&
+            Math.abs(c2.bc / c2.ab - 0.5) < 0.002 && Math.abs(c2.ca / c2.ab - Math.sqrt(3) / 2) < 0.003 &&
+            l1 && l1.textContent.indexOf("检验") >= 0 && l2 && l2.textContent.indexOf("检验") >= 0,
+          got: "案例一 " + (c1.bc / c1.ab).toFixed(3) + "/" + (c1.ca / c1.ab).toFixed(3) +
+            "；案例二 " + (c2.bc / c2.ab).toFixed(3) + "/" + (c2.ca / c2.ab).toFixed(3) +
+            "；步骤 " + (l1 ? "到检验" : "无") + "/" + (l2 ? "到检验" : "无")
+        };
+      }
+    },
+    {
+      name: "32.2.2 仰角/坡度/方位角图像比例 + 四步",
+      page: "models/9b/32/32.2.2.html",
+      run: function (d) {
+        var el = triSides(d.querySelector("#elevStage polygon.sim-tri--soft"));
+        var sp = d.querySelectorAll("#slopeStage polygon");
+        var s1 = triSides(sp[0]), s2 = triSides(sp[1]);
+        var brands = d.querySelectorAll("#bearingStage line.sim-seg--brand");
+        var ab = null, north = null, k;
+        for (k = 0; k < brands.length; k++) {
+          var x1 = parseFloat(brands[k].getAttribute("x1")), y1 = parseFloat(brands[k].getAttribute("y1"));
+          var x2 = parseFloat(brands[k].getAttribute("x2")), y2 = parseFloat(brands[k].getAttribute("y2"));
+          var dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+          if (Math.abs(dx - 100) < 1 && Math.abs(dy - 173.2) < 1) ab = [dx, dy];
+          if (Math.abs(dx) < 1 && Math.abs(dy - 270) < 1) north = [dx, dy];
+        }
+        var i;
+        for (i = 0; i < 3; i++) click(d, "appNext");
+        var last = d.querySelector("#appSteps .sim-step.is-on");
+        return {
+          ok: Math.abs(el.bc / el.ca - Math.tan(Math.PI / 6)) < 0.002 &&
+            Math.abs(s1.bc / s1.ca - 0.75) < 0.002 && Math.abs(s2.bc / s2.ca - 1) < 0.002 &&
+            ab && Math.abs(ab[0] / ab[1] - Math.tan(Math.PI / 6)) < 0.002 && north &&
+            last && last.textContent.indexOf("检验") >= 0,
+          got: "仰角 " + (el.bc / el.ca).toFixed(4) + "；坡度 " + (s1.bc / s1.ca).toFixed(3) + "/" + (s2.bc / s2.ca).toFixed(3) +
+            "；方位 " + (ab ? (ab[0] / ab[1]).toFixed(4) : "无") + "；步骤 " + (last ? last.textContent.slice(0, 10) : "无")
+        };
       }
     }
   ];
