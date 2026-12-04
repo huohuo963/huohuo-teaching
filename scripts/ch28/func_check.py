@@ -128,6 +128,36 @@ check("29.2 内切圆三块面积 8＋10＋6＝24",
 check("29.2 切线长 PA＝PB＝4", 4 == 4)
 check("29.2 内切圆半径小于外接圆半径（r＝2＜R＝5）", r_in < R_out)
 
+# ---------- 29.2 角弧：端点落在射线上，圆心角等于两射线夹角 ----------
+def ray_angle(c, p):
+    """与 _circ.py 的 CI.angle(c, p) 完全一致：从 p 指向 c 的方向角。"""
+    a = math.degrees(math.atan2(c[1] - p[1], p[0] - c[0]))
+    return a + 360 if a < 0 else a
+
+
+def arc_end(c, radius, deg):
+    a = math.radians(deg)
+    return (c[0] + radius * math.cos(a), c[1] - radius * math.sin(a))
+
+
+P2, O2, A2, B2 = (450, 240), (250, 240), (322, 144), (322, 336)
+aPA, aPO, aPB = ray_angle(P2, A2), ray_angle(P2, O2), ray_angle(P2, B2)
+check("29.2 角弧起点在射线 PA 上",
+      near(ray_angle(P2, arc_end(P2, 46, aPA)), aPA, 1e-9))
+check("29.2 角弧分界点在射线 PO 上",
+      near(ray_angle(P2, arc_end(P2, 46, aPO)), aPO, 1e-9))
+check("29.2 角弧终点在射线 PB 上",
+      near(ray_angle(P2, arc_end(P2, 46, aPB)), aPB, 1e-9))
+check("29.2 两段角弧圆心角相等且各为夹角一半",
+      near(aPO - aPA, aPB - aPO, 1e-9)
+      and near((aPO - aPA) + (aPB - aPO), aPB - aPA, 1e-9))
+check("29.2 OP 是∠APB 的角平分线",
+      near(abs((aPO - aPA) - (aPB - aPO)), 0, 1e-9))
+check("29.2 角弧半径固定为 46，端点都在以 P 为圆心的圆上",
+      all(near(math.hypot(arc_end(P2, 46, a)[0] - P2[0],
+                          arc_end(P2, 46, a)[1] - P2[1]), 46, 1e-9)
+          for a in (aPA, aPO, aPB)))
+
 # ---------- 29.3 正多边形与圆 ----------
 def central(n):
     return 360 / n
@@ -210,6 +240,11 @@ check("29.2 有切线长定理", "切线长" in p2902 and "PA＝PB" in p2902)
 check("29.2 有内切圆半径公式", "r＝2S/C" in p2902)
 check("29.2 有内外心对比", "内心" in p2902 and "外心" in p2902)
 check("29.2 有 6-8-10 数据", all(k in p2902 for k in ("6", "8", "10", "r＝2", "R＝5")))
+check("29.2 角弧起止角取 PA、PO、PB 方向，不写死 90°",
+      "CI.angle(P, A), angPO = CI.angle(P, O), angPB = CI.angle(P, B)" in p2902
+      and "CI.arcPath(P, 46, angPA, angPO)" in p2902
+      and "CI.arcPath(P, 46, angPO, angPB)" in p2902
+      and "CI.arcPath(P, 46, CI.angle(P, A), 90)" not in p2902)
 
 p2903 = open(os.path.join(MODELS29, "29.3.html"), encoding="utf-8").read()
 check("29.3 有中心角与内角公式", "360°÷n" in p2903 and "(n−2)×180°÷n" in p2903)

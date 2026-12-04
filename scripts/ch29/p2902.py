@@ -224,9 +224,11 @@ SCRIPT = FUNC_JS + EQ_JS + CIR_JS + r"""
   CI.label(g3, [350, 262], "OP＝5", "clabel", "middle");
 
   var g4 = C6.svg("g", { class: "cfade", opacity: "0" }, svg);
-  C6.svg("path", { d: CI.arcPath(P, 46, CI.angle(P, A), 90), class: "arc-soft" }, g4);
-  C6.svg("path", { d: CI.arcPath(P, 46, 90, CI.angle(P, B)), class: "arc-soft" }, g4);
-  CI.label(g4, [458, 302], "∠APO＝∠BPO", "clabel--sm", "start");
+  /* 角弧以 P 为圆心，起止角直接取 PA、PO、PB 三条射线的方向角，避免写死 90°。 */
+  var angPA = CI.angle(P, A), angPO = CI.angle(P, O), angPB = CI.angle(P, B);
+  C6.svg("path", { d: CI.arcPath(P, 46, angPA, angPO), class: "arc-soft" }, g4);
+  C6.svg("path", { d: CI.arcPath(P, 46, angPO, angPB), class: "arc-soft" }, g4);
+  CI.label(g4, [462, 302], "∠APO＝∠BPO", "clabel--sm", "start");
 
   CI.dot(svg, O, "cdot", 6);
   CI.label(svg, [238, 260], "O", "clabel", "end");
