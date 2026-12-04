@@ -103,17 +103,46 @@ PARAB_JS = r"""
     return "(" + P.num(h) + "," + P.num(k) + ")";
   };
 
-  /* 抛物线折线：x 按步长取样，超出 y 范围自动断开 */
+  /* 抛物线折线：取样后在 y 窗口边界处补交点，超出部分截掉但不丢点。 */
   P.d = function (f, o) {
-    var d = "", pen = false, i, x, y, sx, sy, n = 260;
+    var d = "", pen = false, prev = null, i, x, y, seg;
+    var n = 260;
+    function clipSeg(x0, y0, x1, y1) {
+      var ts = [0, 1], k, t, yy, inside = [];
+      if (y1 !== y0) {
+        [o.ymin, o.ymax].forEach(function (yb) {
+          t = (yb - y0) / (y1 - y0);
+          if (t > 0 && t < 1) ts.push(t);
+        });
+      }
+      ts.sort(function (a, b) { return a - b; });
+      for (k = 0; k < ts.length; k++) {
+        yy = y0 + (y1 - y0) * ts[k];
+        if (yy >= o.ymin - 1e-9 && yy <= o.ymax + 1e-9) inside.push(ts[k]);
+      }
+      if (!inside.length) return null;
+      return [
+        x0 + (x1 - x0) * inside[0],
+        y0 + (y1 - y0) * inside[0],
+        x0 + (x1 - x0) * inside[inside.length - 1],
+        y0 + (y1 - y0) * inside[inside.length - 1]
+      ];
+    }
     for (i = 0; i <= n; i++) {
       x = o.xmin + (o.xmax - o.xmin) * i / n;
       y = f(x);
-      if (!isFinite(y) || y < o.ymin - 0.02 || y > o.ymax + 0.02) { pen = false; continue; }
-      sx = Math.round(o.px(x) * 10) / 10;
-      sy = Math.round(o.py(y) * 10) / 10;
-      d += (pen ? " L" : " M") + sx + " " + sy;
-      pen = true;
+      if (!isFinite(y)) { pen = false; prev = null; continue; }
+      if (prev) {
+        seg = clipSeg(prev.x, prev.y, x, y);
+        if (seg) {
+          if (!pen) d += " M" + (Math.round(o.px(seg[0]) * 10) / 10) + " " + (Math.round(o.py(seg[1]) * 10) / 10);
+          d += " L" + (Math.round(o.px(seg[2]) * 10) / 10) + " " + (Math.round(o.py(seg[3]) * 10) / 10);
+          pen = true;
+        } else {
+          pen = false;
+        }
+      }
+      prev = { x: x, y: y };
     }
     return d;
   };

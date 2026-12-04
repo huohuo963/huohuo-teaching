@@ -178,10 +178,10 @@ SCRIPT = r"""
     var cp = INV.el("clipPath", { id: "appClip" }, defs);
     INV.el("rect", { x: sx(xmin), y: sy(ymax), width: sx(xmax) - sx(xmin), height: sy(ymin) - sy(ymax) }, cp);
     var gp = INV.el("g", { "clip-path": "url(#appClip)" }, g);
-    var x0 = s.k / s.maxY;
-    INV.el("path", { d: INV.branch(s.k, x0, s.maxX, 160, sx, sy), class: "graph-curve" }, gp);
+    var pad = Math.max(0.5, s.maxY * 0.04);
+    INV.el("path", { d: INV.hyperbola(s.k, 1, s.maxX, s.maxY, 240, sx, sy, pad), class: "graph-curve" }, gp);
     if (showNeg) {
-      INV.el("path", { d: INV.branch(s.k, -s.maxX, -x0, 160, sx, sy), class: "graph-curve ghost" }, gp);
+      INV.el("path", { d: INV.hyperbola(s.k, -1, s.maxX, s.maxY, 240, sx, sy, pad), class: "graph-curve ghost" }, gp);
       INV.label(g, sx(-s.maxX * 0.86), sy(-s.maxY * 0.72), "另一支（不取）", "graph-label ghost-label");
     }
     s.xs.forEach(function (x, idx) {

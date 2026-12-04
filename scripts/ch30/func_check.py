@@ -56,7 +56,20 @@ check("30.1.2 联立 12/x=3x 得 x²=4", near((12 / 2) / 2, 3) and near((12 / -2
 check("30.1.2 交点 (2,6) 与 (-2,-6) 关于原点对称",
       (2, 6) == (-(-2), -(-6)))
 check("30.1.2 曲线使用三次贝塞尔 C，不用折线 L",
-      'd += "C"' in p2 and "INV.branch" in p2 and ".polyline" not in p2)
+      'd += "C"' in p2 and "INV.hyperbola" in p2 and ".polyline" not in p2)
+check("30.1.2 两支按可见 y 窗口自适应取样",
+      "INV.hyperbola(k, 1, 8, 8, 240" in p2 and "INV.hyperbola(k, -1, 8, 8, 240" in p2)
+check("30.1.2 拖 k 时固定 240 点，不降采样",
+      p2.count("240, px, py") == 2 and "0.45" not in p2)
+for k in (1, -1, 6, -6):
+    xmin = abs(k) / (8 + 0.8)
+    check("30.1.2 k=%d 时端点 y 超出绘图区" % k, abs(k / xmin) > 8)
+check("30.1.2 k 图按绘图区边界裁剪",
+      'id: "kClip"' in p2 and '"clip-path": "url(#kClip)"' in p2)
+check("30.1.2 面积图按绘图区边界裁剪",
+      'id: "areaClip"' in p2 and '"clip-path": "url(#areaClip)"' in p2)
+check("30.1.2 交点图按绘图区边界裁剪",
+      'id: "crossClip"' in p2 and '"clip-path": "url(#crossClip)"' in p2)
 check("30.1.2 k 滑杆为整数步长", 'id="kSlider" type="range" min="-6" max="6" step="1"' in p2)
 check("30.1.2 k=0 会自动吸附到 1", 'if (k === 0) { k = 1;' in p2)
 check("30.1.2 面积点 x 吸附到 1,2,3,6", "var allowed = [1, 2, 3, 6];" in p2)
@@ -78,6 +91,8 @@ check("30.2 三例都标 x＞0", p3.count("＞0") >= 3)
 check("30.2 只有第一象限", "只取第一象限" in p3)
 check("30.2 可显示数学上的另一支", "显示数学上的另一支" in p3 and "实际不取" in p3)
 check("30.2 建模四步", p3.count('class="qstep') >= 4)
+check("30.2 应用曲线端点越过 y 上限，再交给绘图区裁剪",
+      "s.maxY * 0.04" in p3 and "INV.hyperbola(s.k, 1" in p3 and "INV.hyperbola(s.k, -1" in p3)
 check("30.2 5 题检测", p3.count('class="q"') == 5)
 
 print()

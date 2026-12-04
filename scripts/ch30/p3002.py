@@ -186,8 +186,8 @@ SCRIPT = r"""
     var cp = INV.el("clipPath", { id: "kClip" }, defs);
     INV.el("rect", { x: px(-8), y: py(8), width: px(8) - px(-8), height: py(-8) - py(8) }, cp);
     var gp = INV.el("g", { "clip-path": "url(#kClip)" }, g);
-    var d1 = INV.branch(k, 0.45, 8, 130, px, py);
-    var d2 = INV.branch(k, -8, -0.45, 130, px, py);
+    var d1 = INV.hyperbola(k, 1, 8, 8, 240, px, py, 0.8);
+    var d2 = INV.hyperbola(k, -1, 8, 8, 240, px, py, 0.8);
     INV.el("path", { d: d1, class: "graph-curve" }, gp);
     INV.el("path", { d: d2, class: "graph-curve" }, gp);
     INV.el("circle", { cx: px(0), cy: py(0), r: 2.6, class: "graph-point" }, g);
@@ -245,8 +245,12 @@ SCRIPT = r"""
       INV.label(g, apx(t), AY + 16, String(t), "graph-tick");
       INV.label(g, AX - 10, apy(t) + 4, String(t), "graph-tick");
     });
-    var curve = INV.branch(6, 0.75, 8, 150, apx, apy);
-    INV.el("path", { d: curve, class: "graph-curve" }, g);
+    var curve = INV.hyperbola(6, 1, 8, 8, 240, apx, apy, 0.8);
+    var defs = INV.el("defs", {}, areaStage);
+    var acp = INV.el("clipPath", { id: "areaClip" }, defs);
+    INV.el("rect", { x: AX, y: apy(8), width: apx(8) - AX, height: AY - apy(8) }, acp);
+    var ag = INV.el("g", { "clip-path": "url(#areaClip)" }, g);
+    INV.el("path", { d: curve, class: "graph-curve" }, ag);
     var px0 = apx(x), py0 = apy(y);
     INV.el("rect", { x: AX, y: py0, width: px0 - AX, height: AY - py0, class: "area-rect" }, g);
     INV.el("polygon", { points: AX + "," + AY + " " + px0 + "," + py0 + " " + px0 + "," + AY, class: "area-tri" }, g);
@@ -312,8 +316,8 @@ SCRIPT = r"""
     var cp = INV.el("clipPath", { id: "crossClip" }, defs);
     INV.el("rect", { x: cpx(-6), y: cpy(6), width: cpx(6) - cpx(-6), height: cpy(-6) - cpy(6) }, cp);
     var gp = INV.el("g", { "clip-path": "url(#crossClip)" }, g);
-    INV.el("path", { d: INV.branch(12, 2, 6, 100, cpx, cpy), class: "graph-curve" }, gp);
-    INV.el("path", { d: INV.branch(12, -6, -2, 100, cpx, cpy), class: "graph-curve" }, gp);
+    INV.el("path", { d: INV.hyperbola(12, 1, 6, 6, 240, cpx, cpy, 0.6), class: "graph-curve" }, gp);
+    INV.el("path", { d: INV.hyperbola(12, -1, 6, 6, 240, cpx, cpy, 0.6), class: "graph-curve" }, gp);
     INV.el("path", { d: "M" + cpx(-6) + " " + cpy(-18) + "L" + cpx(6) + " " + cpy(18), class: "graph-line" }, g);
     [[2, 6], [-2, -6]].forEach(function (p) {
       INV.el("circle", { cx: cpx(p[0]), cy: cpy(p[1]), r: 6, class: "graph-point" }, g);

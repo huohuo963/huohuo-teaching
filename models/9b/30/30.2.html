@@ -904,6 +904,21 @@ window.INV = (function () {
     }
     return smooth(pts);
   }
+  /* 按当前 y 窗口自适应取 x：xMin=|k|/(yMax+pad)，端点必在绘图区外；
+     对数取样让靠近 y 轴（渐近线）的一段更密，固定 n 不随 k 降采样。 */
+  function hyperbola(k, side, xMax, yMax, n, px, py, pad) {
+    if (!k) return "";
+    pad = pad == null ? 0.8 : pad;
+    var xMin = Math.abs(k) / (yMax + pad);
+    var ratio = xMax / xMin;
+    var pts = [], i, t, x;
+    for (i = 0; i <= n; i++) {
+      t = i / n;
+      x = side > 0 ? xMin * Math.pow(ratio, t) : -xMin * Math.pow(ratio, 1 - t);
+      pts.push([px(x), py(k / x)]);
+    }
+    return smooth(pts);
+  }
   function label(g, x, y, text, cls) {
     var t = el("text", { x: x, y: y, class: cls || "graph-label" }, g);
     t.textContent = text;
@@ -929,7 +944,7 @@ window.INV = (function () {
     });
     show();
   }
-  return { el: el, fmt: fmt, smooth: smooth, branch: branch, label: label, point: point, steps: steps };
+  return { el: el, fmt: fmt, smooth: smooth, branch: branch, hyperbola: hyperbola, label: label, point: point, steps: steps };
 })();
 
 
@@ -994,10 +1009,10 @@ window.INV = (function () {
     var cp = INV.el("clipPath", { id: "appClip" }, defs);
     INV.el("rect", { x: sx(xmin), y: sy(ymax), width: sx(xmax) - sx(xmin), height: sy(ymin) - sy(ymax) }, cp);
     var gp = INV.el("g", { "clip-path": "url(#appClip)" }, g);
-    var x0 = s.k / s.maxY;
-    INV.el("path", { d: INV.branch(s.k, x0, s.maxX, 160, sx, sy), class: "graph-curve" }, gp);
+    var pad = Math.max(0.5, s.maxY * 0.04);
+    INV.el("path", { d: INV.hyperbola(s.k, 1, s.maxX, s.maxY, 240, sx, sy, pad), class: "graph-curve" }, gp);
     if (showNeg) {
-      INV.el("path", { d: INV.branch(s.k, -s.maxX, -x0, 160, sx, sy), class: "graph-curve ghost" }, gp);
+      INV.el("path", { d: INV.hyperbola(s.k, -1, s.maxX, s.maxY, 240, sx, sy, pad), class: "graph-curve ghost" }, gp);
       INV.label(g, sx(-s.maxX * 0.86), sy(-s.maxY * 0.72), "另一支（不取）", "graph-label ghost-label");
     }
     s.xs.forEach(function (x, idx) {

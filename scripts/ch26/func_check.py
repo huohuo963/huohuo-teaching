@@ -130,6 +130,63 @@ p2606 = open(os.path.join(MODELS, "26.4.html"), encoding="utf-8").read()
 check("26.4 有范围限制结论 48", "48 m²" in p2606)
 check("26.4 有利润 2250", "2250" in p2606)
 
+# ---------- 曲线必须延伸到绘图区边界，而不是在画布内断掉 ----------
+parab_src = open(os.path.join(HERE, "_parab.py"), encoding="utf-8").read()
+check("26 章 P.d 在 y 边界补交点（clipSeg）", "clipSeg" in parab_src and "inside" in parab_src)
+check("26 章 P.d 不再按 y 越界直接丢点",
+      "o.ymin - 0.02" not in parab_src and "o.ymax + 0.02" not in parab_src)
+for f in files:
+    name = os.path.basename(f)
+    html = open(f, encoding="utf-8").read()
+    if "P.d(function" not in html:
+        continue
+    check("%s 曲线在边界补交点" % name, "clipSeg" in html)
+
+
+def clip_seg(x0, y0, x1, y1, ymin, ymax):
+    """与 P.d 的 clipSeg 同构：线段与 y 边界求交，保留窗口内部分。"""
+    ts = [0.0, 1.0]
+    if y1 != y0:
+        for yb in (ymin, ymax):
+            t = (yb - y0) / (y1 - y0)
+            if 0.0 < t < 1.0:
+                ts.append(t)
+    ts.sort()
+    inside = [t for t in ts if ymin - 1e-9 <= y0 + (y1 - y0) * t <= ymax + 1e-9]
+    if not inside:
+        return None
+    a, b = inside[0], inside[-1]
+    return (x0 + (x1 - x0) * a, y0 + (y1 - y0) * a,
+            x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)
+
+
+def trace_clipped(f, xmin, xmax, ymin, ymax, n=260):
+    pts, prev = [], None
+    for i in range(n + 1):
+        x = xmin + (xmax - xmin) * i / n
+        y = f(x)
+        if prev is not None:
+            seg = clip_seg(prev[0], prev[1], x, y, ymin, ymax)
+            if seg:
+                pts.append((seg[0], seg[1]))
+                pts.append((seg[2], seg[3]))
+        prev = (x, y)
+    return pts
+
+
+# y＝x² 在 ymax＝8 处应交于 x＝±2√2≈±2.828，裁剪后两端都贴到上边界
+clip_pts = trace_clipped(lambda x: x * x, -3.3, 3.3, -3, 8)
+top = [p for p in clip_pts if abs(p[1] - 8) < 1e-6]
+check("26 章 y＝x² 裁剪后两处贴到 y＝8 上边界",
+      any(p[0] < -2 for p in top) and any(p[0] > 2 for p in top), "共 %d 处" % len(top))
+check("26 章 边界交点横坐标约 ±2√2",
+      all(abs(abs(p[0]) - 8 ** 0.5) < 1e-3 for p in top))
+
+# y＝−10x²＋40（开口向下）在 ymin＝−20 处应贴下边界，避免下端断头
+down_pts = trace_clipped(lambda x: -10 * x * x + 40, -4, 4, -20, 60)
+bottom = [p for p in down_pts if abs(p[1] + 20) < 1e-6]
+check("26 章 开口向下曲线贴到下边界", len(bottom) >= 2, "共 %d 处" % len(bottom))
+
 print()
 print("共 %d 项断言，%s" % (count, "全部通过" if ok_all else "存在失败"))
 raise SystemExit(0 if ok_all else 1)

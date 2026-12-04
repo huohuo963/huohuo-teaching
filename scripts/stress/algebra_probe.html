@@ -1066,6 +1066,26 @@
       }
     },
     {
+      name: "30.1.2 k=1/6/−6 两支都延伸到绘图区外",
+      page: "models/9b/30/30.1.2.html",
+      run: function (d) {
+        var svg = d.getElementById("kStage");
+        var ks = [1, 6, -6], bad = [], i;
+        for (i = 0; i < ks.length; i++) {
+          setRange(d, "kSlider", ks[i]);
+          var ps = svg.querySelectorAll(".graph-curve"), j;
+          if (ps.length !== 2) { bad.push("k=" + ks[i] + " 路径数 " + ps.length); continue; }
+          for (j = 0; j < ps.length; j++) {
+            var L = ps[j].getTotalLength();
+            var y0 = ps[j].getPointAtLength(0).y, y1 = ps[j].getPointAtLength(L).y;
+            var out = y0 <= 30.5 || y0 >= 409.5 || y1 <= 30.5 || y1 >= 409.5;
+            if (!out) bad.push("k=" + ks[i] + " 第" + (j + 1) + "支端点 y=" + y0.toFixed(1) + "," + y1.toFixed(1));
+          }
+        }
+        return { ok: bad.length === 0, got: bad.length ? bad.join("；") : "k=1/6/-6 两支端点均越过 y 边界 30/410" };
+      }
+    },
+    {
       name: "30.2 工程情境 + 另一支 + 建模四步",
       page: "models/9b/30/30.2.html",
       run: function (d) {

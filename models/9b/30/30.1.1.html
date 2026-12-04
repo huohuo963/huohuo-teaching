@@ -912,6 +912,21 @@ window.INV = (function () {
     }
     return smooth(pts);
   }
+  /* 按当前 y 窗口自适应取 x：xMin=|k|/(yMax+pad)，端点必在绘图区外；
+     对数取样让靠近 y 轴（渐近线）的一段更密，固定 n 不随 k 降采样。 */
+  function hyperbola(k, side, xMax, yMax, n, px, py, pad) {
+    if (!k) return "";
+    pad = pad == null ? 0.8 : pad;
+    var xMin = Math.abs(k) / (yMax + pad);
+    var ratio = xMax / xMin;
+    var pts = [], i, t, x;
+    for (i = 0; i <= n; i++) {
+      t = i / n;
+      x = side > 0 ? xMin * Math.pow(ratio, t) : -xMin * Math.pow(ratio, 1 - t);
+      pts.push([px(x), py(k / x)]);
+    }
+    return smooth(pts);
+  }
   function label(g, x, y, text, cls) {
     var t = el("text", { x: x, y: y, class: cls || "graph-label" }, g);
     t.textContent = text;
@@ -937,7 +952,7 @@ window.INV = (function () {
     });
     show();
   }
-  return { el: el, fmt: fmt, smooth: smooth, branch: branch, label: label, point: point, steps: steps };
+  return { el: el, fmt: fmt, smooth: smooth, branch: branch, hyperbola: hyperbola, label: label, point: point, steps: steps };
 })();
 
 
