@@ -642,29 +642,18 @@ window.CURRICULUM = [
       {
         no: 31, title: "相似",
         sections: [
-          {
-            id: "31.1", title: "图形的相似",
-            children: [
-              { id: "31.1.1", title: "相似图形、相似多边形" },
-              { id: "31.1.2", title: "成比例线段" }
-            ]
-          },
+          { id: "31.1", title: "图形的相似", ready: true },
           {
             id: "31.2", title: "相似三角形",
             children: [
-              { id: "31.2.1", title: "相似三角形判定（AA、SAS、SSS）" },
-              { id: "31.2.2", title: "相似三角形性质" },
-              { id: "31.2.3", title: "相似三角形应用举例" }
+              { id: "31.2.1", title: "平行线分线段成比例", ready: true },
+              { id: "31.2.2", title: "三角形相似的判定", ready: true },
+              { id: "31.2.3", title: "相似三角形的性质", ready: true }
             ]
           },
-          {
-            id: "31.3", title: "位似",
-            children: [
-              { id: "31.3.1", title: "位似图形概念" },
-              { id: "31.3.2", title: "坐标系下位似、坐标变化" }
-            ]
-          },
-          { id: "31-tc", title: "探索位似性质", type: "tech" },
+          { id: "31.3", title: "相似三角形的应用", ready: true },
+          { id: "31.4", title: "位似", ready: true },
+          { id: "31-tc", title: "探索位似的性质", type: "tech" },
           { id: "31-rv", title: "数学活动、小结、复习题31", type: "review" }
         ]
       },

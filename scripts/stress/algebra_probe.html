@@ -1086,6 +1086,73 @@
       }
     },
     {
+      name: "31.1 放大、矩形反例、线段与比例步骤",
+      page: "models/9b/31/31.1.html",
+      run: function (d) {
+        setRange(d, "scaleK", 3);
+        var sn = d.getElementById("scaleNote").textContent;
+        clickSel(d, 'button[data-pair="rect"]');
+        var pn = d.getElementById("pairNote").textContent;
+        clickSel(d, 'button[data-seg="235"]');
+        var gn = d.getElementById("segNote").textContent;
+        click(d, "propNext");
+        click(d, "propNext");
+        var pc = d.getElementById("propCount").textContent;
+        return { ok: sn.indexOf("12") >= 0 && sn.indexOf("15") >= 0 && pn.indexOf("不相似") >= 0 && gn.indexOf("不成比例") >= 0 && pc.indexOf("3 / 3") >= 0, got: sn + " | " + pn + " | " + gn + " | " + pc };
+      }
+    },
+    {
+      name: "31.2.1 A 型第 4 个位置与截线平移",
+      page: "models/9b/31/31.2.1.html",
+      run: function (d) {
+        clickSel(d, 'button[data-t="4"]');
+        var ad = d.getElementById("aAD").textContent, ae = d.getElementById("aAE").textContent;
+        var an = d.getElementById("aNote").textContent;
+        setRange(d, "factShift", 40);
+        var fv = d.getElementById("factVal").textContent, fl = d.getElementById("factL1").textContent;
+        return { ok: ad.indexOf("4 : 1") >= 0 && ae.indexOf("8 : 2") >= 0 && an.indexOf("4/5") >= 0 && fv.indexOf("40") >= 0 && fl === "2/3", got: ad + " | " + ae + " | " + an + " | " + fv };
+      }
+    },
+    {
+      name: "31.2.2 拖小三角形顶点从相似到不相似",
+      page: "models/9b/31/31.2.2.html",
+      run: function (d) {
+        var h = handles(d);
+        if (!h[0]) return { ok: false, got: "没有手柄" };
+        var before = d.getElementById("dragNote").textContent;
+        drag(d, h[0], 500, 240);
+        var after = d.getElementById("dragNote").textContent;
+        return { ok: before.indexOf("相似") >= 0 && after.indexOf("不相似") >= 0 && after.indexOf("A′C′＝23") >= 0, got: before + " → " + after };
+      }
+    },
+    {
+      name: "31.3 树影、镜距与四步建模",
+      page: "models/9b/31/31.3.html",
+      run: function (d) {
+        setRange(d, "treeShadow", 12);
+        var th = d.getElementById("treeHeight").textContent;
+        setRange(d, "mirrorDist", 3);
+        var mh = d.getElementById("mHeight").textContent;
+        click(d, "appNext"); click(d, "appNext"); click(d, "appNext");
+        var ac = d.getElementById("appCount").textContent;
+        return { ok: th === "8" && mh === "2" && ac.indexOf("4 / 4") >= 0, got: th + " | " + mh + " | " + ac };
+      }
+    },
+    {
+      name: "31.4 位似比、平移破坏位似、坐标 k=-2",
+      page: "models/9b/31/31.4.html",
+      run: function (d) {
+        setRange(d, "homK", 3);
+        var hn = d.getElementById("homNote").textContent;
+        d.querySelector('#homChoices button[data-mode="trans"]').click();
+        var cn = d.getElementById("cmpNote").textContent;
+        clickSel(d, 'button[data-k="-2"]');
+        var cb = d.getElementById("coordBody").textContent;
+        var on = d.getElementById("coordNote").textContent;
+        return { ok: hn.indexOf("＝3") >= 0 && cn.indexOf("不位似") >= 0 && cb.indexOf("(-4,-4)") >= 0 && cb.indexOf("(-8,-8)") >= 0 && on.indexOf("两侧") >= 0, got: hn + " | " + cn + " | " + cb + " | " + on };
+      }
+    },
+    {
       name: "30.2 工程情境 + 另一支 + 建模四步",
       page: "models/9b/30/30.2.html",
       run: function (d) {
